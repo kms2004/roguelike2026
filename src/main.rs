@@ -1,0 +1,32 @@
+#![allow(dead_code)]
+#![allow(linker_messages)]
+
+mod buffer;
+mod colors;
+mod extern_c;
+mod game_dialogue;
+mod gameplay;
+mod objects;
+mod prelude;
+mod window;
+mod world;
+
+use crate::prelude::*;
+
+fn main() {
+    let mut window = Window::new();
+    let player = player_struct().into_ref();
+    window.add_entity(player);
+    window.add_sprite(EnvPreset::Tree.new((1, 1)));
+    EnvPreset::rect_room((-2, -2), (10, 5), &mut window.world.environment);
+    window.world.insert_doors((-2, 2));
+    window.nominate_player(0);
+    window.run();
+}
+
+// 24pkt za kamienie milowe
+// M + L + G + X
+// Milestones
+// Labs 15pkt
+// Game 50pkt
+// X - dodatkowe
