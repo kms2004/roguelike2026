@@ -9,6 +9,7 @@ pub use environment::Environment;
 pub use inventory::InvRef;
 pub use inventory::Inventory;
 pub use inventory::InventoryExistsError;
+pub use inventory::InventoryInit;
 pub use inventory::InventoryStore;
 pub use item::Item;
 pub use item::ItemInteraction;

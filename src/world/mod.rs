@@ -1,4 +1,4 @@
-use std::sync::MutexGuard;
+use std::{cell::RefCell, rc::Rc, sync::MutexGuard};
 
 use crate::prelude::*;
 
@@ -6,12 +6,16 @@ use crate::prelude::*;
 pub struct World {
     pub environment: Vec<EnvRef>,
     pub entities: Vec<EntityRef>,
-    pub items: Vec<ItemRef>,
+    // pub items: Vec<ItemRef>,
+    pub item_counter: usize,
     pub log: GameDialogue,
     pub descriptions: Vec<DescRef>,
 }
 
 impl World {
+    pub fn new_item(&mut self, item: Rc<RefCell<dyn Item>>) -> ItemRef {
+        ItemRef::new(item, self)
+    }
     /// removes element of env on given position (if any) and inserts doors
     pub fn insert_doors(&mut self, pos: Vec2) {
         if let Some(env_id) = self
@@ -30,9 +34,6 @@ impl World {
             .iter()
             .find(|entity| entity.borrow().get_pos() == pos)
     }
-    pub fn find_item_at(&self, pos: Vec2) -> Option<&ItemRef> {
-        self.items.iter().find(|entity| entity.get_pos() == pos)
-    }
     pub fn find_env_at(&self, pos: Vec2) -> Option<&EnvRef> {
         self.environment
             .iter()
@@ -47,14 +48,6 @@ impl World {
         {
             return;
         }
-        // TODO: FINISH ITEM INTERACTION
-        if let Some(item_ref) = self.find_item_at(new_pos)
-            && let mut item = item_ref.borrow_mut()
-        {
-            match item.on_interact(entity_ref) {
-                ItemInteraction::Pickup => {}
-            };
-        }
         // TODO: Entity Interaction
         *entity_ref.borrow_mut().get_pos_mut() = new_pos;
     }
@@ -65,22 +58,15 @@ impl World {
         updates: &mut u8,
         camera: &mut Vec2,
     ) {
-        for object in visuals {
+        visuals.iter().for_each(|object| {
             *processed += 1;
-            match object.get_index(*camera) {
-                Some(index) => {
-                    // println!("index:{}", index);
-                    match buffer.get_mut(index as usize) {
-                        Some(spot) => {
-                            *updates += 1;
-                            *spot = (object.get_char(), object.get_colour());
-                        }
-                        None => println!("cannot get mutable"),
-                    }
-                }
-                None => println!("index doesn't exist"),
+            if let Some(index) = object.get_index(*camera)
+                && let Some(spot) = buffer.get_mut(index as usize)
+            {
+                *updates += 1;
+                *spot = (object.get_char(), object.get_colour());
             }
-        }
+        });
     }
 }
 

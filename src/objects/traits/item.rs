@@ -1,4 +1,7 @@
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Ref, RefCell},
+    rc::Rc,
+};
 
 use crate::prelude::*;
 
@@ -8,25 +11,48 @@ pub enum ItemInteraction {
     Pickup,
 }
 
-pub type ItemRef = Rc<RefCell<dyn Item>>;
+#[derive(Debug, Clone)]
+pub struct ItemRef {
+    mem: Rc<RefCell<dyn Item>>,
+    id: usize,
+}
 
-pub trait Item: Visual + std::fmt::Debug {
+impl ItemRef {
+    pub fn new(item: Rc<RefCell<dyn Item>>, world: &mut World) -> ItemRef {
+        let id = world.item_counter;
+        world.item_counter += 1;
+        ItemRef { mem: item, id }
+    }
+    pub fn borrow(&self) -> Ref<'_, dyn Item> {
+        self.mem.borrow()
+    }
+}
+
+impl PartialEq for ItemRef {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
+impl Eq for ItemRef {}
+
+pub trait Item: std::fmt::Debug {
     // in-world interaction (walking into)
     fn on_interact(&mut self, entity_ref: &EntityRef) -> ItemInteraction;
     // on use in inventory
     fn on_use(&mut self, user_ref: &EntityRef, target_ref: Option<&EntityRef>);
 }
 
-impl Visual for Rc<RefCell<dyn Item>> {
-    fn get_pos(&self) -> Vec2 {
-        self.borrow().get_pos()
-    }
+// impl Visual for Rc<RefCell<dyn Item>> {
+//     fn get_pos(&self) -> Vec2 {
+//         self.borrow().get_pos()
+//     }
 
-    fn get_char(&self) -> char {
-        self.borrow().get_char()
-    }
+//     fn get_char(&self) -> char {
+//         self.borrow().get_char()
+//     }
 
-    fn get_colour(&self) -> ColourDouble {
-        self.borrow().get_colour()
-    }
-}
+//     fn get_colour(&self) -> ColourDouble {
+//         self.borrow().get_colour()
+//     }
+// }

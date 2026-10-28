@@ -22,68 +22,46 @@ pub enum Colour {
 }
 
 impl Colour {
-    pub fn fg(self) -> String {
-        if self < Colour::Brown {
-            match self {
-                Colour::Black => 30,
-                Colour::Red => 31,
-                Colour::Green => 32,
-                Colour::Yellow => 33,
-                Colour::Blue => 34,
-                Colour::Magenta => 35,
-                Colour::Cyan => 36,
-                Colour::White => 37,
-                Colour::BrightBlack => 90,
-                Colour::BrightRed => 91,
-                Colour::BrightGreen => 92,
-                Colour::BrightYellow => 93,
-                Colour::BrightBlue => 94,
-                Colour::BrightMagenta => 95,
-                Colour::BrightCyan => 96,
-                Colour::BrightWhite => 97,
-                _ => panic!(),
-            }
-            .to_string()
-        } else {
-            format!(
-                "38;2;{}",
-                match self {
-                    Self::Brown => "139;69;19",
-                    _ => panic!(),
-                }
-            )
+    pub fn fg(self) -> &'static str {
+        match self {
+            Colour::Black => "30",
+            Colour::Red => "31",
+            Colour::Green => "32",
+            Colour::Yellow => "33",
+            Colour::Blue => "34",
+            Colour::Magenta => "35",
+            Colour::Cyan => "36",
+            Colour::White => "37",
+            Colour::BrightBlack => "90",
+            Colour::BrightRed => "91",
+            Colour::BrightGreen => "92",
+            Colour::BrightYellow => "93",
+            Colour::BrightBlue => "94",
+            Colour::BrightMagenta => "95",
+            Colour::BrightCyan => "96",
+            Colour::BrightWhite => "97",
+            Colour::Brown => "38;2;139;69;19",
         }
     }
-    pub fn bg(self) -> String {
-        if self < Colour::Brown {
-            match self {
-                Colour::Black => 40,
-                Colour::Red => 41,
-                Colour::Green => 42,
-                Colour::Yellow => 43,
-                Colour::Blue => 44,
-                Colour::Magenta => 45,
-                Colour::Cyan => 46,
-                Colour::White => 47,
-                Colour::BrightBlack => 100,
-                Colour::BrightRed => 101,
-                Colour::BrightGreen => 102,
-                Colour::BrightYellow => 103,
-                Colour::BrightBlue => 104,
-                Colour::BrightMagenta => 105,
-                Colour::BrightCyan => 106,
-                Colour::BrightWhite => 107,
-                _ => panic!(),
-            }
-            .to_string()
-        } else {
-            format!(
-                "48;2;{}",
-                match self {
-                    Self::Brown => "139;69;19",
-                    _ => panic!(),
-                }
-            )
+    pub fn bg(self) -> &'static str {
+        match self {
+            Colour::Black => "40",
+            Colour::Red => "41",
+            Colour::Green => "42",
+            Colour::Yellow => "43",
+            Colour::Blue => "44",
+            Colour::Magenta => "45",
+            Colour::Cyan => "46",
+            Colour::White => "47",
+            Colour::BrightBlack => "100",
+            Colour::BrightRed => "101",
+            Colour::BrightGreen => "102",
+            Colour::BrightYellow => "103",
+            Colour::BrightBlue => "104",
+            Colour::BrightMagenta => "105",
+            Colour::BrightCyan => "106",
+            Colour::BrightWhite => "107",
+            Colour::Brown => "48;2;139;69;19",
         }
     }
 }

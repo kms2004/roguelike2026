@@ -73,13 +73,6 @@ impl Window {
                 &mut self.camera,
             );
             World::push_into_buffer(
-                &self.world.items,
-                &mut buffer,
-                &mut processed,
-                &mut updates,
-                &mut self.camera,
-            );
-            World::push_into_buffer(
                 &self.world.entities,
                 &mut buffer,
                 &mut processed,

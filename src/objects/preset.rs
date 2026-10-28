@@ -4,6 +4,7 @@ pub enum EnvPreset {
     SimpleWall,
     Tree,
     Door,
+    Floor,
 }
 
 impl EnvPreset {
@@ -12,6 +13,7 @@ impl EnvPreset {
             EnvPreset::SimpleWall => Wall::new(pos, '#', Colour::BrightWhite.into()).into_ref(),
             EnvPreset::Tree => Wall::new(pos, '𖠰', Colour::Green.into()).into_ref(),
             EnvPreset::Door => Door::new(pos).into_ref(),
+            EnvPreset::Floor => Floor::new(pos).into_ref(),
         }
     }
     /// starts with top-left corner

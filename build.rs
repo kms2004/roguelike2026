@@ -5,9 +5,9 @@ use std::process::Command;
 fn main() {
     let out_dir = env::var("OUT_DIR").unwrap();
     // #[cfg(target_family = "windows")]
-    build_windows(&out_dir);
+    //build_windows(&out_dir);
     // #[cfg(target_family = "unix")]
-    // build_linux(&out_dir);
+    build_linux(&out_dir);
 }
 
 pub fn build_linux(out_dir: &str) {
@@ -25,7 +25,7 @@ pub fn build_linux(out_dir: &str) {
 
     println!("cargo::rustc-link-search=native={}", out_dir);
     println!("cargo::rustc-link-lib=static=termios-bind");
-    println!("cargo::rerun-if-changed=build.rs");
+    println!("cargo::rerun-if-changed=NULL");
 }
 
 pub fn build_windows(out_dir: &str) {
