@@ -11,17 +11,23 @@ fn main() {
 }
 
 pub fn build_linux(out_dir: &str) {
-    Command::new("gcc")
+    match Command::new("gcc")
         .args(&["c/termios-bind.c", "-c", "-fPIC", "-o"])
         .arg(&format!("{}/termios-bind.o", out_dir))
         .status()
-        .unwrap();
+    {
+        Ok(_) => (),
+        Err(err) => println!("gcc error: {:?}", err),
+    };
 
-    Command::new("ar")
+    match Command::new("ar")
         .args(&["crus", "libtermios-bind.a", "termios-bind.o"])
         .current_dir(&Path::new(&out_dir))
         .status()
-        .unwrap();
+    {
+        Ok(_) => (),
+        Err(err) => println!("ar error: {:?}", err),
+    };
 
     println!("cargo::rustc-link-search=native={}", out_dir);
     println!("cargo::rustc-link-lib=static=termios-bind");
