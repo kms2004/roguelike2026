@@ -9,3 +9,9 @@ void disable_canonical_mode() {
   tio.c_lflag&=(~ICANON&~ECHO);
   tcsetattr(STDIN_FILENO,TCSANOW,&tio);
 }
+void enable_canonical_mode() {
+  struct termios tio;
+  tcgetattr(STDIN_FILENO,&tio);
+  tio.c_lflag|=(ICANON|ECHO);
+  tcsetattr(STDIN_FILENO,TCSANOW,&tio);
+}

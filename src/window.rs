@@ -1,7 +1,7 @@
 pub use crate::prelude::*;
 use crate::{
     colors::{ApplyColour, ColourDouble},
-    extern_c::disable_canonical_mode,
+    extern_c::{disable_canonical_mode, enable_canonical_mode},
 };
 use std::{
     io::Read,
@@ -18,6 +18,7 @@ pub struct Window {
     reader: std::io::Stdin,
     camera: Vec2,
     player: Option<EntityRef>,
+    do_run: bool,
 }
 
 impl Window {
@@ -29,6 +30,7 @@ impl Window {
             reader: std::io::stdin(),
             camera: (0, 0),
             player: None,
+            do_run: false,
         }
     }
     pub fn center_camera(&mut self, center: Vec2) {
@@ -53,10 +55,12 @@ impl Window {
     }
     pub fn run(&mut self) {
         unsafe { disable_canonical_mode() };
-        loop {
+        self.do_run = true;
+        while self.do_run {
             self.draw();
             self.process();
         }
+        unsafe { enable_canonical_mode() }
     }
     pub fn draw(&mut self) {
         let mut updates = 0;
@@ -116,6 +120,9 @@ impl Window {
             if buffer[0] != 10 {
                 break;
             }
+        }
+        if buffer[0] == b'q' {
+            self.do_run = false;
         }
         if let Some(player) = &self.player {
             player_process(player, &mut self.world, buffer[0]);
