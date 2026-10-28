@@ -35,11 +35,12 @@ impl Visual for Floor {
 
 impl Environment for Floor {
     fn on_interact(&mut self, _entity: &EntityRef) -> bool {
-        if self.inventory.is_some() {
-            false
-        } else {
-            true
-        }
+        // if self.inventory.is_some() {
+        //     false
+        // } else {
+        //     true
+        // }
+        true
     }
 }
 
