@@ -8,24 +8,19 @@ pub struct Buffer {
 }
 
 impl Buffer {
-    pub fn game_buffer() -> Buffer {
+    pub fn new_buffer<const N: usize>() -> Buffer {
         Buffer {
-            data: Arc::new(Mutex::new(
-                [(' ', ColourDouble::default()); (WIDTH * HEIGHT) as usize],
-            )),
-
+            data: Arc::new(Mutex::new([(' ', ColourDouble::default()); N])),
             update: true,
         }
     }
-
+    pub fn game_buffer() -> Buffer {
+        const N: usize = (WIDTH * HEIGHT) as usize;
+        Self::new_buffer::<N>()
+    }
     pub fn ui_buffer() -> Buffer {
-        Buffer {
-            data: Arc::new(Mutex::new(
-                [(' ', ColourDouble::default()); (WIDTH / 2 * HEIGHT) as usize],
-            )),
-
-            update: true,
-        }
+        const N: usize = (WIDTH / 2 * HEIGHT) as usize;
+        Self::new_buffer::<N>()
     }
     pub fn update(&mut self) {
         self.update = true

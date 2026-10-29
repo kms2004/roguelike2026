@@ -1,7 +1,6 @@
 #![allow(dead_code)]
 #![allow(linker_messages)]
 
-mod buffer;
 mod colors;
 mod extern_c;
 mod game_dialogue;
@@ -9,7 +8,7 @@ mod gameplay;
 mod math;
 mod objects;
 mod prelude;
-mod window;
+mod ui;
 mod world;
 
 use crate::prelude::*;

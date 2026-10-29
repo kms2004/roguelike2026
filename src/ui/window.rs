@@ -1,14 +1,13 @@
-mod camera;
-
 use crate::prelude::*;
-pub use camera::Camera;
 use std::{io::Read, thread::sleep, time::Duration};
+
 pub struct Window {
     // size: Vec2,
     pub world: World,
     // pub objects: Vec<Rc<Box<dyn Visual>>>,
     world_buffer: Buffer,
     ui_buffer: Buffer,
+    log: Log,
     reader: std::io::Stdin,
     camera: Camera,
     player: Option<EntityRef>,
@@ -21,6 +20,7 @@ impl Window {
             world: World::default(),
             world_buffer: Buffer::game_buffer(),
             ui_buffer: Buffer::ui_buffer(),
+            log: Log::new(),
             reader: std::io::stdin(),
             camera: Camera::new(),
             player: None,
@@ -103,9 +103,13 @@ impl Window {
                     println!();
                 }
             }
+            self.log
+                .get_messages()
+                .for_each(|(n, msg)| println!("{n}.{msg}"));
         }
     }
     pub fn process(&mut self) {
+        // TODO: Buffer definitely can take more data
         let mut buffer = [0];
         let mut input = self.reader.lock();
         while input.read_exact(&mut buffer).is_ok() {
@@ -113,23 +117,21 @@ impl Window {
                 break;
             }
         }
-        if buffer[0] == b'q' {
-            self.do_run = false;
+        match buffer[0] {
+            b'q' => self.do_run = false,
+            PAGE_UP => self.log.inc_offset(self.log.length()),
+            PAGE_DOWN => self.log.dec_offset(self.log.length()),
+            b'w' | b'd' | b'a' | b's' => {
+                if let Some(player) = &self.player {
+                    player_process(player, &mut self.world, buffer[0]);
+                    self.camera.center(player.get_pos());
+                    self.world_buffer.update();
+                }
+            }
+            27 | 91 | 126 => (),
+            _ => (), //self.log.push_message(buffer[0]),
         }
-        if let Some(player) = &self.player {
-            player_process(player, &mut self.world, buffer[0]);
-            self.camera.center(player.get_pos());
-            self.world_buffer.update();
-        }
+
         // println!(">> {}", buffer[0]);
     }
-    // pub fn camera_move(&mut self, input: u8) {
-    //     match input {
-    //         66 => self.camera.1 += 1,
-    //         65 => self.camera.1 -= 1,
-    //         67 => self.camera.0 += 1,
-    //         68 => self.camera.0 -= 1,
-    //         _ => return,
-    //     }
-    // }
 }
