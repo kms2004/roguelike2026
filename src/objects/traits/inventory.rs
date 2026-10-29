@@ -82,9 +82,9 @@ pub trait Inventory {
     }
 }
 
-impl Into<InvRef> for InventoryStore {
-    fn into(self) -> InvRef {
-        Rc::new(RefCell::new(self))
+impl From<InventoryStore> for InvRef {
+    fn from(val: InventoryStore) -> Self {
+        Rc::new(RefCell::new(val))
     }
 }
 

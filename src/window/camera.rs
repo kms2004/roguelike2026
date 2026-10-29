@@ -13,11 +13,11 @@ impl Camera {
         self.pos.1 += v.1;
     }
     pub fn center(&mut self, center: Vec2) {
-        self.pos = center - half_center;
+        self.pos = center - HALF_CENTER;
     }
     pub fn pos(&self) -> Vec2 {
         self.pos
     }
 }
 
-const half_center: Vec2 = Vec2(WIDTH.strict_div(2), HEIGHT.strict_div(2));
+const HALF_CENTER: Vec2 = Vec2(WIDTH.strict_div(2), HEIGHT.strict_div(2));

@@ -21,7 +21,7 @@ fn main() {
         .world
         .new_item(Food::single(StatEffect::Health(5)).into_ref());
     window.add_entity(player);
-    window.add_sprite(EnvPreset::Tree.new((1, 1)));
+    window.add_sprite(EnvPreset::Tree.build((1, 1)));
     EnvPreset::rect_room((-2, -2), (10, 5), &mut window.world.environment);
     window.world.insert_doors((-2, 2));
     window.add_sprite(Floor::new((4, 4)).with_content(&[potion]).into_ref());

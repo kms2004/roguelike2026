@@ -22,7 +22,7 @@ impl Item for Food {
     }
 
     /// consuming should
-    fn on_use(&mut self, user_ref: &EntityRef, target_ref: Option<&EntityRef>) {
+    fn on_use(&mut self, _user_ref: &EntityRef, _target_ref: Option<&EntityRef>) {
         todo!()
     }
 }

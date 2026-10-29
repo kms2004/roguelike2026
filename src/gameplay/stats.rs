@@ -1,8 +1,8 @@
-pub type statType = usize;
+pub type StatValue = usize;
 
 pub struct GameStats {
-    health: statType,
-    mana: statType,
+    health: StatValue,
+    mana: StatValue,
 }
 
 #[derive(Debug)]

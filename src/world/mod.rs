@@ -28,7 +28,7 @@ impl World {
         {
             self.environment.remove(env_id);
         }
-        self.environment.push(EnvPreset::Door.new(pos))
+        self.environment.push(EnvPreset::Door.build(pos))
     }
     pub fn find_entity_at(&self, pos: Vec2) -> Option<&EntityRef> {
         self.entities
@@ -53,7 +53,7 @@ impl World {
         *entity_ref.borrow_mut().get_pos_mut() = new_pos;
     }
     pub fn push_into_buffer(
-        visuals: &Vec<impl Visual>,
+        visuals: &[impl Visual],
         buffer: &mut MutexGuard<'_, [(char, ColourDouble)]>,
         processed: &mut u8,
         updates: &mut u8,
@@ -87,14 +87,13 @@ pub const SOUTH: Vec2 = Vec2(0, 1);
 pub const EAST: Vec2 = Vec2(1, 0);
 pub const WEST: Vec2 = Vec2(-1, 0);
 
-impl Into<Vec2> for Direction {
-    fn into(self) -> Vec2 {
-        match self {
+impl From<Direction> for Vec2 {
+    fn from(val: Direction) -> Self {
+        match val {
             Direction::North => NORTH,
             Direction::South => SOUTH,
             Direction::East => EAST,
             Direction::West => WEST,
         }
-        .into()
     }
 }
