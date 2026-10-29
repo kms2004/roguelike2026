@@ -9,9 +9,9 @@ pub struct Floor {
 }
 
 impl Floor {
-    pub fn new(pos: Vec2) -> Floor {
+    pub fn new(pos: impl Into<Vec2>) -> Floor {
         Floor {
-            pos,
+            pos: pos.into(),
             char: ' ',
             colour: ColourDouble::default(),
             inventory: None,

@@ -1,4 +1,7 @@
-pub use crate::prelude::*;
+mod camera;
+
+use crate::prelude::*;
+pub use camera::Camera;
 use std::{io::Read, thread::sleep, time::Duration};
 pub struct Window {
     // size: Vec2,
@@ -7,7 +10,7 @@ pub struct Window {
     world_buffer: Buffer,
     ui_buffer: Buffer,
     reader: std::io::Stdin,
-    camera: Vec2,
+    camera: Camera,
     player: Option<EntityRef>,
     do_run: bool,
 }
@@ -19,21 +22,15 @@ impl Window {
             world_buffer: Buffer::game_buffer(),
             ui_buffer: Buffer::ui_buffer(),
             reader: std::io::stdin(),
-            camera: (0, 0),
+            camera: Camera::new(),
             player: None,
             do_run: false,
         }
     }
-    pub fn center_camera(&mut self, center: Vec2) {
-        self.camera = (
-            center.0 - WIDTH.strict_div(2),
-            center.1 - HEIGHT.strict_div(2),
-        );
-    }
     pub fn nominate_player(&mut self, index: usize) {
         if let Some(entity) = self.world.entities.get(index) {
             self.player = Some(entity.clone());
-            self.center_camera(entity.get_pos());
+            self.camera.center(entity.get_pos());
         }
     }
     pub fn add_entity(&mut self, entity: EntityRef) {
@@ -76,13 +73,16 @@ impl Window {
             );
             print!("{esc}c", esc = 27 as char);
             self.ui_buffer.push_text(
-                (0, 0),
+                (0, 0).into(),
                 &format!(
-                    "processed: {} -> updated: {} | camera: {:?}",
-                    processed, updates, self.camera
+                    "processed: {} -> updated: {} | camera: {}",
+                    processed,
+                    updates,
+                    self.camera.pos()
                 ),
             );
-            self.ui_buffer.push_text((0, 2), &format!("{}", random()));
+            self.ui_buffer
+                .push_text((0, 2).into(), &format!("rand:{}", random()));
             if SLOW {
                 sleep(Duration::from_secs(1));
             }
@@ -118,7 +118,7 @@ impl Window {
         }
         if let Some(player) = &self.player {
             player_process(player, &mut self.world, buffer[0]);
-            self.center_camera(player.get_pos());
+            self.camera.center(player.get_pos());
             self.world_buffer.update();
         }
         // println!(">> {}", buffer[0]);

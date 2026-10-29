@@ -17,7 +17,8 @@ impl World {
         ItemRef::new(item, self)
     }
     /// removes element of env on given position (if any) and inserts doors
-    pub fn insert_doors(&mut self, pos: Vec2) {
+    pub fn insert_doors(&mut self, pos: impl Into<Vec2>) {
+        let pos = pos.into();
         if let Some(env_id) = self
             .environment
             .iter()
@@ -56,11 +57,11 @@ impl World {
         buffer: &mut MutexGuard<'_, [(char, ColourDouble)]>,
         processed: &mut u8,
         updates: &mut u8,
-        camera: &mut Vec2,
+        camera: &mut Camera,
     ) {
         visuals.iter().for_each(|object| {
             *processed += 1;
-            if let Some(index) = object.get_index(*camera)
+            if let Some(index) = object.get_index(camera.pos())
                 && let Some(spot) = buffer.get_mut(index as usize)
             {
                 *updates += 1;
@@ -81,13 +82,19 @@ pub enum Direction {
     West,
 }
 
+pub const NORTH: Vec2 = Vec2(0, -1);
+pub const SOUTH: Vec2 = Vec2(0, 1);
+pub const EAST: Vec2 = Vec2(1, 0);
+pub const WEST: Vec2 = Vec2(-1, 0);
+
 impl Into<Vec2> for Direction {
     fn into(self) -> Vec2 {
         match self {
-            Direction::North => (0, -1),
-            Direction::South => (0, 1),
-            Direction::East => (1, 0),
-            Direction::West => (-1, 0),
+            Direction::North => NORTH,
+            Direction::South => SOUTH,
+            Direction::East => EAST,
+            Direction::West => WEST,
         }
+        .into()
     }
 }

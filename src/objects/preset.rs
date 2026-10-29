@@ -8,7 +8,7 @@ pub enum EnvPreset {
 }
 
 impl EnvPreset {
-    pub fn new(self, pos: Vec2) -> EnvRef {
+    pub fn new(self, pos: impl Into<Vec2>) -> EnvRef {
         match self {
             EnvPreset::SimpleWall => Wall::new(pos, '#', Colour::BrightWhite.into()).into_ref(),
             EnvPreset::Tree => Wall::new(pos, '𖠰', Colour::Green.into()).into_ref(),
@@ -18,8 +18,10 @@ impl EnvPreset {
     }
     /// starts with top-left corner
     /// size is the amount of chars that make given side - thus corners count each to two sides
-    pub fn rect_room(corner: Vec2, size: Vec2, vec: &mut Vec<EnvRef>) {
-        vec.reserve((size.0 * 2 + size.1 * 2 - 4) as usize);
+    pub fn rect_room(corner: impl Into<Vec2>, size: impl Into<Vec2>, vec: &mut Vec<EnvRef>) {
+        let size = size.into();
+        let corner = corner.into();
+        vec.reserve((size.sum() * 2 - 4) as usize);
         for y in 0..size.1 + 1 {
             vec.push(EnvPreset::SimpleWall.new((corner.0, corner.1 + y)));
             vec.push(EnvPreset::SimpleWall.new((corner.0 + size.0, corner.1 + y)))

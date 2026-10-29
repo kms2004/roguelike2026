@@ -17,7 +17,7 @@ pub struct Door {
 impl std::default::Default for Door {
     fn default() -> Self {
         Self {
-            pos: (0, 0),
+            pos: Vec2(0, 0),
             is_opened: false,
             chars: ['_', 'D'],
             colour: Colour::White.into(),
@@ -28,9 +28,9 @@ impl std::default::Default for Door {
 }
 
 impl Door {
-    pub fn new(pos: Vec2) -> Door {
+    pub fn new(pos: impl Into<Vec2>) -> Door {
         Door {
-            pos,
+            pos: pos.into(),
             ..Default::default()
         }
     }

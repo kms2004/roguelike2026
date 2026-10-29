@@ -1,25 +1,23 @@
 use std::env;
 use std::path::Path;
 use std::process::Command;
-
-#[cfg(target_family = "unix")]
-static WINDOWS: bool = false;
-// #[cfg(target_family = "windows")]
-// static WINDOWS: bool = true;
-
 fn main() {
     let out_dir = env::var("OUT_DIR").unwrap();
-    build_lib(&out_dir, "gcc", "ar", "general");
-    if WINDOWS {
-        build_lib(
-            &out_dir,
-            "x86_64-w64-mingw32-gcc",
-            "x86_64-w64-mingw32-ar",
-            "windows-bind",
-        );
+    let path_gcc;
+    let path_ar;
+    let os = env::var("CARGO_CFG_TARGET_OS").unwrap();
+    if os == "windows" {
+        path_gcc = "x86_64-w64-mingw32-gcc";
+        path_ar = "x86_64-w64-mingw32-ar";
+        // os_lib = "windows-bind";
     } else {
-        build_lib(&out_dir, "gcc", "ar", "linux-bind");
+        path_gcc = "gcc";
+        path_ar = "ar";
+        // os_lib = "linux-bind";
     }
+    build_lib(&out_dir, path_gcc, path_ar, "general");
+
+    build_lib(&out_dir, path_gcc, path_ar, &format!("{}-bind", os));
     println!("cargo::rustc-link-search=native={}", out_dir);
     println!("cargo::rerun-if-changed=NULL");
 }

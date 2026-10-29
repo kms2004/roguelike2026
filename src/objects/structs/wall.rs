@@ -1,4 +1,4 @@
-use crate::{gameplay::DescriptionTable, prelude::*};
+use crate::prelude::*;
 
 pub struct Wall {
     pos: Vec2,
@@ -7,8 +7,12 @@ pub struct Wall {
 }
 
 impl Wall {
-    pub fn new(pos: Vec2, char: char, colour: ColourDouble) -> Wall {
-        Wall { pos, char, colour }
+    pub fn new(pos: impl Into<Vec2>, char: char, colour: ColourDouble) -> Wall {
+        Wall {
+            pos: pos.into(),
+            char,
+            colour,
+        }
     }
     pub fn is_solid(&self) -> bool {
         true
@@ -40,7 +44,7 @@ impl Visual for Wall {
 impl From<char> for Wall {
     fn from(value: char) -> Self {
         Wall {
-            pos: (0, 0),
+            pos: Vec2(0, 0),
             char: value,
             colour: Colour::White.into(),
         }

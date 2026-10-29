@@ -18,7 +18,7 @@ impl std::default::Default for Entity {
     fn default() -> Self {
         Self {
             desc_ref: None,
-            pos: (0, 0),
+            pos: Vec2(0, 0),
             char: 'I',
             colour: White.into(),
             inventory: None,
