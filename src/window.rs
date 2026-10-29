@@ -1,14 +1,5 @@
 pub use crate::prelude::*;
-use crate::{
-    colors::{ApplyColour, ColourDouble},
-    extern_c::{disable_canonical_mode, enable_canonical_mode},
-};
-use std::{
-    io::Read,
-    sync::{Arc, Mutex},
-    thread::sleep,
-    time::Duration,
-};
+use std::{io::Read, thread::sleep, time::Duration};
 pub struct Window {
     // size: Vec2,
     pub world: World,
@@ -91,6 +82,7 @@ impl Window {
                     processed, updates, self.camera
                 ),
             );
+            self.ui_buffer.push_text((0, 2), &format!("{}", random()));
             if SLOW {
                 sleep(Duration::from_secs(1));
             }

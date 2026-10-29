@@ -1,7 +1,6 @@
 #include<termios.h>
 #include<unistd.h>
-#include "termios-bind.h"
-
+#include "linux-bind.h"
 
 void disable_canonical_mode() {
   struct termios tio;
@@ -15,3 +14,4 @@ void enable_canonical_mode() {
   tio.c_lflag|=(ICANON|ECHO);
   tcsetattr(STDIN_FILENO,TCSANOW,&tio);
 }
+
