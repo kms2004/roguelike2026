@@ -8,3 +8,6 @@ edition = "2024"
 # [[bin]]
 # name="build-rs"
 # path="build.rs"
+[profile.release]
+# or "z"
+opt-level = "s"

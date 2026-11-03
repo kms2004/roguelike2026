@@ -1,16 +1,14 @@
-use crate::prelude::*;
+use crate::{player_controls::PlayerControls, prelude::*};
 use std::{io::Read, thread::sleep, time::Duration};
 
 pub struct Window {
-    // size: Vec2,
     pub world: World,
-    // pub objects: Vec<Rc<Box<dyn Visual>>>,
     world_buffer: Buffer,
     ui_buffer: Buffer,
     log: Log,
     reader: std::io::Stdin,
     camera: Camera,
-    player: Option<EntityRef>,
+    pub player_controls: PlayerControls,
     do_run: bool,
 }
 
@@ -23,13 +21,13 @@ impl Window {
             log: Log::new(),
             reader: std::io::stdin(),
             camera: Camera::new(),
-            player: None,
+            player_controls: PlayerControls::new(),
             do_run: false,
         }
     }
     pub fn nominate_player(&mut self, index: usize) {
         if let Some(entity) = self.world.entities.get(index) {
-            self.player = Some(entity.clone());
+            self.player_controls.set_player(entity.clone());
             self.camera.center(entity.get_pos());
         }
     }
@@ -121,12 +119,12 @@ impl Window {
             b'q' => self.do_run = false,
             PAGE_UP => self.log.inc_offset(self.log.length()),
             PAGE_DOWN => self.log.dec_offset(self.log.length()),
+            b'e' => self.player_controls.flip_interact(),
             b'w' | b'd' | b'a' | b's' => {
-                if let Some(player) = &self.player {
-                    player_process(player, &mut self.world, buffer[0]);
-                    self.camera.center(player.get_pos());
-                    self.world_buffer.update();
-                }
+                self.player_controls
+                    .player_action(&mut self.world, buffer[0], &mut self.log);
+                self.player_controls.center_player(&mut self.camera);
+                self.world_buffer.update();
             }
             27 | 91 | 126 => (),
             _ => (), //self.log.push_message(buffer[0]),

@@ -7,6 +7,7 @@ mod game_dialogue;
 mod gameplay;
 mod math;
 mod objects;
+mod player_controls;
 mod prelude;
 mod ui;
 mod world;

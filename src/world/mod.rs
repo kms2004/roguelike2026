@@ -40,17 +40,25 @@ impl World {
             .iter()
             .find(|entity| entity.get_pos() == pos)
     }
-    pub fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2) {
+    pub fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, log: &mut Log) {
         let mut new_pos = entity_ref.borrow().get_pos();
         new_pos.0 += v.0;
         new_pos.1 += v.1;
         if let Some(env_element) = self.find_env_at(new_pos)
-            && !env_element.borrow_mut().on_interact(entity_ref)
+            && !env_element.borrow_mut().on_interact(entity_ref, true)
         {
             return;
         }
         // TODO: Entity Interaction
         *entity_ref.borrow_mut().get_pos_mut() = new_pos;
+    }
+    /// assume normal vector for dir
+    pub fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, log: &mut Log) {
+        if let Some(object) = self.find_env_at(entity_ref.get_pos() + dir) {
+            object.borrow_mut().on_interact(entity_ref, false);
+        } else {
+            log.push_message("nothing to interact with");
+        }
     }
     pub fn push_into_buffer(
         visuals: &[impl Visual],

@@ -1,4 +1,3 @@
-
 use crate::prelude::*;
 
 pub struct Door {
@@ -54,12 +53,15 @@ impl Visual for Door {
 }
 
 impl Environment for Door {
-    fn on_interact(&mut self, _entity: &EntityRef) -> bool {
-        if self.is_opened {
-            true
+    fn on_interact(&mut self, _entity: &EntityRef, walk_in: bool) -> bool {
+        let old_state = self.is_opened;
+        if walk_in {
+            if !self.is_opened {
+                self.is_opened = true;
+            }
         } else {
-            self.is_opened = true;
-            false
+            self.is_opened = !self.is_opened;
         }
+        old_state
     }
 }

@@ -6,7 +6,8 @@ use crate::prelude::*;
 pub trait Environment: Visual {
     /// fires when one tries to walk on the tile
     /// returns false when entity cannot walk onto the tile
-    fn on_interact(&mut self, entity: &EntityRef) -> bool;
+    /// flag walk_in provides distinction for cases when interaction is a result of moving the entity
+    fn on_interact(&mut self, entity_ref: &EntityRef, walk_in: bool) -> bool;
 }
 
 pub type EnvRef = Rc<RefCell<dyn Environment>>;
