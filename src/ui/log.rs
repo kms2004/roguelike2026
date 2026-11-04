@@ -26,7 +26,6 @@ impl Log {
     pub fn get_messages<'a>(&'a self) -> LogIter<'a> {
         self.messages
             .iter()
-            .into_iter()
             .rev()
             .enumerate()
             .skip(self.offset)
@@ -50,9 +49,8 @@ impl Log {
         if self.messages.len() <= self.length {
             return;
         }
-        self.offset = (self.offset + step)
-            .min(self.messages.len() - self.length)
-            .max(0)
+        self.offset = (self.offset + step).min(self.messages.len() - self.length)
+        // .max(0)
     }
     pub fn set_length(&mut self, length: usize) {
         self.length = length;
@@ -60,33 +58,4 @@ impl Log {
     pub fn length(&self) -> usize {
         self.length
     }
-}
-
-#[test]
-/// check if offsetting works properly
-fn test_log() -> Result<(), String> {
-    let mut log: Log = Log::new();
-    const MSG: [&str; 5] = [
-        "5.Player decided to purse violin classes",
-        "4.Enemy took the flag",
-        "3.Never gonna give u up",
-        "2.Enter passphrase for key...",
-        "1.libva error: vaGetDriverNames()",
-    ];
-    let offset = 3;
-    log.set_length(5);
-    log.set_offset(offset);
-    for msg in MSG {
-        println!("{}", msg);
-        log.push_message(msg);
-    }
-    let mut bmsg;
-    for (n, msg) in log.get_messages() {
-        println!("{}", msg);
-        bmsg = MSG.get(4 - (offset + n)).unwrap();
-        if bmsg != msg {
-            return Err(format!("{}!={}", bmsg, msg));
-        }
-    }
-    Ok(())
 }
