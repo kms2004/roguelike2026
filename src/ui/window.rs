@@ -81,6 +81,14 @@ impl Window {
             );
             self.ui_buffer
                 .push_text((0, 2).into(), &format!("rand:{}", random()));
+            self.ui_buffer.push_text(
+                (0, 3).into(),
+                if self.player_controls.get_interact() {
+                    "INTERACT"
+                } else {
+                    "MOVE"
+                },
+            );
             if SLOW {
                 sleep(Duration::from_secs(1));
             }
