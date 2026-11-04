@@ -3,18 +3,19 @@ use std::path::Path;
 use std::process::Command;
 fn main() {
     let out_dir = env::var("OUT_DIR").unwrap();
-    
-    
-    let os = env::var("CARGO_CFG_TARGET_OS").unwrap();
+
+    let mut os = env::var("CARGO_CFG_TARGET_OS").unwrap();
     let (path_gcc, path_ar) = if os == "windows" {
         ("x86_64-w64-mingw32-gcc", "x86_64-w64-mingw32-ar")
         // os_lib = "windows-bind";
     } else {
-        ("gcc", "ar")
         // os_lib = "linux-bind";
+        if os != "linux" {
+            os = "linux".to_string();
+        }
+        ("gcc", "ar")
     };
     build_lib(&out_dir, path_gcc, path_ar, "general");
-
     build_lib(&out_dir, path_gcc, path_ar, &format!("{}-bind", os));
     println!("cargo::rustc-link-search=native={}", out_dir);
     println!("cargo::rerun-if-changed=NULL");
