@@ -1,7 +1,6 @@
 use std::{cell::RefCell, rc::Rc};
 
-use crate::{colors::Colour::White, gameplay::Described, prelude::*};
-
+use crate::prelude::*;
 // pub trait Entity: Visual + MutVisual + Inventory {}
 
 pub type EntityRef = Rc<RefCell<Entity>>;
@@ -20,7 +19,7 @@ impl std::default::Default for Entity {
             desc_ref: None,
             pos: Vec2(0, 0),
             char: 'I',
-            colour: White.into(),
+            colour: Colour::White.into(),
             inventory: None,
         }
     }

@@ -40,7 +40,7 @@ impl World {
             .iter()
             .find(|entity| entity.get_pos() == pos)
     }
-    pub fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, log: &mut Log) {
+    pub fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, _log: &mut Log) {
         let mut new_pos = entity_ref.borrow().get_pos();
         new_pos.0 += v.0;
         new_pos.1 += v.1;

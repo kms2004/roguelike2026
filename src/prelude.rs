@@ -1,8 +1,8 @@
 #![allow(unused_imports)]
 pub use crate::colors::{ApplyColour, Colour, ColourDouble};
 pub use crate::extern_c::*;
+pub use crate::game::*;
 pub use crate::game_dialogue::GameDialogue;
-pub use crate::gameplay::*;
 pub use crate::math::*;
 pub use crate::objects::*;
 pub use crate::ui::{Buffer, Camera, Log, Window};

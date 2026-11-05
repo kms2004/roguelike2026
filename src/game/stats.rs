@@ -4,12 +4,25 @@ pub type Strength = i8;
 pub type Inteligence = i8;
 pub type Constitution = i8;
 
+#[derive(Clone)]
 pub struct GameStats {
     health: Health,
     mana: Mana,
     strength: Strength,
     inteligence: Inteligence,
     constitution: Constitution,
+}
+
+impl std::default::Default for GameStats {
+    fn default() -> Self {
+        Self {
+            health: Default::default(),
+            mana: Default::default(),
+            strength: Default::default(),
+            inteligence: Default::default(),
+            constitution: Default::default(),
+        }
+    }
 }
 
 #[derive(Debug)]
