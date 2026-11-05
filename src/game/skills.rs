@@ -1,8 +1,14 @@
 use crate::prelude::*;
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Skill {
-    name: String,
+    pub name: String,
+}
+
+impl Reflection for Skill {
+    fn reflect() -> &'static str {
+        "Skill"
+    }
 }
 
 impl std::default::Default for Skill {

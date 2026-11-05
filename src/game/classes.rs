@@ -1,10 +1,17 @@
 use crate::prelude::*;
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Class {
-    name: String,
-    requirements: Vec<ClassRequirements>,
-    skills: Vec<(usize, SkillIndex)>,
+    pub name: String,
+    pub requirements: Vec<ClassRequirements>,
+    /// (tier,skillIndex)
+    pub skills: Vec<(usize, SkillIndex)>,
+}
+
+impl Reflection for Class {
+    fn reflect() -> &'static str {
+        "Class"
+    }
 }
 
 impl std::default::Default for Class {

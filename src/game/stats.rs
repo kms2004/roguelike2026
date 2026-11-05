@@ -4,7 +4,7 @@ pub type Strength = i8;
 pub type Inteligence = i8;
 pub type Constitution = i8;
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct GameStats {
     health: Health,
     mana: Mana,

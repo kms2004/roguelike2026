@@ -1,14 +1,20 @@
 use crate::prelude::*;
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Race {
-    name: String,
-    tree: Option<ClassIndex>,
+    pub name: String,
+    pub tree: Option<ClassIndex>,
     /// each value is 1/10 of a proper one
     /// example
     /// health of 10 gives +1 health each level (1 levels*10/10)
     /// constitution of 5 gives +1 constitution each 2 levels (2 levels*5/10)
-    scaling: GameStats,
+    pub scaling: GameStats,
+}
+
+impl Reflection for Race {
+    fn reflect() -> &'static str {
+        "Race"
+    }
 }
 
 impl std::default::Default for Race {
