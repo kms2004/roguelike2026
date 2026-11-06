@@ -5,7 +5,7 @@ mod races;
 mod skills;
 mod stats;
 
-pub use classes::Class;
+pub use classes::{Class, ClassRequirements};
 pub use description::*;
 pub use loader::*;
 pub use races::Race;
