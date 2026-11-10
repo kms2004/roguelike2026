@@ -9,7 +9,7 @@ pub struct Window {
     reader: std::io::Stdin,
     camera: Camera,
     pub player_controls: PlayerControls,
-    do_run: bool,
+    pub do_run: bool,
 }
 
 impl Window {

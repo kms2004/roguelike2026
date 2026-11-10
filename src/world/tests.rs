@@ -1,7 +1,7 @@
 use crate::prelude::*;
 
 #[test]
-pub fn test_world_manipulate_enity() {
+pub fn test_world_manipulate_entity() {
     let mut world = World::default();
     let entity = Entity::default().pos((1, 1).into()).into_ref();
     assert!(world.entity_push(entity.clone()).is_ok());

@@ -11,3 +11,7 @@ edition = "2024"
 [profile.release]
 # or "z"
 opt-level = "s"
+
+[[bin]]
+name = "interactive"
+path = "src/interactive.rs"
