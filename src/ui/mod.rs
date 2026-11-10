@@ -2,6 +2,8 @@ mod buffer;
 mod camera;
 mod interface;
 mod log;
+#[cfg(test)]
+mod tests;
 mod window;
 
 pub use buffer::Buffer;

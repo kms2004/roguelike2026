@@ -1,16 +1,4 @@
-#[derive(PartialEq, Eq, Clone, Copy)]
-pub struct Vec2(pub i32, pub i32);
-impl Vec2 {
-    pub fn value(&self) -> (i32, i32) {
-        (self.0, self.1)
-    }
-    pub fn value_mut(&mut self) -> (&mut i32, &mut i32) {
-        (&mut self.0, &mut self.1)
-    }
-    pub fn sum(&self) -> i32 {
-        self.0 + self.1
-    }
-}
+use super::{Vec2, Vec2f};
 
 impl std::ops::Add<Vec2> for Vec2 {
     type Output = Vec2;
@@ -81,5 +69,70 @@ impl std::fmt::Display for Vec2 {
 impl std::fmt::Debug for Vec2 {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "Vec2({},{})", self.0, self.1)
+    }
+}
+
+impl std::ops::Mul<Vec2> for Vec2 {
+    type Output = Vec2;
+
+    fn mul(self, rhs: Vec2) -> Self::Output {
+        Vec2(self.0 * rhs.0, self.1 * rhs.1)
+    }
+}
+
+impl From<Vec2> for Vec2f {
+    fn from(value: Vec2) -> Self {
+        Vec2f(value.0 as f32, value.1 as f32)
+    }
+}
+
+impl std::ops::Div<f32> for Vec2f {
+    type Output = Vec2f;
+
+    fn div(self, rhs: f32) -> Self::Output {
+        Vec2f(self.0 / rhs, self.1 / rhs)
+    }
+}
+impl std::ops::Div<f32> for Vec2 {
+    type Output = Vec2f;
+
+    fn div(self, rhs: f32) -> Self::Output {
+        Vec2f(self.0 as f32 / rhs, self.1 as f32 / rhs)
+    }
+}
+
+impl std::cmp::PartialOrd for Vec2f {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        self.len_euclid().partial_cmp(&other.len_euclid())
+    }
+}
+
+impl std::cmp::Eq for Vec2f {}
+
+impl std::cmp::Ord for Vec2f {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.len_euclid().total_cmp(&other.len_euclid())
+    }
+}
+
+impl From<Vec2f> for Vec2 {
+    fn from(value: Vec2f) -> Self {
+        Vec2(value.0.round() as i32, value.1.round() as i32)
+    }
+}
+
+impl std::ops::Add for Vec2f {
+    type Output = Vec2f;
+
+    fn add(self, rhs: Self) -> Self::Output {
+        Vec2f(self.0 + rhs.0, self.1 + rhs.1)
+    }
+}
+
+impl std::ops::Sub<Vec2f> for Vec2f {
+    type Output = Vec2f;
+
+    fn sub(self, rhs: Vec2f) -> Self::Output {
+        Vec2f(self.0 - rhs.0, self.1 - rhs.1)
     }
 }

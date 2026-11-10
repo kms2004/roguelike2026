@@ -31,13 +31,15 @@ impl Window {
             self.camera.center(entity.get_pos());
         }
     }
-    pub fn add_entity(&mut self, entity: EntityRef) {
-        self.world.entities.push(entity);
+    pub fn add_entity(&mut self, entity: EntityRef) -> Result<(), InsertionError> {
+        self.world.entity_push(entity)?;
         self.world_buffer.update();
+        Ok(())
     }
-    pub fn add_sprite(&mut self, object: EnvRef) {
-        self.world.environment.push(object);
+    pub fn add_sprite(&mut self, object: EnvRef) -> Result<(), InsertionError> {
+        self.world.env_push(object)?;
         self.world_buffer.update();
+        Ok(())
     }
     pub fn run(&mut self) {
         unsafe { disable_canonical_mode() };

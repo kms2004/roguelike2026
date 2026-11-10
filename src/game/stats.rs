@@ -6,11 +6,11 @@ pub type Constitution = i8;
 
 #[derive(Clone, Debug)]
 pub struct GameStats {
-    health: Health,
-    mana: Mana,
-    strength: Strength,
-    inteligence: Inteligence,
-    constitution: Constitution,
+    pub health: Health,
+    pub mana: Mana,
+    pub strength: Strength,
+    pub inteligence: Inteligence,
+    pub constitution: Constitution,
 }
 
 impl std::default::Default for GameStats {

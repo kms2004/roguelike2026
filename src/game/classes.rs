@@ -8,6 +8,16 @@ pub struct Class {
     pub skills: Vec<(usize, SkillIndex)>,
 }
 
+impl std::fmt::Display for Class {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "Class {}\nRequirements\n{:#?}\nSkills\n{:#?}",
+            self.name, self.requirements, self.skills
+        )
+    }
+}
+
 impl Reflection for Class {
     fn reflect() -> &'static str {
         "Class"

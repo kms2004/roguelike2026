@@ -23,20 +23,36 @@ impl<T: Clone> Entry<T> {
 
 #[derive(Debug)]
 pub enum ObjectRegisterError {
-    DuplicateRegistration,
+    DuplicateRegistration(String),
 }
 
 #[derive(Debug)]
-pub struct ObjectRegister<V: Clone + Default> {
+pub struct ObjectRegister<V: Clone + Default + std::fmt::Display> {
     map: HashMap<String, Entry<V>>,
     pub tmp: V,
 }
 
-impl<V: Clone + Default> ObjectRegister<V>
-where
-    // K: Hash + Eq + From<usize>,
-    V: PartialEq + Reflection,
-{
+impl<V: Clone + Default + std::fmt::Display + PartialEq + Reflection> ObjectRegister<V> {
+    pub fn get_map(&self) -> &HashMap<String, Entry<V>> {
+        &self.map
+    }
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+    /// first value is amount of properly registered entries
+    /// second value are those only registered by name
+    pub fn len_kinds(&self) -> (usize, usize) {
+        let mut registered = 0;
+        let mut named = 0;
+        self.map.iter().for_each(|x| {
+            if x.1.object.is_some() {
+                registered += 1
+            } else {
+                named += 1
+            }
+        });
+        (registered, named)
+    }
     pub fn new() -> Self {
         ObjectRegister {
             map: HashMap::new(),
@@ -57,7 +73,7 @@ where
                     self.tmp = V::default();
                     eprintln!(
                         "{line_nr}. {:?}",
-                        ObjectRegisterError::DuplicateRegistration
+                        ObjectRegisterError::DuplicateRegistration(name.to_string())
                     )
                 } else {
                     value.object = Some(self.tmp.clone());
@@ -73,7 +89,7 @@ where
                 );
             }
         }
-        println!("{line_nr} registered {} {}", V::reflect(), name);
+        println!("{line_nr:03}\tloaded {}\t {}", V::reflect(), name);
         self.tmp = V::default();
     }
     #[inline(always)]
@@ -90,5 +106,16 @@ where
                 // }
             }
         }
+    }
+    pub fn get_by_index(&self, index: usize) -> Option<&V> {
+        Some(
+            self.map
+                .iter()
+                .filter(|x| x.1.index == index)
+                .last()?
+                .1
+                .object
+                .as_ref()?,
+        )
     }
 }

@@ -2,6 +2,15 @@ use std::{cell::RefCell, rc::Rc, sync::MutexGuard};
 
 use crate::prelude::*;
 
+#[cfg(test)]
+mod tests;
+
+#[derive(Debug)]
+pub struct InsertionError;
+
+#[derive(Debug)]
+pub struct NotFound;
+
 #[derive(Default)]
 pub struct World {
     pub environment: Vec<EnvRef>,
@@ -13,6 +22,68 @@ pub struct World {
 }
 
 impl World {
+    pub fn entity_push(&mut self, entity: EntityRef) -> Result<(), InsertionError> {
+        // cannot insert with entity or environment object already there
+        if self
+            .entities
+            .iter()
+            .any(|x| x.get_pos() == entity.get_pos())
+            || self
+                .environment
+                .iter()
+                .any(|x| x.get_pos() == entity.get_pos())
+        {
+            return Err(InsertionError);
+        }
+        self.entities.push(entity);
+        Ok(())
+    }
+    pub fn env_push(&mut self, object: EnvRef) -> Result<(), InsertionError> {
+        // cannot insert with entity or environment object already there
+        if self
+            .entities
+            .iter()
+            .any(|x| x.get_pos() == object.get_pos())
+            || self
+                .environment
+                .iter()
+                .any(|x| x.get_pos() == object.get_pos())
+        {
+            return Err(InsertionError);
+        }
+        self.environment.push(object);
+        Ok(())
+    }
+    pub fn entity_remat(&mut self, pos: Vec2) -> Result<(), NotFound> {
+        match self
+            .entities
+            .iter()
+            .enumerate()
+            .find(|(_, entity)| entity.get_pos() == pos)
+        {
+            Some((index, _)) => {
+                self.entities.remove(index);
+                Ok(())
+            }
+            None => Err(NotFound),
+        }
+    }
+
+    pub fn env_remat(&mut self, pos: Vec2) -> Result<(), NotFound> {
+        match self
+            .environment
+            .iter()
+            .enumerate()
+            .find(|(_, object)| object.get_pos() == pos)
+        {
+            Some((index, _)) => {
+                self.environment.remove(index);
+                Ok(())
+            }
+            None => Err(NotFound),
+        }
+    }
+
     pub fn new_item(&mut self, item: Rc<RefCell<dyn Item>>) -> ItemRef {
         ItemRef::new(item, self)
     }

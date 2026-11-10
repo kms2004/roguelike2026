@@ -11,6 +11,16 @@ pub struct Race {
     pub scaling: GameStats,
 }
 
+impl std::fmt::Display for Race {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "Race {}\nTree:{:?}\nScaling\n{:?}",
+            self.name, self.tree, self.scaling
+        )
+    }
+}
+
 impl Reflection for Race {
     fn reflect() -> &'static str {
         "Race"

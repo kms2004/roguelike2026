@@ -1,0 +1,17 @@
+// base races for the game
+
+.race base/goblin
+name pl Goblin
+name eng Goblin
+
+.race base/elf
+name pl Elf
+name eng Elf
+
+.race base/dwarf
+name pl Krasnolud
+name eng Dwarf
+
+.race base/human
+name pl Człowiek
+name eng Human
