@@ -6,6 +6,7 @@ pub struct Window {
     world_buffer: Buffer,
     ui_buffer: Buffer,
     log: Log,
+    pub interface: InterfaceScreen,
     reader: std::io::Stdin,
     camera: Camera,
     pub player_controls: PlayerControls,
@@ -19,6 +20,7 @@ impl Window {
             world_buffer: Buffer::game_buffer(),
             ui_buffer: Buffer::ui_buffer(),
             log: Log::new(),
+            interface: InterfaceScreen::new(),
             reader: std::io::stdin(),
             camera: Camera::new(),
             player_controls: PlayerControls::new(),
@@ -136,8 +138,10 @@ impl Window {
                 self.player_controls.center_player(&mut self.camera);
                 self.world_buffer.update();
             }
+            9 => (), // TAB
             27 | 91 | 126 => (),
-            _ => (), //self.log.push_message(buffer[0]),
+            _ => (),
+            // _ => self.log.push_message(buffer[0]),
         }
 
         // println!(">> {}", buffer[0]);

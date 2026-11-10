@@ -5,7 +5,7 @@ pub use crate::game::*;
 pub use crate::game_dialogue::GameDialogue;
 pub use crate::math::*;
 pub use crate::objects::*;
-pub use crate::ui::{Buffer, Camera, Log, Window};
+pub use crate::ui::*;
 pub use crate::world::*;
 
 // width of the viewport

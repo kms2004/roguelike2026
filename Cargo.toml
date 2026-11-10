@@ -15,3 +15,7 @@ opt-level = "s"
 [[bin]]
 name = "interactive"
 path = "src/interactive.rs"
+features = ["interactive"]
+
+[features]
+interactive = []
