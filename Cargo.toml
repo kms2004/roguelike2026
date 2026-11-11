@@ -2,6 +2,7 @@
 name = "test1"
 version = "0.1.0"
 edition = "2024"
+default-run = "main"
 
 [dependencies]
 
@@ -11,6 +12,10 @@ edition = "2024"
 [profile.release]
 # or "z"
 opt-level = "s"
+
+[[bin]]
+name = "main"
+path = "src/main.rs"
 
 [[bin]]
 name = "interactive"

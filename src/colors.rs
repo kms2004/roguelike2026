@@ -95,6 +95,15 @@ pub struct ColourDouble {
     bg: Colour,
 }
 
+impl ColourDouble {
+    pub fn from_bg(colour: Colour) -> ColourDouble {
+        ColourDouble {
+            fg: Colour::White,
+            bg: colour,
+        }
+    }
+}
+
 impl From<(Colour, Colour)> for ColourDouble {
     fn from(value: (Colour, Colour)) -> Self {
         ColourDouble {

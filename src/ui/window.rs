@@ -1,14 +1,15 @@
-use crate::{player_controls::PlayerControls, prelude::*};
+use crate::{player_controls::PlayerControls, prelude::*, ui::focus_target::FocusTarget};
 use std::{io::Read, thread::sleep, time::Duration};
 
 pub struct Window {
     pub world: World,
-    world_buffer: Buffer,
-    ui_buffer: Buffer,
-    log: Log,
+    pub world_buffer: Buffer,
+    pub ui_buffer: Buffer,
+    pub log: Log,
     pub interface: InterfaceScreen,
+    pub focus_target: FocusTarget,
     reader: std::io::Stdin,
-    camera: Camera,
+    pub camera: Camera,
     pub player_controls: PlayerControls,
     pub do_run: bool,
 }
@@ -21,6 +22,7 @@ impl Window {
             ui_buffer: Buffer::ui_buffer(),
             log: Log::new(),
             interface: InterfaceScreen::new(),
+            focus_target: FocusTarget::Player,
             reader: std::io::stdin(),
             camera: Camera::new(),
             player_controls: PlayerControls::new(),
@@ -74,25 +76,32 @@ impl Window {
                 &mut self.camera,
             );
             print!("{esc}c", esc = 27 as char);
-            self.ui_buffer.push_text(
-                (0, 0).into(),
-                &format!(
-                    "processed: {} -> updated: {} | camera: {}",
-                    processed,
-                    updates,
-                    self.camera.pos()
-                ),
-            );
-            self.ui_buffer
-                .push_text((0, 2).into(), &format!("rand:{}", random()));
-            self.ui_buffer.push_text(
-                (0, 3).into(),
-                if self.player_controls.get_interact() {
-                    "INTERACT"
-                } else {
-                    "MOVE"
-                },
-            );
+            // self.ui_buffer.push_text(
+            //     (0, 0),
+            //     &format!(
+            //         "processed: {} -> updated: {} | camera: {}",
+            //         processed,
+            //         updates,
+            //         self.camera.pos()
+            //     ),
+            // );
+            // self.ui_buffer
+            //     .push_text((0, 2).into(), &format!("rand:{}", random()));
+            // self.ui_buffer.push_text(
+            //     (0, 3).into(),
+            //     match self.focus_target {
+            //         FocusTarget::Player => {
+            //             if self.player_controls.get_interact() {
+            //                 "INTERACT"
+            //             } else {
+            //                 "MOVE"
+            //             }
+            //         }
+            //         FocusTarget::Interface => "INTERFACE",
+            //         FocusTarget::MapSelection => "SELECT",
+            //     },
+            // );
+            self.interface.write_buffer(&mut self.ui_buffer);
             if SLOW {
                 sleep(Duration::from_secs(1));
             }
@@ -131,17 +140,10 @@ impl Window {
             b'q' => self.do_run = false,
             PAGE_UP => self.log.inc_offset(self.log.length()),
             PAGE_DOWN => self.log.dec_offset(self.log.length()),
-            b'e' => self.player_controls.flip_interact(),
-            b'w' | b'd' | b'a' | b's' => {
-                self.player_controls
-                    .player_action(&mut self.world, buffer[0], &mut self.log);
-                self.player_controls.center_player(&mut self.camera);
-                self.world_buffer.update();
-            }
-            9 => (), // TAB
-            27 | 91 | 126 => (),
-            _ => (),
-            // _ => self.log.push_message(buffer[0]),
+            // 9 => (),  // TAB
+            // 27 => (), // ESC
+            91 | 126 => (),
+            _ => self.focus_target = self.focus_target.key_press(buffer[0], self), // _ => self.log.push_message(buffer[0]),
         }
 
         // println!(">> {}", buffer[0]);

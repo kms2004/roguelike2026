@@ -35,7 +35,8 @@ impl Buffer {
                 .for_each(|a| *a = (' ', ColourDouble::default()));
         }
     }
-    pub fn push_text(&mut self, pos: Vec2, text: &str) {
+    pub fn push_text(&mut self, pos: impl Into<Vec2>, text: &str) {
+        let pos: Vec2 = pos.into();
         if pos.0 + pos.1 * WIDTH / 2 > WIDTH / 2 * HEIGHT {
             return;
         }
@@ -44,6 +45,19 @@ impl Buffer {
             for (i, c) in text.chars().enumerate() {
                 if let Some(spot) = buffer.get_mut((pos.0 + pos.1 * WIDTH / 2) as usize + i) {
                     *spot = (c, base)
+                }
+            }
+        }
+    }
+    pub fn push_text_colour(&mut self, pos: impl Into<Vec2>, text: &str, colour: ColourDouble) {
+        let pos: Vec2 = pos.into();
+        if pos.0 + pos.1 * WIDTH / 2 > WIDTH / 2 * HEIGHT {
+            return;
+        }
+        if let Ok(mut buffer) = self.data.lock() {
+            for (i, c) in text.chars().enumerate() {
+                if let Some(spot) = buffer.get_mut((pos.0 + pos.1 * WIDTH / 2) as usize + i) {
+                    *spot = (c, colour)
                 }
             }
         }
