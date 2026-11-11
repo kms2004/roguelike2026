@@ -8,7 +8,7 @@ pub struct ReqRace;
 pub struct Name;
 
 pub trait GameDataParsing {
-    fn parse<'a>(loader: &mut GameLoader, line: &[&str], line_nr: usize);
+    fn parse(loader: &mut GameLoader, line: &[&str], line_nr: usize);
 }
 
 trait LoaderLogError: std::fmt::Display {
@@ -110,7 +110,6 @@ impl GameDataParsing for ReqLevel {
             Err(_) => {
                 "failed to parse level value as a number".print_error(line_nr);
                 loader.failure = true;
-                return;
             }
         }
     }
@@ -165,12 +164,12 @@ impl GameDataParsing for Class {
             return;
         };
         match *param {
-            "name" => Name::parse(loader, &line, line_nr),
-            "skill" => ClassSkill::parse(loader, &line, line_nr),
-            "req.class_max" => ReqClassMax::parse(loader, &line, line_nr),
-            "req.class" => ReqClass::parse(loader, &line, line_nr),
-            "req.race" => ReqRace::parse(loader, &line, line_nr),
-            "req.level" => ReqLevel::parse(loader, &line, line_nr),
+            "name" => Name::parse(loader, line, line_nr),
+            "skill" => ClassSkill::parse(loader, line, line_nr),
+            "req.class_max" => ReqClassMax::parse(loader, line, line_nr),
+            "req.class" => ReqClass::parse(loader, line, line_nr),
+            "req.race" => ReqRace::parse(loader, line, line_nr),
+            "req.level" => ReqLevel::parse(loader, line, line_nr),
             _ => "unknown parameter".print_error(line_nr),
         }
     }
@@ -185,7 +184,7 @@ impl GameDataParsing for Race {
             return;
         };
         match *param {
-            "name" => Name::parse(loader, &line, line_nr),
+            "name" => Name::parse(loader, line, line_nr),
             _ => "unknown parameter".print_error(line_nr),
         }
     }
@@ -200,7 +199,7 @@ impl GameDataParsing for Skill {
             return;
         };
         match *param {
-            "name" => Name::parse(loader, &line, line_nr),
+            "name" => Name::parse(loader, line, line_nr),
             _ => "unknown parameter".print_error(line_nr),
         }
     }

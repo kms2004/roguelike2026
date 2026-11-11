@@ -1,7 +1,6 @@
 use crate::{prelude::*, ui::interface::highlight_option};
 
 /// pseudo tab responsible for closing the game
-
 pub struct QuitTab {
     confirm: bool,
 }
@@ -20,9 +19,9 @@ impl InterfaceTab for QuitTab {
     fn key_press(
         &mut self,
         key: u8,
-        world: &mut World,
-        log: &mut Log,
-        camera: &mut Camera,
+        _world: &mut World,
+        _log: &mut Log,
+        _camera: &mut Camera,
         flow: &mut (FocusTarget, InterruptCommand),
     ) -> bool {
         match key {

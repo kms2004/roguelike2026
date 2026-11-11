@@ -1,6 +1,6 @@
 use crate::prelude::*;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Class {
     pub name: String,
     pub requirements: Vec<ClassRequirements>,
@@ -24,15 +24,15 @@ impl Reflection for Class {
     }
 }
 
-impl std::default::Default for Class {
-    fn default() -> Self {
-        Self {
-            name: Default::default(),
-            requirements: Default::default(),
-            skills: Default::default(),
-        }
-    }
-}
+// impl std::default::Default for Class {
+//     fn default() -> Self {
+//         Self {
+//             name: Default::default(),
+//             requirements: Default::default(),
+//             skills: Default::default(),
+//         }
+//     }
+// }
 
 impl PartialEq for Class {
     fn eq(&self, other: &Self) -> bool {

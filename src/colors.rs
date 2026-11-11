@@ -111,7 +111,7 @@ impl ColourDouble {
         }
     }
     pub fn with_bg(&self, bg: Colour) -> ColourDouble {
-        let mut ret = self.clone();
+        let mut ret = *self;
         ret.bg = bg;
         ret
     }

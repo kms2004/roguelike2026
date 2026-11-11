@@ -17,11 +17,9 @@ pub use item::ItemRef;
 pub use mut_visual::MutVisual;
 pub use visual::Visual;
 
-use crate::prelude::*;
+// use crate::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
-
-use crate::ui::InterfaceTab;
 
 pub trait IntoRef: Sized {
     fn into_ref(self) -> Rc<RefCell<Self>> {

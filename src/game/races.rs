@@ -1,6 +1,6 @@
 use crate::prelude::*;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Race {
     pub name: String,
     pub tree: Option<ClassIndex>,
@@ -27,15 +27,15 @@ impl Reflection for Race {
     }
 }
 
-impl std::default::Default for Race {
-    fn default() -> Self {
-        Self {
-            name: Default::default(),
-            tree: Default::default(),
-            scaling: Default::default(),
-        }
-    }
-}
+// impl std::default::Default for Race {
+//     fn default() -> Self {
+//         Self {
+//             name: Default::default(),
+//             tree: Default::default(),
+//             scaling: Default::default(),
+//         }
+//     }
+// }
 
 impl PartialEq for Race {
     fn eq(&self, other: &Self) -> bool {

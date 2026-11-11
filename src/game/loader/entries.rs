@@ -108,14 +108,12 @@ impl<V: Clone + Default + std::fmt::Display + PartialEq + Reflection> ObjectRegi
         }
     }
     pub fn get_by_index(&self, index: usize) -> Option<&V> {
-        Some(
-            self.map
-                .iter()
-                .filter(|x| x.1.index == index)
-                .last()?
-                .1
-                .object
-                .as_ref()?,
-        )
+        self.map
+            .iter()
+            .filter(|x| x.1.index == index)
+            .last()?
+            .1
+            .object
+            .as_ref()
     }
 }

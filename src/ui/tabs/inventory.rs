@@ -16,13 +16,14 @@ impl InterfaceTab for InventoryTab {
     fn key_press(
         &mut self,
         key: u8,
-        world: &mut World,
-        log: &mut Log,
-        camera: &mut Camera,
-        flow: &mut (FocusTarget, InterruptCommand),
+        _world: &mut World,
+        _log: &mut Log,
+        _camera: &mut Camera,
+        _flow: &mut (FocusTarget, InterruptCommand),
     ) -> bool {
         match key {
             b'q' => return true,
+            b'w' => (),
             _ => (),
         }
         false

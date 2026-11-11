@@ -103,7 +103,7 @@ impl std::ops::Div<f32> for Vec2 {
 
 impl std::cmp::PartialOrd for Vec2f {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        self.len_euclid().partial_cmp(&other.len_euclid())
+        Some(self.cmp(other))
     }
 }
 

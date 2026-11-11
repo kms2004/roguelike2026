@@ -1,28 +1,22 @@
-use crate::game::{
-    GameStats, Reflection,
-    loader::{
-        entries::{Entry, ObjectRegister},
-        game_loader::GameLoader,
-    },
-};
+use crate::game::{GameStats, loader::game_loader::GameLoader};
 
 impl std::fmt::Display for GameLoader {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let a = write!(
+        let a = writeln!(
             f,
-            "lang:{}\ntmp_name:{}\nmode:{}\nfailure:{}\n",
+            "lang:{}\ntmp_name:{}\nmode:{}\nfailure:{}",
             self.language, self.tmp_name, self.mode, self.failure
         );
-        for (_, entry) in self.classes.get_map() {
+        for entry in self.classes.get_map().values() {
             if let Some(class) = &entry.object {
-                write!(f, "Class#{:03} {}\n", entry.index, class.name)?;
+                writeln!(f, "Class#{:03} {}", entry.index, class.name)?;
                 for requirement in &class.requirements {
-                    write!(f, "\treq.{:?}\n", requirement)?;
+                    writeln!(f, "\treq.{:?}", requirement)?;
                 }
                 for (skill_tier, skill) in &class.skills {
-                    write!(
+                    writeln!(
                         f,
-                        "\t{}->{}\n",
+                        "\t{}->{}",
                         skill_tier,
                         match self.skills.get_by_index(*skill) {
                             Some(v) => &v.name,
@@ -32,15 +26,15 @@ impl std::fmt::Display for GameLoader {
                 }
             }
         }
-        for (_, entry) in self.skills.get_map() {
+        for entry in self.skills.get_map().values() {
             if let Some(skill) = &entry.object {
-                write!(f, "Skill#{:03} {}\n", entry.index, skill.name)?;
+                writeln!(f, "Skill#{:03} {}", entry.index, skill.name)?;
                 for effect in &skill.skill_effects {
                     write!(f, "{:?}", effect)?
                 }
             }
         }
-        for (_, entry) in self.races.get_map() {
+        for entry in self.races.get_map().values() {
             if let Some(race) = &entry.object {
                 write!(f, "Race#{:03} {}\n\ttree:", entry.index, race.name)?;
                 if let Some(class_id) = race.tree {
@@ -56,7 +50,7 @@ impl std::fmt::Display for GameLoader {
                 } else {
                     write!(f, "none\n\t")?;
                 }
-                write!(f, "{}\n", format!("{}", race.scaling).replace("\n", "\n\t"))?;
+                writeln!(f, "{}", format!("{}", race.scaling).replace("\n", "\n\t"))?;
             }
         }
 

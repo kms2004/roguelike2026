@@ -142,7 +142,7 @@ impl World {
         processed: &mut u8,
         updates: &mut u8,
         camera: &mut Camera,
-        highlights: &Vec<Vec2>,
+        highlights: &[Vec2],
     ) {
         visuals.iter().for_each(|object| {
             *processed += 1;

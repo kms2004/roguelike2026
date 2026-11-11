@@ -32,7 +32,7 @@ impl Vec2 {
         (normal.0.abs() == 1.0 && normal.1.abs() == 0.0)
             || (normal.0.abs() == 0.0 && normal.1.abs() == 1.0)
     }
-    pub fn line<'a>(p1: impl Into<Vec2>, p2: impl Into<Vec2>) -> Vec2Iter {
+    pub fn line(p1: impl Into<Vec2>, p2: impl Into<Vec2>) -> Vec2Iter {
         Vec2Iter::new(p1.into(), p2.into())
     }
     pub fn normal_sign(&self) -> i32 {

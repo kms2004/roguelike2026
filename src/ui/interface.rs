@@ -30,12 +30,13 @@ pub struct InterfaceScreen {
 
 impl InterfaceScreen {
     pub fn new() -> Self {
-        let mut interfaces: Vec<InterfaceRef> = Vec::new();
-        #[cfg(feature = "interactive")]
-        interfaces.push(TabDebug::new().into_ref());
-        interfaces.push(SkillsTab::new().into_ref());
-        interfaces.push(InventoryTab::new().into_ref());
-        interfaces.push(QuitTab::new().into_ref());
+        let interfaces: Vec<InterfaceRef> = vec![
+            #[cfg(feature = "interactive")]
+            TabDebug::new().into_ref(),
+            SkillsTab::new().into_ref(),
+            InventoryTab::new().into_ref(),
+            QuitTab::new().into_ref(),
+        ];
         InterfaceScreen {
             interfaces,
             selection: 0,
@@ -118,7 +119,7 @@ impl InterfaceScreen {
             27 => self.selection_back(), // ESC
             _ => (),
         }
-        return (FocusTarget::Interface, InterruptCommand::None);
+        (FocusTarget::Interface, InterruptCommand::None)
     }
 }
 

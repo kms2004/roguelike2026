@@ -1,10 +1,23 @@
 use crate::prelude::*;
 
-pub struct SkillsTab {}
+pub struct SkillsTab {
+    selection: usize,
+}
 
 impl SkillsTab {
     pub fn new() -> Self {
-        SkillsTab {}
+        SkillsTab { selection: 0 }
+    }
+
+    pub fn selection_up(&mut self) {
+        self.selection = if self.selection == 0 {
+            0
+        } else {
+            self.selection - 1
+        };
+    }
+    pub fn selection_down(&mut self) {
+        // self.selection = (self.options.len() - 1).min(self.selection + 1);
     }
 }
 
@@ -16,13 +29,15 @@ impl InterfaceTab for SkillsTab {
     fn key_press(
         &mut self,
         key: u8,
-        world: &mut World,
-        log: &mut Log,
-        camera: &mut Camera,
-        flow: &mut (FocusTarget, InterruptCommand),
+        _world: &mut World,
+        _log: &mut Log,
+        _camera: &mut Camera,
+        _flow: &mut (FocusTarget, InterruptCommand),
     ) -> bool {
         match key {
             b'q' => return true,
+            b'w' => self.selection_up(),
+            b's' => self.selection_down(),
             _ => (),
         }
         false
