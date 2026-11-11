@@ -18,6 +18,7 @@ impl InterfaceTab for InventoryTab {
         key: u8,
         world: &mut World,
         log: &mut Log,
+        camera: &mut Camera,
         flow: &mut (FocusTarget, InterruptCommand),
     ) -> bool {
         match key {

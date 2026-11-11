@@ -19,5 +19,7 @@ fn main() {
         .add_entity(player)
         .expect("Failed to add player in a predefined manner");
     window.nominate_player(0);
+    EnvPreset::rect_room((-2, -2), (10, 5), &mut window.world.environment);
+    window.world.insert_doors((-2, 2));
     window.run();
 }

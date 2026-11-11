@@ -1,4 +1,7 @@
-use crate::math::vec2::line_iter::Vec2Iter;
+use crate::{
+    math::vec2::line_iter::Vec2Iter,
+    prelude::{HEIGHT, WIDTH},
+};
 
 mod impls;
 mod line_iter;
@@ -46,6 +49,15 @@ impl Vec2 {
     pub fn normal_euclid(&self) -> Vec2f {
         *self / self.len_euclid()
     }
+
+    pub fn get_index(&self, camera: Vec2) -> Option<i32> {
+        let pos = (self.0 - camera.0, self.1 - camera.1);
+        if pos.0 >= 0 && pos.0 < WIDTH && pos.1 >= 0 && pos.1 < HEIGHT {
+            Some(pos.0 + pos.1 * WIDTH)
+        } else {
+            None
+        }
+    }
 }
 
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -57,5 +69,12 @@ impl Vec2f {
     }
     pub fn len_euclid(&self) -> f32 {
         ((self.0).powf(2.0) + (self.1).powf(2.0)).sqrt()
+    }
+}
+
+impl std::ops::AddAssign for Vec2 {
+    fn add_assign(&mut self, rhs: Self) {
+        self.0 += rhs.0;
+        self.1 += rhs.1;
     }
 }

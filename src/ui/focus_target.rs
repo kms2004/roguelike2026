@@ -25,17 +25,34 @@ impl FocusTarget {
             FocusTarget::Interface => match key {
                 9 => return (FocusTarget::Player, InterruptCommand::None), // TAB,
                 _ => {
-                    return window
-                        .interface
-                        .key_press(key, &mut window.world, &mut window.log);
+                    return window.interface.key_press(
+                        key,
+                        &mut window.world,
+                        &mut window.log,
+                        &mut window.camera,
+                    );
                 }
             },
             FocusTarget::MapSelection => match key {
-                b'w' => window.camera.translate(NORTH),
-                b's' => window.camera.translate(SOUTH),
-                b'd' => window.camera.translate(EAST),
-                b'a' => window.camera.translate(WEST),
-                b'e' => (), // callback for action
+                b'w' | b's' | b'd' | b'a' => {
+                    window.world.selector.pos += Direction::try_from(key)
+                        .expect("Prior match shouldn't pass incompatible values")
+                        .into();
+                    window.center_camera(window.world.selector.pos);
+                }
+                b'e' => {
+                    if let Some(callback) = window.world.selector.callback() {
+                        callback
+                            .borrow_mut()
+                            .call(&mut window.world, window.player_controls.get_player());
+                    }
+                    // this **SCHEDULES** an update... might wanna rename it
+                    window.world_buffer.update();
+                    if let Some(player) = window.player_controls.get_player() {
+                        window.camera.center(player.get_pos());
+                    }
+                    return (FocusTarget::Interface, InterruptCommand::None);
+                }
                 _ => (),
             },
         }

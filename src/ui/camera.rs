@@ -24,12 +24,13 @@ impl Camera {
     pub fn center(&mut self, center: Vec2) {
         self.pos = center - HALF_CENTER;
     }
+    pub fn pos_center(&self) -> Vec2 {
+        self.pos
+    }
     pub fn pos(&self) -> Vec2 {
         self.pos
     }
 }
-
-const HALF_CENTER: Vec2 = Vec2(WIDTH.strict_div(2), HEIGHT.strict_div(2));
 
 #[test]
 pub fn test_camera_create_mask_1() -> Result<(), ()> {

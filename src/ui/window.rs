@@ -58,12 +58,20 @@ impl Window {
         }
         unsafe { enable_canonical_mode() }
     }
+    pub fn center_camera(&mut self, center: Vec2) {
+        self.camera.center(center);
+        self.world_buffer.update();
+    }
     pub fn draw(&mut self) {
         let mut updates = 0;
         let mut processed = 0;
         // clear the buffers
         self.world_buffer.clear();
         self.ui_buffer.clear();
+        let mut highlights = Vec::new();
+        if self.focus_target == FocusTarget::MapSelection {
+            highlights.push(self.world.selector.pos)
+        }
         if let Ok(mut buffer) = self.world_buffer.lock() {
             World::push_into_buffer(
                 &self.world.environment,
@@ -71,6 +79,7 @@ impl Window {
                 &mut processed,
                 &mut updates,
                 &mut self.camera,
+                &highlights,
             );
             World::push_into_buffer(
                 &self.world.entities,
@@ -78,6 +87,7 @@ impl Window {
                 &mut processed,
                 &mut updates,
                 &mut self.camera,
+                &highlights,
             );
             print!("{esc}c", esc = 27 as char);
             self.interface.write_buffer(&mut self.ui_buffer);

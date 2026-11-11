@@ -6,6 +6,7 @@ pub use crate::game_dialogue::GameDialogue;
 pub use crate::interrupt::InterruptCommand;
 pub use crate::math::*;
 pub use crate::objects::*;
+pub use crate::player_controls::*;
 pub use crate::ui::*;
 pub use crate::world::*;
 
@@ -15,6 +16,9 @@ pub(crate) const WIDTH: i32 = 48;
 pub(crate) const HEIGHT: i32 = 16;
 // height of the log section (below viewport)
 pub(crate) const LOG_HEIGHT: i32 = 5;
+
+pub(crate) const HALF_CENTER: Vec2 = Vec2(WIDTH.strict_div(2), HEIGHT.strict_div(2));
+
 pub(crate) const SLOW: bool = false;
 pub(crate) const DEFAULT_BG: Colour = Colour::Black;
 

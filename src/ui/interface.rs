@@ -12,6 +12,7 @@ pub trait InterfaceTab {
         key: u8,
         world: &mut World,
         log: &mut Log,
+        camera: &mut Camera,
         flow: &mut (FocusTarget, InterruptCommand),
     ) -> bool;
     fn write_buffer(&self, ui_buffer: &mut Buffer);
@@ -96,6 +97,7 @@ impl InterfaceScreen {
         key: u8,
         world: &mut World,
         log: &mut Log,
+        camera: &mut Camera,
     ) -> (FocusTarget, InterruptCommand) {
         // eprintln!("interface handling key:{}", key as i32);
         let mut flow = (FocusTarget::Interface, InterruptCommand::None);
@@ -103,7 +105,7 @@ impl InterfaceScreen {
             if self
                 .current_interface_mut()
                 .borrow_mut()
-                .key_press(key, world, log, &mut flow)
+                .key_press(key, world, log, camera, &mut flow)
             {
                 self.is_inside = false;
             };
@@ -131,7 +133,7 @@ pub fn display_options(
         if k == selection {
             highlight_option(ui_buffer, corner + (0, k as i32), v);
         } else {
-            ui_buffer.push_text((0, k as i32), v);
+            ui_buffer.push_text(corner + (0, k as i32), v);
         }
     }
 }

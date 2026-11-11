@@ -101,11 +101,19 @@ pub struct ColourDouble {
 }
 
 impl ColourDouble {
+    pub fn new(fg: Colour, bg: Colour) -> Self {
+        ColourDouble { fg, bg }
+    }
     pub fn from_bg(colour: Colour) -> ColourDouble {
         ColourDouble {
             fg: Colour::White,
             bg: colour,
         }
+    }
+    pub fn with_bg(&self, bg: Colour) -> ColourDouble {
+        let mut ret = self.clone();
+        ret.bg = bg;
+        ret
     }
 }
 

@@ -8,7 +8,7 @@ pub struct TabDebug {
 impl TabDebug {
     pub fn new() -> TabDebug {
         TabDebug {
-            options: &["write message"],
+            options: &["write message", "teleport"],
             selection: 0,
         }
     }
@@ -22,11 +22,15 @@ impl TabDebug {
     pub fn selection_down(&mut self) {
         self.selection = (self.options.len() - 1).min(self.selection + 1);
     }
-    pub fn run_option(&mut self, _world: &mut World, log: &mut Log) {
+    pub fn run_option(&mut self, world: &mut World, log: &mut Log, camera: &mut Camera) {
         match self.selection {
             0 => {
                 log.push_message(read_line());
             }
+            1 => world
+                .selector
+                .reset(camera.pos() + HALF_CENTER)
+                .set_callback(TeleportCallback {}.into_ref()),
             _ => (),
         }
     }
@@ -42,13 +46,17 @@ impl InterfaceTab for TabDebug {
         key: u8,
         world: &mut World,
         log: &mut Log,
-        _flow: &mut (FocusTarget, InterruptCommand),
+        camera: &mut Camera,
+        flow: &mut (FocusTarget, InterruptCommand),
     ) -> bool {
         match key {
             b'w' => self.selection_up(),
             b's' => self.selection_down(),
             b'q' => return true,
-            b'e' => self.run_option(world, log),
+            b'e' => {
+                self.run_option(world, log, camera);
+                flow.0 = FocusTarget::MapSelection
+            }
             _ => (),
         }
         false
@@ -56,5 +64,16 @@ impl InterfaceTab for TabDebug {
     fn write_buffer(&self, ui_buffer: &mut Buffer) {
         ui_buffer.push_text((0, 0), "DEBUG");
         display_options(self.options.iter(), self.selection, (0, 1), ui_buffer);
+    }
+}
+
+#[derive(Debug)]
+struct TeleportCallback {}
+
+impl SelectorCallback for TeleportCallback {
+    fn call(&self, world: &mut World, player: &PlayerRef) {
+        if let Some(player) = player {
+            *player.borrow_mut().get_pos_mut() = world.selector.pos
+        }
     }
 }

@@ -1,3 +1,7 @@
+mod selector;
+
+pub use selector::*;
+
 use std::{cell::RefCell, rc::Rc, sync::MutexGuard};
 
 use crate::prelude::*;
@@ -10,19 +14,6 @@ pub struct InsertionError;
 
 #[derive(Debug)]
 pub struct NotFound;
-
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
-pub enum AreaSelectorShape {
-    #[default]
-    Point,
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct AreaSelector {
-    pos: Vec2,
-    limit: Vec2,
-    shape: AreaSelectorShape,
-}
 
 #[derive(Default)]
 pub struct World {
@@ -151,6 +142,7 @@ impl World {
         processed: &mut u8,
         updates: &mut u8,
         camera: &mut Camera,
+        highlights: &Vec<Vec2>,
     ) {
         visuals.iter().for_each(|object| {
             *processed += 1;
@@ -159,6 +151,13 @@ impl World {
             {
                 *updates += 1;
                 *spot = (object.get_char(), object.get_colour());
+            }
+        });
+        highlights.iter().for_each(|pos| {
+            if let Some(index) = pos.get_index(camera.pos())
+                && let Some(spot) = buffer.get_mut(index as usize)
+            {
+                spot.1 = spot.1.with_bg(Colour::Green)
             }
         });
     }
@@ -193,4 +192,18 @@ impl From<Direction> for Vec2 {
             Direction::West => WEST,
         }
     }
+}
+
+impl TryFrom<u8> for Direction {
+    fn try_from(value: u8) -> Result<Self, ()> {
+        match value {
+            b'w' => Ok(Direction::North),
+            b's' => Ok(Direction::South),
+            b'd' => Ok(Direction::East),
+            b'a' => Ok(Direction::West),
+            _ => Err(()),
+        }
+    }
+
+    type Error = ();
 }

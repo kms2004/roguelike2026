@@ -1,5 +1,7 @@
 use crate::prelude::*;
 
+pub type PlayerRef = Option<EntityRef>;
+
 pub struct PlayerControls {
     player: Option<EntityRef>,
     /// default action for directional keys is moving
