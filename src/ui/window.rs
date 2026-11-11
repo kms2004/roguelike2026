@@ -1,4 +1,6 @@
-use crate::{player_controls::PlayerControls, prelude::*, ui::focus_target::FocusTarget};
+use crate::{
+    colors::MONO_TEXT, player_controls::PlayerControls, prelude::*, ui::focus_target::FocusTarget,
+};
 use std::{io::Read, thread::sleep, time::Duration};
 
 pub struct Window {
@@ -12,6 +14,7 @@ pub struct Window {
     pub camera: Camera,
     pub player_controls: PlayerControls,
     pub do_run: bool,
+    pub interrupt: InterruptCommand,
 }
 
 impl Window {
@@ -27,6 +30,7 @@ impl Window {
             camera: Camera::new(),
             player_controls: PlayerControls::new(),
             do_run: false,
+            interrupt: InterruptCommand::None,
         }
     }
     pub fn nominate_player(&mut self, index: usize) {
@@ -76,31 +80,6 @@ impl Window {
                 &mut self.camera,
             );
             print!("{esc}c", esc = 27 as char);
-            // self.ui_buffer.push_text(
-            //     (0, 0),
-            //     &format!(
-            //         "processed: {} -> updated: {} | camera: {}",
-            //         processed,
-            //         updates,
-            //         self.camera.pos()
-            //     ),
-            // );
-            // self.ui_buffer
-            //     .push_text((0, 2).into(), &format!("rand:{}", random()));
-            // self.ui_buffer.push_text(
-            //     (0, 3).into(),
-            //     match self.focus_target {
-            //         FocusTarget::Player => {
-            //             if self.player_controls.get_interact() {
-            //                 "INTERACT"
-            //             } else {
-            //                 "MOVE"
-            //             }
-            //         }
-            //         FocusTarget::Interface => "INTERFACE",
-            //         FocusTarget::MapSelection => "SELECT",
-            //     },
-            // );
             self.interface.write_buffer(&mut self.ui_buffer);
             if SLOW {
                 sleep(Duration::from_secs(1));
@@ -114,9 +93,17 @@ impl Window {
                         }
                     }
                     print!("|");
-                    for x in 0..WIDTH / 2 {
-                        if let Some(spot) = ui_buffer.get((x + y * WIDTH / 2) as usize) {
-                            print!("{}", spot.0.colour(spot.1));
+                    if self.focus_target == FocusTarget::Interface {
+                        for x in 0..WIDTH / 2 {
+                            if let Some(spot) = ui_buffer.get((x + y * WIDTH / 2) as usize) {
+                                print!("{}", spot.0.colour(spot.1));
+                            }
+                        }
+                    } else {
+                        for x in 0..WIDTH / 2 {
+                            if let Some(spot) = ui_buffer.get((x + y * WIDTH / 2) as usize) {
+                                print!("{}", spot.0.colour(MONO_TEXT));
+                            }
                         }
                     }
                     println!();
@@ -128,24 +115,35 @@ impl Window {
         }
     }
     pub fn process(&mut self) {
-        // TODO: Buffer definitely can take more data
-        let mut buffer = [0];
-        let mut input = self.reader.lock();
-        while input.read_exact(&mut buffer).is_ok() {
+        let mut buffer = [0, 0];
+        // let mut input = self.reader.lock();
+        while self.reader.read(&mut buffer).is_ok() {
             if buffer[0] != 10 {
                 break;
             }
         }
+        // SOME CODES START WITH THE SAME AS ESC, HANDLE THAT
+        if buffer[0] == 27 && buffer[1] != 0 {
+            buffer[0] = buffer[1];
+        }
+        // if buffer[1] != 0 {
+        //     self.log
+        //         .push_message(format!("secondary {}", buffer[1] as i32));
+        // }
         match buffer[0] {
-            b'q' => self.do_run = false,
+            // b'q' => self.do_run = false,
             PAGE_UP => self.log.inc_offset(self.log.length()),
             PAGE_DOWN => self.log.dec_offset(self.log.length()),
             // 9 => (),  // TAB
             // 27 => (), // ESC
             91 | 126 => (),
-            _ => self.focus_target = self.focus_target.key_press(buffer[0], self), // _ => self.log.push_message(buffer[0]),
+            _ => (self.focus_target, self.interrupt) = self.focus_target.key_press(buffer[0], self), // _ => self.log.push_message(buffer[0]),
         }
-
+        // handle possible interrupt
+        match self.interrupt {
+            InterruptCommand::QuitGame => self.do_run = false,
+            InterruptCommand::None => (),
+        }
         // println!(">> {}", buffer[0]);
     }
 }

@@ -16,7 +16,8 @@ impl Camera {
             view_direction: Direction::North,
         }
     }
-    pub fn translate(&mut self, v: Vec2) {
+    pub fn translate(&mut self, v: impl Into<Vec2>) {
+        let v = v.into();
         self.pos.0 += v.0;
         self.pos.1 += v.1;
     }

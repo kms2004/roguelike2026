@@ -11,6 +11,19 @@ pub struct InsertionError;
 #[derive(Debug)]
 pub struct NotFound;
 
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub enum AreaSelectorShape {
+    #[default]
+    Point,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct AreaSelector {
+    pos: Vec2,
+    limit: Vec2,
+    shape: AreaSelectorShape,
+}
+
 #[derive(Default)]
 pub struct World {
     pub environment: Vec<EnvRef>,
@@ -19,6 +32,7 @@ pub struct World {
     pub item_counter: usize,
     pub log: GameDialogue,
     pub descriptions: Vec<DescRef>,
+    pub selector: AreaSelector,
 }
 
 impl World {
@@ -161,9 +175,13 @@ pub enum Direction {
     West,
 }
 
+///  up
 pub const NORTH: Vec2 = Vec2(0, -1);
+/// down
 pub const SOUTH: Vec2 = Vec2(0, 1);
+/// right
 pub const EAST: Vec2 = Vec2(1, 0);
+/// left
 pub const WEST: Vec2 = Vec2(-1, 0);
 
 impl From<Direction> for Vec2 {

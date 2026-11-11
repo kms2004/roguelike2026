@@ -5,6 +5,7 @@ mod colors;
 mod extern_c;
 mod game;
 mod game_dialogue;
+mod interrupt;
 mod math;
 mod objects;
 mod player_controls;
@@ -20,11 +21,11 @@ fn main() {
     let potion = window
         .world
         .new_item(Food::single(StatEffect::Health(5)).into_ref());
-    window.add_entity(player);
-    window.add_sprite(EnvPreset::Tree.build((1, 1)));
+    _ = window.add_entity(player);
+    _ = window.add_sprite(EnvPreset::Tree.build((1, 1)));
     EnvPreset::rect_room((-2, -2), (10, 5), &mut window.world.environment);
     window.world.insert_doors((-2, 2));
-    window.add_sprite(Floor::new((4, 4)).with_content(&[potion]).into_ref());
+    _ = window.add_sprite(Floor::new((4, 4)).with_content(&[potion]).into_ref());
     window.nominate_player(0);
     window.run();
 }

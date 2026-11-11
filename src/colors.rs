@@ -1,5 +1,10 @@
 use crate::prelude::*;
 
+pub static MONO_TEXT: ColourDouble = ColourDouble {
+    fg: Colour::White,
+    bg: Colour::Black,
+};
+
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Colour {
     Black = 0,

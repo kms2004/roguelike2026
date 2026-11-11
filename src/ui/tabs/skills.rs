@@ -13,12 +13,18 @@ impl InterfaceTab for SkillsTab {
         "Skills"
     }
 
-    fn update(&mut self, world: &mut Window) {
-        ()
-    }
-
-    fn key_press(&mut self, key: u8) {
-        ()
+    fn key_press(
+        &mut self,
+        key: u8,
+        world: &mut World,
+        log: &mut Log,
+        flow: &mut (FocusTarget, InterruptCommand),
+    ) -> bool {
+        match key {
+            b'q' => return true,
+            _ => (),
+        }
+        false
     }
 
     fn write_buffer(&self, ui_buffer: &mut Buffer) {

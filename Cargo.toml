@@ -20,7 +20,7 @@ path = "src/main.rs"
 [[bin]]
 name = "interactive"
 path = "src/interactive.rs"
-features = ["interactive"]
+required-features = ["interactive"]
 
 [features]
 interactive = []

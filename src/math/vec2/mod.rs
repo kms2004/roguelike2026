@@ -5,7 +5,7 @@ mod line_iter;
 #[cfg(test)]
 mod tests;
 
-#[derive(PartialEq, Eq, Clone, Copy)]
+#[derive(PartialEq, Eq, Clone, Copy, Default)]
 pub struct Vec2(pub i32, pub i32);
 
 impl Vec2 {

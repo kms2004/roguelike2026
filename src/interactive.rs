@@ -4,6 +4,7 @@ mod colors;
 mod extern_c;
 mod game;
 mod game_dialogue;
+mod interrupt;
 mod math;
 mod objects;
 mod player_controls;

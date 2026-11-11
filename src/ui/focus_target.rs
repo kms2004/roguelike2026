@@ -8,7 +8,7 @@ pub enum FocusTarget {
 }
 
 impl FocusTarget {
-    pub fn key_press(self, key: u8, window: &mut Window) -> FocusTarget {
+    pub fn key_press(self, key: u8, window: &mut Window) -> (FocusTarget, InterruptCommand) {
         match self {
             FocusTarget::Player => match key {
                 b'e' => window.player_controls.flip_interact(),
@@ -19,15 +19,26 @@ impl FocusTarget {
                     window.player_controls.center_player(&mut window.camera);
                     window.world_buffer.update();
                 }
-                9 => return FocusTarget::Interface, // TAB
+                9 => return (FocusTarget::Interface, InterruptCommand::None), // TAB
                 _ => (),
             },
             FocusTarget::Interface => match key {
-                9 => return FocusTarget::Player, // TAB,
-                _ => window.interface.key_press(key),
+                9 => return (FocusTarget::Player, InterruptCommand::None), // TAB,
+                _ => {
+                    return window
+                        .interface
+                        .key_press(key, &mut window.world, &mut window.log);
+                }
             },
-            FocusTarget::MapSelection => todo!(),
+            FocusTarget::MapSelection => match key {
+                b'w' => window.camera.translate(NORTH),
+                b's' => window.camera.translate(SOUTH),
+                b'd' => window.camera.translate(EAST),
+                b'a' => window.camera.translate(WEST),
+                b'e' => (), // callback for action
+                _ => (),
+            },
         }
-        self
+        (self, InterruptCommand::None)
     }
 }
