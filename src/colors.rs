@@ -94,7 +94,7 @@ impl<T: std::fmt::Display + ?Sized> ApplyColour<Colour, ColourDouble> for T {
         format!("\u{1b}[{}m{}\u{1b}[40m", colour.bg(), self)
     }
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, PartialEq)]
 pub struct ColourDouble {
     fg: Colour,
     bg: Colour,
@@ -126,6 +126,40 @@ impl From<(Colour, Colour)> for ColourDouble {
     }
 }
 
+impl std::fmt::Display for Colour {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{}",
+            match self {
+                Colour::Black => "Black ",
+                Colour::Red => "Red ",
+                Colour::Green => "Green ",
+                Colour::Yellow => "Yellow ",
+                Colour::Blue => "Blue ",
+                Colour::Magenta => "Magenta ",
+                Colour::Cyan => "Cyan ",
+                Colour::White => "White ",
+                Colour::BrightBlack => "BrightBlack ",
+                Colour::BrightRed => "BrightRed ",
+                Colour::BrightGreen => "BrightGreen ",
+                Colour::BrightYellow => "BrightYellow ",
+                Colour::BrightBlue => "BrightBlue ",
+                Colour::BrightMagenta => "BrightMagenta ",
+                Colour::BrightCyan => "BrightCyan ",
+                Colour::BrightWhite => "BrightWhite ",
+                Colour::Brown => "Brown ",
+            }
+        )
+    }
+}
+
+impl std::fmt::Display for ColourDouble {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {}", self.fg, self.bg)
+    }
+}
+
 impl From<Colour> for ColourDouble {
     fn from(value: Colour) -> Self {
         ColourDouble {
@@ -141,5 +175,41 @@ impl std::default::Default for ColourDouble {
             fg: Colour::White,
             bg: Colour::Black,
         }
+    }
+}
+
+impl TryFrom<&str> for Colour {
+    type Error = ();
+
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        Ok(match value {
+            "black" => Colour::Black,
+            "red" => Colour::Red,
+            "green" => Colour::Green,
+            "yellow" => Colour::Yellow,
+            "blue" => Colour::Blue,
+            "magenta" => Colour::Magenta,
+            "cyan" => Colour::Cyan,
+            "white" => Colour::White,
+            "brightBlack" => Colour::BrightBlack,
+            "brightRed" => Colour::BrightRed,
+            "brightGreen" => Colour::BrightGreen,
+            "brightYellow" => Colour::BrightYellow,
+            "brightBlue" => Colour::BrightBlue,
+            "brightMagenta" => Colour::BrightMagenta,
+            "brightCyan" => Colour::BrightCyan,
+            "brightWhite" => Colour::BrightWhite,
+            "brown" => Colour::Brown,
+            ":default" => DEFAULT_BG,
+            _ => return Err(()),
+        })
+    }
+}
+
+impl TryFrom<String> for Colour {
+    type Error = ();
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Colour::try_from(value.as_str())
     }
 }

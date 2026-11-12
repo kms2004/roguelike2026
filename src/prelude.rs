@@ -20,6 +20,7 @@ pub(crate) const LOG_HEIGHT: i32 = 5;
 pub(crate) const HALF_CENTER: Vec2 = Vec2(WIDTH.strict_div(2), HEIGHT.strict_div(2));
 
 pub(crate) const SLOW: bool = false;
+pub(crate) const DEFAULT_FG: Colour = Colour::White;
 pub(crate) const DEFAULT_BG: Colour = Colour::Black;
 
 pub(crate) const ARROW_UP: u8 = 65;

@@ -8,15 +8,21 @@ mod parsers;
 #[cfg(test)]
 mod tests;
 
+pub use game_loader::*;
+pub use parsers::*;
+
 pub type SkillIndex = usize;
 pub type ClassIndex = usize;
 pub type RaceIndex = usize;
+pub type ObjectIndex = usize;
 
 #[derive(Debug, PartialEq)]
 pub enum LoadingMode {
     Class,
     Skill,
     Race,
+    Object,
+    Object_Door,
     None,
 }
 
@@ -29,6 +35,8 @@ impl std::fmt::Display for LoadingMode {
                 LoadingMode::Class => "Class",
                 LoadingMode::Skill => "Skill",
                 LoadingMode::Race => "Race",
+                LoadingMode::Object => "Object",
+                LoadingMode::Object_Door => "Object_Door",
                 LoadingMode::None => "None",
             }
         )

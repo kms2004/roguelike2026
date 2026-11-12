@@ -1,7 +1,10 @@
 use std::path::Path;
 
 use crate::{
-    game::loader::{entries::*, parsers::GameDataParsing as _},
+    game::loader::{
+        entries::*,
+        parsers::{EnvDoor, EnvWall, GameDataParsing as _},
+    },
     prelude::*,
 };
 
@@ -11,6 +14,8 @@ pub struct GameLoader {
     pub(crate) classes: ObjectRegister<Class>,
     pub(crate) skills: ObjectRegister<Skill>,
     pub(crate) races: ObjectRegister<Race>,
+    pub(crate) envwalls: ObjectRegister<EnvWall>,
+    pub(crate) envdoors: ObjectRegister<EnvDoor>,
     pub(crate) tmp_name: String,
     pub(crate) mode: LoadingMode,
     pub(crate) failure: bool,
@@ -20,11 +25,13 @@ impl std::fmt::Debug for GameLoader {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "lang:{} classes:{:?} skills:{:?} races:{:?} tmp_name:{} mode:{} failure:{}",
+            "lang:{} classes:{:?} skills:{:?} races:{:?} walls:{:?} doors:{:?} tmp_name:{} mode:{} failure:{}",
             self.language,
             self.classes.len_kinds(),
             self.skills.len_kinds(),
             self.races.len_kinds(),
+            self.envwalls.len_kinds(),
+            self.envdoors.len_kinds(),
             self.tmp_name,
             self.mode,
             self.failure
@@ -39,6 +46,8 @@ impl GameLoader {
             classes: ObjectRegister::new(),
             skills: ObjectRegister::new(),
             races: ObjectRegister::new(),
+            envwalls: ObjectRegister::new(),
+            envdoors: ObjectRegister::new(),
             tmp_name: String::new(),
             mode: LoadingMode::None,
             failure: false,
@@ -57,6 +66,19 @@ impl GameLoader {
         if line.starts_with(".race") {
             self.tmp_name = line.strip_prefix(".race").unwrap().trim().to_string();
             self.mode = LoadingMode::Race;
+        }
+        if line.starts_with(".object") {
+            self.tmp_name = line.strip_prefix(".object").unwrap().trim().to_string();
+            self.mode = LoadingMode::Object;
+        }
+
+        if line.starts_with(".object/door") {
+            self.tmp_name = line
+                .strip_prefix(".object/door")
+                .unwrap()
+                .trim()
+                .to_string();
+            self.mode = LoadingMode::Object;
         }
     }
     /// errors are printed with eprintln macro
@@ -88,6 +110,8 @@ impl GameLoader {
                 LoadingMode::Class => Class::parse(self, &line, line_nr),
                 LoadingMode::Skill => Skill::parse(self, &line, line_nr),
                 LoadingMode::Race => Race::parse(self, &line, line_nr),
+                LoadingMode::Object => EnvWall::parse(self, &line, line_nr),
+                LoadingMode::Object_Door => EnvDoor::parse(self, &line, line_nr),
                 LoadingMode::None => (),
             }
         }
@@ -99,6 +123,8 @@ impl GameLoader {
             LoadingMode::Class => self.classes.register(&self.tmp_name, line_nr),
             LoadingMode::Skill => self.skills.register(&self.tmp_name, line_nr),
             LoadingMode::Race => self.races.register(&self.tmp_name, line_nr),
+            LoadingMode::Object => self.envwalls.register(&self.tmp_name, line_nr),
+            LoadingMode::Object_Door => self.envdoors.register(&self.tmp_name, line_nr),
             LoadingMode::None => (),
         }
         self.mode = LoadingMode::None;

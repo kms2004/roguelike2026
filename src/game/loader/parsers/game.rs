@@ -11,12 +11,14 @@ pub trait GameDataParsing {
     fn parse(loader: &mut GameLoader, line: &[&str], line_nr: usize);
 }
 
-trait LoaderLogError: std::fmt::Display {
+pub trait LoaderLogError: std::fmt::Display {
     #[inline(always)]
     fn print_error(&self, line_nr: usize) {
         eprintln!("{line_nr:03}\t{self}")
     }
 }
+
+impl LoaderLogError for &str {}
 
 trait LoaderLogPrint: Reflection {
     #[inline(always)]
@@ -24,8 +26,6 @@ trait LoaderLogPrint: Reflection {
         println!("{line_nr:03}\tfound  {0}\t {name}", Self::reflect())
     }
 }
-
-impl LoaderLogError for &str {}
 
 impl<T: Reflection> LoaderLogPrint for T {}
 
@@ -90,6 +90,7 @@ impl GameDataParsing for Name {
             LoadingMode::Skill => loader.skills.tmp.name = data.to_string(),
             LoadingMode::Race => loader.races.tmp.name = data.to_string(),
             LoadingMode::None => eprintln!("{line_nr} orphan name"),
+            _ => eprintln!("{line_nr} for now {} don't take names", loader.mode),
         }
     }
 }

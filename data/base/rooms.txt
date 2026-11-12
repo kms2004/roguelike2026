@@ -1,0 +1,11 @@
+.object base/simple_wall
+char #
+colour white :default
+
+.object/door base/door
+chars _ D
+colour white :default
+
+.structure base/simple_room
+rect_room base/simple_wall -2 -2 10 5
+door base/simple_door -2 2
