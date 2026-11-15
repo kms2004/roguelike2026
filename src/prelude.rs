@@ -1,4 +1,6 @@
 #![allow(unused_imports)]
+use std::rc::Rc;
+
 pub use crate::colors::{ApplyColour, Colour, ColourDouble, MONO_TEXT};
 pub use crate::extern_c::*;
 pub use crate::game::*;

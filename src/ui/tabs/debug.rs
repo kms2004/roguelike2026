@@ -1,15 +1,21 @@
+use std::{cell::RefCell, rc::Rc};
+
 use crate::{prelude::*, ui::interface::display_options};
 
 pub struct TabDebug {
     options: &'static [&'static str],
     selection: usize,
+    is_inside: bool,
+    data_ref: Rc<RefCell<GameData>>,
 }
 
 impl TabDebug {
-    pub fn new() -> TabDebug {
+    pub fn new(data_ref: Rc<RefCell<GameData>>) -> TabDebug {
         TabDebug {
-            options: &["write message", "teleport"],
+            options: &["write message", "teleport", "show_loaded"],
             selection: 0,
+            is_inside: false,
+            data_ref,
         }
     }
     pub fn selection_up(&mut self) {
@@ -31,8 +37,16 @@ impl TabDebug {
                 .selector
                 .reset(camera.pos() + HALF_CENTER)
                 .set_callback(TeleportCallback {}.into_ref()),
+            2 => self.is_inside = true,
             _ => (),
         }
+    }
+    fn write_datastats(&self, ui_buffer: &mut Buffer) {
+        let data = self.data_ref.borrow();
+        ui_buffer.push_text((0, 1), &format!("Classes: {}", data.classes.len()));
+        ui_buffer.push_text((0, 2), &format!("Skills: {}", data.skills.len()));
+        ui_buffer.push_text((0, 3), &format!("Races: {}", data.races.len()));
+        ui_buffer.push_text((0, 4), &format!("Env: {}", data.environment.len()));
     }
 }
 
@@ -52,10 +66,18 @@ impl InterfaceTab for TabDebug {
         match key {
             b'w' => self.selection_up(),
             b's' => self.selection_down(),
-            b'q' => return true,
+            b'q' => {
+                if self.is_inside {
+                    self.is_inside = false
+                } else {
+                    return true;
+                }
+            }
             b'e' => {
                 self.run_option(world, log, camera);
-                flow.0 = FocusTarget::MapSelection
+                if self.selection == 1 {
+                    flow.0 = FocusTarget::MapSelection
+                }
             }
             _ => (),
         }
@@ -63,7 +85,14 @@ impl InterfaceTab for TabDebug {
     }
     fn write_buffer(&self, ui_buffer: &mut Buffer) {
         ui_buffer.push_text((0, 0), "DEBUG");
-        display_options(self.options.iter(), self.selection, (0, 1), ui_buffer);
+        if self.is_inside {
+            match self.selection {
+                2 => self.write_datastats(ui_buffer),
+                _ => ui_buffer.push_text_colour((0, 1), "no screen", Colour::Red.into()),
+            }
+        } else {
+            display_options(self.options.iter(), self.selection, (0, 1), ui_buffer);
+        }
     }
 }
 

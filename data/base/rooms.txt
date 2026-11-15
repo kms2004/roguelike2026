@@ -2,7 +2,7 @@
 char #
 colour white :default
 
-.object/door base/door
+.object base/door
 chars _ D
 colour white :default
 

@@ -5,7 +5,7 @@ pub struct Class {
     pub name: String,
     pub requirements: Vec<ClassRequirements>,
     /// (tier,skillIndex)
-    pub skills: Vec<(usize, SkillIndex)>,
+    pub skills: Vec<(usize, SkillKey)>,
 }
 
 impl std::fmt::Display for Class {
@@ -45,9 +45,9 @@ pub enum ClassRequirements {
     /// player of min level
     Level(usize),
     /// player has given class
-    Class(ClassIndex),
+    Class(ClassKey),
     /// player maxed given class
-    MaxClass(ClassIndex),
+    MaxClass(ClassKey),
     /// player is of given race
-    Race(RaceIndex),
+    Race(RaceKey),
 }

@@ -11,10 +11,14 @@ pub trait GameDataParsing {
     fn parse(loader: &mut GameLoader, line: &[&str], line_nr: usize);
 }
 
+pub const ERROR_COLOUR: ColourDouble = ColourDouble::new(Colour::Red, Colour::Black);
+pub const NOTIF_COLOUR: ColourDouble = ColourDouble::new(Colour::BrightYellow, Colour::Black);
+pub const SUCCESS_COLOUR: ColourDouble = ColourDouble::new(Colour::BrightGreen, Colour::Black);
+
 pub trait LoaderLogError: std::fmt::Display {
     #[inline(always)]
     fn print_error(&self, line_nr: usize) {
-        eprintln!("{line_nr:03}\t{self}")
+        eprintln!("{}", format!("{line_nr:03}\t{self}").colour(ERROR_COLOUR))
     }
 }
 
@@ -23,7 +27,10 @@ impl LoaderLogError for &str {}
 trait LoaderLogPrint: Reflection {
     #[inline(always)]
     fn print_registered_name(line_nr: usize, name: &str) {
-        println!("{line_nr:03}\tfound  {0}\t {name}", Self::reflect())
+        println!(
+            "{}",
+            format!("{line_nr:03}\tfound  {0}\t {name}", Self::reflect()).colour(NOTIF_COLOUR)
+        )
     }
 }
 

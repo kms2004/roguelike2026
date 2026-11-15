@@ -18,7 +18,7 @@ fn test_vec2_line_cardinal() {
         assert!((p2 - p1).is_cardinal());
         let mut path = Vec2::line(p1, p2);
         while let Some(tile) = path.next() {
-            println!("{}\n", tile);
+            println!("{}", tile);
             assert!(
                 [Vec2(1, 0), Vec2(2, 0), Vec2(3, 0), Vec2(4, 0), Vec2(5, 0)]
                     .contains(&(tile * signum))

@@ -12,3 +12,19 @@ pub fn test_loading_data() {
         .unwrap();
     println!("{}", loader);
 }
+
+#[test]
+#[ignore]
+/// this test auto-passed
+pub fn autosuccess_loading_colour_test() {
+    let mut loader = GameLoader::new();
+    loader.load(
+        "
+            .object base/simple_wall
+            char #
+            colour wihte :default
+            .class test/arsonist
+            skill 0 Arson
+        ",
+    );
+}

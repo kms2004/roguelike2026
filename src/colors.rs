@@ -101,7 +101,7 @@ pub struct ColourDouble {
 }
 
 impl ColourDouble {
-    pub fn new(fg: Colour, bg: Colour) -> Self {
+    pub const fn new(fg: Colour, bg: Colour) -> Self {
         ColourDouble { fg, bg }
     }
     pub fn from_bg(colour: Colour) -> ColourDouble {
@@ -172,8 +172,8 @@ impl From<Colour> for ColourDouble {
 impl std::default::Default for ColourDouble {
     fn default() -> Self {
         Self {
-            fg: Colour::White,
-            bg: Colour::Black,
+            fg: DEFAULT_FG,
+            bg: DEFAULT_BG,
         }
     }
 }

@@ -1,3 +1,4 @@
+mod element_map;
 mod selector;
 
 pub use selector::*;
@@ -9,6 +10,7 @@ use crate::prelude::*;
 #[cfg(test)]
 mod tests;
 
+/// Position is taken, could be more descriptive
 #[derive(Debug)]
 pub struct InsertionError;
 
@@ -24,6 +26,7 @@ pub struct World {
     pub log: GameDialogue,
     pub descriptions: Vec<DescRef>,
     pub selector: AreaSelector,
+    pub data: Rc<RefCell<GameData>>,
 }
 
 impl World {
@@ -43,17 +46,69 @@ impl World {
         self.entities.push(entity);
         Ok(())
     }
-    pub fn env_push(&mut self, object: EnvRef) -> Result<(), InsertionError> {
-        // cannot insert with entity or environment object already there
-        if self
+    pub fn env_insert(
+        &mut self,
+        preset_index: EnvKey,
+        pos: impl Into<Vec2>,
+        force: bool,
+    ) -> Result<(), PlaceingError> {
+        let pos = pos.into();
+        let data_ref = self.data.clone();
+        let data = data_ref.borrow();
+        if let Some(preset) = data.environment.get(&preset_index) {
+            let object = preset.build(pos)?;
+            if force {
+                self.free_space(pos);
+            }
+            // TODO: INSERT
+            Ok(())
+        } else {
+            Err(PlaceingError::PresetNotFound)
+        }
+    }
+    // returns Err on nothing being there
+    pub fn free_space(&mut self, pos: impl Into<Vec2>) -> Result<(), ()> {
+        match self.position_free(pos) {
+            Ok(_) => Err(()),
+            Err(err) => {
+                match err {
+                    MapOccupier::EnvObject(index) => {
+                        self.environment.remove(index);
+                    }
+                    MapOccupier::Entitiy(index) => {
+                        self.entities.remove(index);
+                    }
+                }
+                Ok(())
+            }
+        }
+        // Ok(())
+    }
+    pub fn position_free(&mut self, pos: impl Into<Vec2>) -> Result<(), MapOccupier> {
+        let pos = pos.into();
+        if let Some((k, _)) = self
             .entities
             .iter()
-            .any(|x| x.get_pos() == object.get_pos())
-            || self
-                .environment
-                .iter()
-                .any(|x| x.get_pos() == object.get_pos())
+            .enumerate()
+            .filter(|(_, x)| x.get_pos() == pos)
+            .last()
         {
+            return Err(MapOccupier::Entitiy(k));
+        }
+        if let Some((k, _)) = self
+            .environment
+            .iter()
+            .enumerate()
+            .filter(|(_, x)| x.get_pos() == pos)
+            .last()
+        {
+            return Err(MapOccupier::EnvObject(k));
+        }
+        return Ok(());
+    }
+    pub fn env_push(&mut self, object: EnvRef) -> Result<(), InsertionError> {
+        // cannot insert with entity or environment object already there
+        if self.position_free(object.get_pos()).is_err() {
             return Err(InsertionError);
         }
         self.environment.push(object);
@@ -91,20 +146,6 @@ impl World {
 
     pub fn new_item(&mut self, item: Rc<RefCell<dyn Item>>) -> ItemRef {
         ItemRef::new(item, self)
-    }
-    /// removes element of env on given position (if any) and inserts doors
-    pub fn insert_doors(&mut self, pos: impl Into<Vec2>) {
-        let pos = pos.into();
-        if let Some(env_id) = self
-            .environment
-            .iter()
-            .enumerate()
-            .find(|(_i, v)| v.get_pos() == pos)
-            .map(|(i, _v)| i)
-        {
-            self.environment.remove(env_id);
-        }
-        self.environment.push(EnvPreset::Door.build(pos))
     }
     pub fn find_entity_at(&self, pos: Vec2) -> Option<&EntityRef> {
         self.entities
@@ -206,4 +247,9 @@ impl TryFrom<u8> for Direction {
     }
 
     type Error = ();
+}
+
+enum MapOccupier {
+    EnvObject(usize),
+    Entitiy(usize),
 }

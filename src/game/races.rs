@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[derive(Clone, Debug, Default)]
 pub struct Race {
     pub name: String,
-    pub tree: Option<ClassIndex>,
+    pub tree: Option<ClassKey>,
     /// each value is 1/10 of a proper one
     /// example
     /// health of 10 gives +1 health each level (1 levels*10/10)

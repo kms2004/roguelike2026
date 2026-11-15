@@ -24,7 +24,7 @@ fn main() {
     _ = window.add_entity(player);
     _ = window.add_sprite(EnvPreset::Tree.build((1, 1)));
     EnvPreset::rect_room((-2, -2), (10, 5), &mut window.world.environment);
-    window.world.insert_doors((-2, 2));
+    // window.world.insert_doors((-2, 2));
     _ = window.add_sprite(Floor::new((4, 4)).with_content(&[potion]).into_ref());
     window.nominate_player(0);
     window.run();

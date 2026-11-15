@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
-use crate::game::Reflection;
+use crate::{
+    colors::ApplyColour,
+    game::{Reflection, SUCCESS_COLOUR},
+};
 
 #[derive(PartialEq, Clone, Debug)]
 pub struct Entry<T: Clone> {
@@ -27,12 +30,16 @@ pub enum ObjectRegisterError {
 }
 
 #[derive(Debug)]
-pub struct ObjectRegister<V: Clone + Default + std::fmt::Display> {
+pub struct LoaderRegister<V: RegisterElement> {
     map: HashMap<String, Entry<V>>,
     pub tmp: V,
 }
 
-impl<V: Clone + Default + std::fmt::Display + PartialEq + Reflection> ObjectRegister<V> {
+pub trait RegisterElement: Clone + Default + std::fmt::Display + Reflection {}
+
+impl<T: Clone + Default + std::fmt::Display + Reflection> RegisterElement for T {}
+
+impl<V: RegisterElement> LoaderRegister<V> {
     pub fn get_map(&self) -> &HashMap<String, Entry<V>> {
         &self.map
     }
@@ -54,7 +61,7 @@ impl<V: Clone + Default + std::fmt::Display + PartialEq + Reflection> ObjectRegi
         (registered, named)
     }
     pub fn new() -> Self {
-        ObjectRegister {
+        LoaderRegister {
             map: HashMap::new(),
             tmp: V::default(),
         }
@@ -89,7 +96,10 @@ impl<V: Clone + Default + std::fmt::Display + PartialEq + Reflection> ObjectRegi
                 );
             }
         }
-        println!("{line_nr:03}\tloaded {}\t {}", V::reflect(), name);
+        println!(
+            "{}",
+            format!("{line_nr:03}\tloaded {}\t {}", V::reflect(), name).colour(SUCCESS_COLOUR)
+        );
         self.tmp = V::default();
     }
     #[inline(always)]

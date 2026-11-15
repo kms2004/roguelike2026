@@ -1,20 +1,25 @@
 #[allow(unused_imports)]
 use crate::prelude::*;
 
+mod data_index;
 mod displaying;
 mod entries;
+mod game_data;
 mod game_loader;
 mod parsers;
 #[cfg(test)]
 mod tests;
 
+pub use data_index::*;
+pub use game_data::*;
 pub use game_loader::*;
 pub use parsers::*;
 
-pub type SkillIndex = usize;
-pub type ClassIndex = usize;
-pub type RaceIndex = usize;
-pub type ObjectIndex = usize;
+pub type SkillKey = usize;
+pub type ClassKey = usize;
+pub type RaceKey = usize;
+pub type ObjectKey = usize;
+pub type EnvKey = usize;
 
 #[derive(Debug, PartialEq)]
 pub enum LoadingMode {
@@ -22,7 +27,6 @@ pub enum LoadingMode {
     Skill,
     Race,
     Object,
-    Object_Door,
     None,
 }
 
@@ -36,16 +40,16 @@ impl std::fmt::Display for LoadingMode {
                 LoadingMode::Skill => "Skill",
                 LoadingMode::Race => "Race",
                 LoadingMode::Object => "Object",
-                LoadingMode::Object_Door => "Object_Door",
                 LoadingMode::None => "None",
             }
         )
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Default, Clone, Copy)]
 pub enum GameLanguage {
     Polish,
+    #[default]
     English,
 }
 

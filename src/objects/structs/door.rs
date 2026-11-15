@@ -32,6 +32,10 @@ impl Door {
             ..Default::default()
         }
     }
+    pub fn set_chars(mut self, chars: [char; 2]) -> Self {
+        self.chars = chars;
+        self
+    }
 }
 
 impl Visual for Door {

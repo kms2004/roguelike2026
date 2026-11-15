@@ -1,0 +1,131 @@
+use crate::prelude::*;
+
+/// Used for spawning new environment elements
+/// By adding a position u can create a EnvRef from it
+#[derive(Clone)]
+pub struct EnvironmentPreset {
+    /// id used for identification during loading
+    /// currently hot-loading is considered, thus it stays for the main gameloop.
+    object_id: String,
+    /// defines the resulting struct
+    kind: EnvKind,
+    /// some objects can have a number of those
+    chars: Vec<char>,
+    /// colours are currently remaining to be singular per object
+    colour: ColourDouble,
+}
+
+#[derive(Debug)]
+pub enum PlaceingError {
+    PositionTaken,
+    ParameterError,
+    PresetNotFound,
+}
+
+impl EnvironmentPreset {
+    pub fn set_kind(&mut self, kind: EnvKind) {
+        self.kind = kind;
+    }
+    pub fn set_chars(&mut self, chars: &[char]) {
+        self.chars.clear();
+        self.chars.extend_from_slice(chars);
+    }
+    pub fn set_colour(&mut self, colour: ColourDouble) {
+        self.colour = colour;
+    }
+    pub fn build(&self, pos: impl Into<Vec2>) -> Result<EnvRef, PlaceingError> {
+        let pos = pos.into();
+        Ok(match self.kind {
+            EnvKind::Wall => {
+                if let Some(char) = self.chars.get(0) {
+                    Wall::new(pos, *char, self.colour).into_ref()
+                } else {
+                    return Err(PlaceingError::ParameterError);
+                }
+            }
+            EnvKind::Door => {
+                if let Some(char0) = self.chars.get(0)
+                    && let Some(char1) = self.chars.get(1)
+                {
+                    Door::new(pos).set_chars([*char0, *char1]).into_ref()
+                } else {
+                    return Err(PlaceingError::ParameterError);
+                }
+            }
+        })
+    }
+}
+
+impl Reflection for EnvironmentPreset {
+    fn reflect() -> &'static str {
+        "EnvironmentPreset"
+    }
+}
+
+impl std::fmt::Display for EnvironmentPreset {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "kind: {}, chars: {}, colours: {}",
+            self.kind,
+            self.chars
+                .iter()
+                .map(|x| format!("{}", x))
+                .collect::<Vec<String>>()
+                .join(" "),
+            self.colour
+        )
+    }
+}
+
+impl std::default::Default for EnvironmentPreset {
+    fn default() -> Self {
+        Self {
+            object_id: "base/wall".to_string(),
+            kind: Default::default(),
+            chars: vec!['#'],
+            colour: Default::default(),
+        }
+    }
+}
+
+/// Kind of an environment object used with 'EnvironmentPreset' to create new objects.
+#[derive(Clone, Debug, Default)]
+pub enum EnvKind {
+    #[default]
+    Wall,
+    Door,
+}
+
+impl std::fmt::Display for EnvKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{}",
+            match self {
+                EnvKind::Wall => "Wall",
+                EnvKind::Door => "Door",
+            }
+        )
+    }
+}
+
+impl TryFrom<&str> for EnvKind {
+    type Error = ();
+
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        Ok(match value.to_lowercase().as_str() {
+            "door" => EnvKind::Door,
+            "wall" | ":default" => EnvKind::Wall,
+            _ => return Err(()),
+        })
+    }
+}
+
+impl TryFrom<String> for EnvKind {
+    type Error = ();
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        value.as_str().try_into()
+    }
+}

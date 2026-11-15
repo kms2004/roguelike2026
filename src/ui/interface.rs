@@ -29,10 +29,10 @@ pub struct InterfaceScreen {
 }
 
 impl InterfaceScreen {
-    pub fn new() -> Self {
+    pub fn new(data_ref: Rc<RefCell<GameData>>) -> Self {
         let interfaces: Vec<InterfaceRef> = vec![
             #[cfg(feature = "interactive")]
-            TabDebug::new().into_ref(),
+            TabDebug::new(data_ref).into_ref(),
             SkillsTab::new().into_ref(),
             InventoryTab::new().into_ref(),
             QuitTab::new().into_ref(),
