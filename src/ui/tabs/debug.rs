@@ -43,10 +43,10 @@ impl TabDebug {
     }
     fn write_datastats(&self, ui_buffer: &mut Buffer) {
         let data = self.data_ref.borrow();
-        ui_buffer.push_text((0, 1), &format!("Classes: {}", data.classes.len()));
-        ui_buffer.push_text((0, 2), &format!("Skills: {}", data.skills.len()));
-        ui_buffer.push_text((0, 3), &format!("Races: {}", data.races.len()));
-        ui_buffer.push_text((0, 4), &format!("Env: {}", data.environment.len()));
+        ui_buffer.push_text((0, 1), &format!("Classes: {}", data.classes.get_counter()));
+        ui_buffer.push_text((0, 2), &format!("Skills: {}", data.skills.get_counter()));
+        ui_buffer.push_text((0, 3), &format!("Races: {}", data.races.get_counter()));
+        ui_buffer.push_text((0, 4), &format!("Env: {}", data.environment.get_counter()));
     }
 }
 

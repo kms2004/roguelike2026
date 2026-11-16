@@ -1,59 +1,163 @@
 use std::collections::HashMap;
 
 use crate::{
-    game::loader::entries::{LoaderRegister, RegisterElement},
-    prelude::*,
+    colors::ApplyColour as _,
+    game::{LoadingError, Reflection, SUCCESS_COLOUR},
 };
 
-pub struct DataIndex<K: KeyTrait, V> {
-    data: HashMap<K, V>,
+#[derive(Debug)]
+pub struct IndexElement<V> {
+    pub name: String,
+    pub object: V,
 }
 
-pub trait KeyTrait: PartialEq + Eq + std::hash::Hash + From<usize> {}
-impl<T: PartialEq + Eq + std::hash::Hash + From<usize>> KeyTrait for T {}
+#[derive(PartialEq, Clone, Debug)]
+pub struct Entry<K: KeyTrait, V: Clone> {
+    pub index: K,
+    pub object: Option<V>,
+}
 
-impl<K: KeyTrait, V> DataIndex<K, V> {
-    pub fn insert(&mut self, key: K, element: V) -> Option<V> {
-        self.data.insert(key, element)
+#[derive(Debug)]
+pub enum ObjectRegisterError {
+    DuplicateRegistration(String),
+}
+
+impl<K: KeyTrait, V: Clone> Entry<K, V> {
+    pub fn new(index: usize) -> Self {
+        Entry {
+            index: index.into(),
+            object: None,
+        }
     }
-    pub fn get(&self, key: &K) -> Option<&V> {
+    pub fn with_object(mut self, object: V) -> Self {
+        self.object = Some(object);
+        self
+    }
+}
+
+impl<V> IndexElement<V> {
+    pub fn new(name: String, object: V) -> IndexElement<V> {
+        IndexElement { name, object }
+    }
+}
+
+use std::fmt::Debug;
+
+#[derive(Debug)]
+pub struct DataIndex<K: KeyTrait, V: Clone + Debug> {
+    data: HashMap<K, IndexElement<V>>,
+    loading: HashMap<String, Entry<K, V>>,
+    pub tmp: V,
+    counter: usize,
+}
+
+pub trait KeyTrait: PartialEq + Eq + std::hash::Hash + From<usize> + Into<usize> + Clone {}
+impl<T: PartialEq + Eq + std::hash::Hash + From<usize> + Into<usize> + Clone> KeyTrait for T {}
+
+impl<K: KeyTrait, V: Clone + Reflection + Default + Debug> DataIndex<K, V> {
+    pub fn insert(&mut self, key: K, name: String, element: V) -> Option<IndexElement<V>> {
+        self.data.insert(key, IndexElement::new(name, element))
+    }
+    pub fn get(&self, key: &K) -> Option<&IndexElement<V>> {
         self.data.get(key)
     }
     pub fn len(&self) -> usize {
         self.data.len()
     }
+    pub fn get_counter(&self) -> K {
+        self.counter.into()
+    }
+    #[inline(always)]
+    /// (id, whether registration occured)
+    /// checks both data and loading
+    pub fn register_name(&mut self, name: &str) -> (K, bool) {
+        if let Some((k, _)) = self.data.iter().filter(|(_, v)| v.name == name).last() {
+            return (k.clone(), false);
+        }
+        match self.loading.get(name) {
+            Some(v) => (v.index.clone(), false),
+            None => {
+                let object_id = self.counter;
+                self.counter += 1;
+                // same issue as in .register
+                self.loading.insert(name.to_string(), Entry::new(object_id));
+                (object_id.into(), true)
+                // }
+            }
+        }
+    }
+    #[inline(always)]
+    /// registers the inner object with given name
+    pub fn register(&mut self, name: &str, line_nr: usize) {
+        if let Some((k, _)) = self.data.iter().filter(|(_, v)| v.name == name).last() {
+            eprintln!(
+                "{line_nr}. {:?}",
+                ObjectRegisterError::DuplicateRegistration(name.to_string())
+            );
+            self.tmp = V::default();
+            return;
+        }
+        match self.loading.get_mut(name) {
+            Some(value) => {
+                if value.object.is_some() {
+                    // self.tmp = V::default();
+                    eprintln!(
+                        "{line_nr}. {:?}",
+                        ObjectRegisterError::DuplicateRegistration(name.to_string())
+                    )
+                } else {
+                    value.object = Some(self.tmp.clone());
+                }
+            }
+            None => {
+                // be it that entry is removed from the hashmap, indexing will brake
+                // removal of entries is not considered to be reasonable during the process
+                // additional guardlines can be added here but are not required least loading changes substantially
+                self.loading.insert(
+                    name.to_string(),
+                    Entry::new(self.counter).with_object(self.tmp.clone()),
+                );
+                self.counter += 1;
+            }
+        }
+        println!(
+            "{}",
+            format!("{line_nr:03}\tloaded {}\t {}", V::reflect(), name).colour(SUCCESS_COLOUR)
+        );
+        self.tmp = V::default();
+    }
+    pub fn validate(&mut self) -> Result<(), LoadingError> {
+        if self.loading.iter().any(|x| x.1.object.is_none()) {
+            return Err(LoadingError::BrokenPromises);
+        }
+        return Ok(());
+    }
+    pub fn unify(&mut self) -> Result<(), LoadingError> {
+        for (k, v) in &self.loading {
+            if let Some(object) = &v.object {
+                self.data.insert(
+                    v.index.clone(),
+                    IndexElement {
+                        name: k.clone(),
+                        object: object.clone(),
+                    },
+                );
+            } else {
+                return Err(LoadingError::BrokenPromises);
+            }
+        }
+        self.loading.clear();
+        Ok(())
+    }
 }
 
-impl<K: KeyTrait, V> std::default::Default for DataIndex<K, V> {
+impl<K: KeyTrait, V: Clone + Default + Debug> std::default::Default for DataIndex<K, V> {
     fn default() -> Self {
         Self {
             data: HashMap::new(),
+            loading: HashMap::new(),
+            counter: 0,
+            tmp: V::default(),
         }
     }
-}
-
-impl<K: KeyTrait, V: RegisterElement> TryFrom<LoaderRegister<V>> for DataIndex<K, V> {
-    fn try_from(value: LoaderRegister<V>) -> Result<Self, ()> {
-        let mut index: DataIndex<K, V> = DataIndex::default();
-        for (_, entry) in value.get_map().iter() {
-            index.insert(K::from(entry.index), entry.object.clone().unwrap());
-        }
-        Ok(index)
-    }
-
-    type Error = ();
-}
-
-impl<K: KeyTrait, V: RegisterElement + Into<EnvRef>> TryFrom<LoaderRegister<V>>
-    for DataIndex<K, EnvRef>
-{
-    fn try_from(value: LoaderRegister<V>) -> Result<Self, ()> {
-        let mut index: DataIndex<K, EnvRef> = DataIndex::default();
-        for (_, entry) in value.get_map().iter() {
-            index.insert(K::from(entry.index), entry.object.clone().unwrap().into());
-        }
-        Ok(index)
-    }
-
-    type Error = ();
 }

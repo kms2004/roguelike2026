@@ -2,7 +2,7 @@ use crate::prelude::*;
 
 /// Used for spawning new environment elements
 /// By adding a position u can create a EnvRef from it
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct EnvironmentPreset {
     /// id used for identification during loading
     /// currently hot-loading is considered, thus it stays for the main gameloop.
@@ -32,27 +32,6 @@ impl EnvironmentPreset {
     }
     pub fn set_colour(&mut self, colour: ColourDouble) {
         self.colour = colour;
-    }
-    pub fn build(&self, pos: impl Into<Vec2>) -> Result<EnvRef, PlaceingError> {
-        let pos = pos.into();
-        Ok(match self.kind {
-            EnvKind::Wall => {
-                if let Some(char) = self.chars.get(0) {
-                    Wall::new(pos, *char, self.colour).into_ref()
-                } else {
-                    return Err(PlaceingError::ParameterError);
-                }
-            }
-            EnvKind::Door => {
-                if let Some(char0) = self.chars.get(0)
-                    && let Some(char1) = self.chars.get(1)
-                {
-                    Door::new(pos).set_chars([*char0, *char1]).into_ref()
-                } else {
-                    return Err(PlaceingError::ParameterError);
-                }
-            }
-        })
     }
 }
 
@@ -127,5 +106,29 @@ impl TryFrom<String> for EnvKind {
 
     fn try_from(value: String) -> Result<Self, Self::Error> {
         value.as_str().try_into()
+    }
+}
+
+impl IndexElement<EnvironmentPreset> {
+    pub fn build(&self, pos: impl Into<Vec2>) -> Result<EnvRef, PlaceingError> {
+        let pos = pos.into();
+        Ok(match self.object.kind {
+            EnvKind::Wall => {
+                if let Some(char) = self.object.chars.get(0) {
+                    Wall::new(pos, *char, self.object.colour).into_ref()
+                } else {
+                    return Err(PlaceingError::ParameterError);
+                }
+            }
+            EnvKind::Door => {
+                if let Some(char0) = self.object.chars.get(0)
+                    && let Some(char1) = self.object.chars.get(1)
+                {
+                    Door::new(pos).set_chars([*char0, *char1]).into_ref()
+                } else {
+                    return Err(PlaceingError::ParameterError);
+                }
+            }
+        })
     }
 }

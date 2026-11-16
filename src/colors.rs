@@ -5,7 +5,7 @@ pub static MONO_TEXT: ColourDouble = ColourDouble {
     bg: Colour::Black,
 };
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Colour {
     Black = 0,
     Red,
@@ -94,7 +94,7 @@ impl<T: std::fmt::Display + ?Sized> ApplyColour<Colour, ColourDouble> for T {
         format!("\u{1b}[{}m{}\u{1b}[40m", colour.bg(), self)
     }
 }
-#[derive(Copy, Clone, PartialEq)]
+#[derive(Copy, Debug, Clone, PartialEq)]
 pub struct ColourDouble {
     fg: Colour,
     bg: Colour,

@@ -30,6 +30,28 @@ pub enum LoadingMode {
     None,
 }
 
+impl LoadingMode {
+    pub fn set_mode(line: &str, tmp_name: &mut String) -> LoadingMode {
+        if line.starts_with(".class") {
+            *tmp_name = line.strip_prefix(".class").unwrap().trim().to_string();
+            return LoadingMode::Class;
+        }
+        if line.starts_with(".skill") {
+            *tmp_name = line.strip_prefix(".skill").unwrap().trim().to_string();
+            return LoadingMode::Skill;
+        }
+        if line.starts_with(".race") {
+            *tmp_name = line.strip_prefix(".race").unwrap().trim().to_string();
+            return LoadingMode::Race;
+        }
+        if line.starts_with(".object") {
+            *tmp_name = line.strip_prefix(".object").unwrap().trim().to_string();
+            return LoadingMode::Object;
+        }
+        return LoadingMode::None;
+    }
+}
+
 impl std::fmt::Display for LoadingMode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(

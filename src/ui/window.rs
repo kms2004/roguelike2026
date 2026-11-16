@@ -21,7 +21,10 @@ impl Window {
     pub fn new() -> Window {
         let game_data = GameData::default().into_ref();
         Window {
-            world: World::default(),
+            world: World {
+                data: game_data.clone(),
+                ..Default::default()
+            },
             world_buffer: Buffer::game_buffer(),
             ui_buffer: Buffer::ui_buffer(),
             log: Log::new(),

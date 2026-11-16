@@ -5,6 +5,7 @@ colour white :default
 .object base/door
 chars _ D
 colour white :default
+kind door
 
 .structure base/simple_room
 rect_room base/simple_wall -2 -2 10 5

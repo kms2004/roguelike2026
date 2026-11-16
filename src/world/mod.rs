@@ -58,9 +58,10 @@ impl World {
         if let Some(preset) = data.environment.get(&preset_index) {
             let object = preset.build(pos)?;
             if force {
-                self.free_space(pos);
+                _ = self.free_space(pos);
             }
             // TODO: INSERT
+            self.environment.push(object);
             Ok(())
         } else {
             Err(PlaceingError::PresetNotFound)
@@ -249,7 +250,7 @@ impl TryFrom<u8> for Direction {
     type Error = ();
 }
 
-enum MapOccupier {
+pub enum MapOccupier {
     EnvObject(usize),
     Entitiy(usize),
 }
