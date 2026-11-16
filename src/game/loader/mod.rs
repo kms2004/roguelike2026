@@ -5,14 +5,14 @@ mod data_index;
 mod displaying;
 mod entries;
 mod game_data;
-mod game_loader;
+// mod game_loader;
 mod parsers;
 #[cfg(test)]
 mod tests;
 
 pub use data_index::*;
 pub use game_data::*;
-pub use game_loader::*;
+// pub use game_loader::*;
 pub use parsers::*;
 
 pub type SkillKey = usize;
