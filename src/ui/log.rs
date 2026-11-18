@@ -35,6 +35,11 @@ impl Log {
     pub fn push_message(&mut self, message: impl ToString) {
         self.messages.push(message.to_string());
     }
+    pub fn push_messages<const N: usize>(&mut self, messages: [impl ToString; N]) {
+        for message in messages {
+            self.messages.push(message.to_string());
+        }
+    }
     pub fn set_offset(&mut self, offset: usize) {
         self.offset = offset;
     }

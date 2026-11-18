@@ -1,9 +1,10 @@
 use std::{cell::RefCell, rc::Rc};
 
 use crate::prelude::*;
+use std::fmt::Debug;
 
 /// Piece of environment, from walls to doors and items on the floor.
-pub trait Environment: Visual {
+pub trait Environment: Visual + Debug {
     /// fires when one tries to walk on the tile
     /// returns false when entity cannot walk onto the tile
     /// flag walk_in provides distinction for cases when interaction is a result of moving the entity

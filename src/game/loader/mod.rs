@@ -27,6 +27,7 @@ pub enum LoadingMode {
     Skill,
     Race,
     Object,
+    Entity,
     None,
 }
 
@@ -48,6 +49,10 @@ impl LoadingMode {
             *tmp_name = line.strip_prefix(".object").unwrap().trim().to_string();
             return LoadingMode::Object;
         }
+        if line.starts_with(".entity") {
+            *tmp_name = line.strip_prefix(".entity").unwrap().trim().to_string();
+            return LoadingMode::Entity;
+        }
         return LoadingMode::None;
     }
 }
@@ -62,6 +67,7 @@ impl std::fmt::Display for LoadingMode {
                 LoadingMode::Skill => "Skill",
                 LoadingMode::Race => "Race",
                 LoadingMode::Object => "Object",
+                LoadingMode::Entity => "Entity",
                 LoadingMode::None => "None",
             }
         )

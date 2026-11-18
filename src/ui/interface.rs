@@ -1,4 +1,4 @@
-use std::{cell::RefCell, rc::Rc, slice::Iter};
+use std::{cell::RefCell, fmt::Display, rc::Rc, slice::Iter};
 
 use crate::prelude::*;
 
@@ -124,7 +124,7 @@ impl InterfaceScreen {
 }
 
 pub fn display_options(
-    options: Iter<&str>,
+    options: Iter<impl Display>,
     selection: usize,
     corner: impl Into<Vec2>,
     ui_buffer: &mut Buffer,
@@ -134,7 +134,7 @@ pub fn display_options(
         if k == selection {
             highlight_option(ui_buffer, corner + (0, k as i32), v);
         } else {
-            ui_buffer.push_text(corner + (0, k as i32), v);
+            ui_buffer.push_text(corner + (0, k as i32), &v.to_string());
         }
     }
 }

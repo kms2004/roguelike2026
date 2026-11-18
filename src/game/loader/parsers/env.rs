@@ -1,80 +1,125 @@
 use crate::prelude::*;
 
-pub struct EnvChar;
+pub struct Char;
 pub struct EnvChars;
-pub struct EnvColour;
 pub struct EnvKind;
 
 impl GameDataParsing for EnvironmentPreset {
-    fn parse(loader: &mut GameData, mode: &mut LoadingState, line: &[&str], line_nr: usize) {
+    fn parse(
+        loader: &mut GameData,
+        mode: &mut LoadingState,
+        line: &[&str],
+        line_nr: usize,
+    ) -> Result<(), LoadingError> {
         let param = if let Some(param) = line.first() {
             param
         } else {
-            return;
+            return Ok(());
         };
         match *param {
-            "char" => EnvChar::parse(loader, mode, line, line_nr),
+            "char" => Char::parse(loader, mode, line, line_nr),
             "chars" => EnvChars::parse(loader, mode, line, line_nr),
             "kind" => EnvKind::parse(loader, mode, line, line_nr),
-            "colour" => EnvColour::parse(loader, mode, line, line_nr),
-            _ => "unknown parameter".print_error(line_nr),
+            "colour" => Colour::parse(loader, mode, line, line_nr),
+            _ => Err(LoadingError::UnknownParameter(param.to_string(), line_nr)),
         }
     }
 }
 
-impl GameDataParsing for EnvChar {
-    fn parse(loader: &mut GameData, mode: &mut LoadingState, line: &[&str], line_nr: usize) {
+impl GameDataParsing for Char {
+    fn parse(
+        loader: &mut GameData,
+        mode: &mut LoadingState,
+        line: &[&str],
+        line_nr: usize,
+    ) -> Result<(), LoadingError> {
         if line.len() != 2 {
-            "wrong amount of parameters for Object's char".print_error(line_nr);
-            return;
+            return Err(LoadingError::WrongArgumentCount("Object's char", line_nr));
         }
-        loader
-            .environment
-            .tmp
-            .set_chars(&[line.get(1).unwrap().chars().next().unwrap()]);
+        match mode.1 {
+            LoadingMode::Entity => {
+                loader.entities.tmp.char = line.get(1).unwrap().chars().next().unwrap()
+            }
+            LoadingMode::Object => {
+                loader
+                    .environment
+                    .tmp
+                    .set_chars(&[line.get(1).unwrap().chars().next().unwrap()])
+            }
+            _ => {
+                return Err(LoadingError::UnknownParameter(
+                    "This type doesn't take a char".to_string(),
+                    line_nr,
+                ));
+            }
+        };
+        Ok(())
     }
 }
 impl GameDataParsing for EnvChars {
-    fn parse(loader: &mut GameData, mode: &mut LoadingState, line: &[&str], line_nr: usize) {
+    fn parse(
+        loader: &mut GameData,
+        _mode: &mut LoadingState,
+        line: &[&str],
+        line_nr: usize,
+    ) -> Result<(), LoadingError> {
         if line.len() != 3 {
-            "wrong amount of parameters for Object's chars".print_error(line_nr);
-            return;
+            return Err(LoadingError::WrongArgumentCount("Object's chars", line_nr));
         }
         loader.environment.tmp.set_chars(&[
             line.get(1).unwrap().chars().next().unwrap(),
             line.get(2).unwrap().chars().next().unwrap(),
         ]);
+        Ok(())
     }
 }
-impl GameDataParsing for EnvColour {
-    fn parse(loader: &mut GameData, mode: &mut LoadingState, line: &[&str], line_nr: usize) {
+impl GameDataParsing for Colour {
+    fn parse(
+        loader: &mut GameData,
+        mode: &mut LoadingState,
+        line: &[&str],
+        line_nr: usize,
+    ) -> Result<(), LoadingError> {
         if line.len() != 3 {
-            "wrong amount of parameters for Object's chars".print_error(line_nr);
-            return;
+            return Err(LoadingError::WrongArgumentCount("Object's colour", line_nr));
         }
-        if let Ok(colour_fg) = line.get(0).unwrap().to_lowercase().try_into()
-            && let Ok(colour_bg) = line.get(1).unwrap().to_lowercase().try_into()
-        {
-            loader
-                .environment
-                .tmp
-                .set_colour(ColourDouble::new(colour_bg, colour_fg));
+        let to_parse = [
+            line.get(1).unwrap().to_lowercase(),
+            line.get(2).unwrap().to_lowercase(),
+        ];
+        if let Ok(colour) = ColourDouble::try_from(to_parse) {
+            match mode.1 {
+                LoadingMode::Object => loader.environment.tmp.set_colour(colour),
+                LoadingMode::Entity => loader.entities.tmp.colour = colour,
+                _ => {
+                    return Err(LoadingError::UnknownParameter(
+                        "This type doesn't take colour".to_string(),
+                        line_nr,
+                    ));
+                }
+            };
+            Ok(())
         } else {
-            "colours couldn't be parsed".print_error(line_nr);
+            Err(LoadingError::FailedParsing("Object's colour", line_nr))
         }
     }
 }
 
 impl GameDataParsing for EnvKind {
-    fn parse(loader: &mut GameData, mode: &mut LoadingState, line: &[&str], line_nr: usize) {
+    fn parse(
+        loader: &mut GameData,
+        _mode: &mut LoadingState,
+        line: &[&str],
+        line_nr: usize,
+    ) -> Result<(), LoadingError> {
         if line.len() != 2 {
-            "wrong amount of parameters for Object's kind".print_error(line_nr);
-            return;
+            return Err(LoadingError::WrongArgumentCount("Object's kind", line_nr));
         }
         if let Ok(kind) = line.get(1).unwrap().to_lowercase().try_into() {
             loader.environment.tmp.set_kind(kind);
+            Ok(())
         } else {
-            "kinds couldn't be parsed".print_error(line_nr);
+            return Err(LoadingError::FailedParsing("Object's kind", line_nr));
         }
     }
 }

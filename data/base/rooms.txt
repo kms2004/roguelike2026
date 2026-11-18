@@ -1,11 +1,25 @@
 .object base/simple_wall
 char #
+// not required, colour already defaults to equivalent of 'colour white black'
+// default for the first field is white anyway
+// default for the second field is black
 colour white :default
 
 .object base/door
 chars _ D
 colour white :default
 kind door
+
+.object base/tree
+char 𖠰
+colour green :default
+
+.object base/hidden_door
+chars _ #
+kind door
+
+.object base/chest
+char ⌧
 
 .structure base/simple_room
 rect_room base/simple_wall -2 -2 10 5

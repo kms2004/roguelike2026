@@ -17,14 +17,14 @@ pub struct InsertionError;
 #[derive(Debug)]
 pub struct NotFound;
 
-#[derive(Default)]
+#[derive(Default, Debug)]
 pub struct World {
     pub environment: Vec<EnvRef>,
     pub entities: Vec<EntityRef>,
     // pub items: Vec<ItemRef>,
     pub item_counter: usize,
     pub log: GameDialogue,
-    pub descriptions: Vec<DescRef>,
+    // pub descriptions: Vec<DescRef>,
     pub selector: AreaSelector,
     pub data: Rc<RefCell<GameData>>,
 }
@@ -67,6 +67,28 @@ impl World {
             Err(PlaceingError::PresetNotFound)
         }
     }
+    pub fn entity_insert(
+        &mut self,
+        preset_index: EntPKey,
+        pos: impl Into<Vec2>,
+        force: bool,
+    ) -> Result<(), PlaceingError> {
+        let pos = pos.into();
+        let data_ref = self.data.clone();
+        let data = data_ref.borrow();
+        if let Some(preset) = data.entities.get(&preset_index) {
+            let object = preset.build(pos);
+            if force {
+                _ = self.free_space(pos);
+            }
+            // TODO: INSERT
+            self.entities.push(object);
+            Ok(())
+        } else {
+            Err(PlaceingError::PresetNotFound)
+        }
+    }
+
     // returns Err on nothing being there
     pub fn free_space(&mut self, pos: impl Into<Vec2>) -> Result<(), ()> {
         match self.position_free(pos) {

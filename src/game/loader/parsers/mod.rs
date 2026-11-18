@@ -1,13 +1,12 @@
+mod entities;
 mod env;
 mod game;
 
+pub use entities::*;
 pub use env::*;
 pub use game::*;
 
-use crate::{
-    colors::ApplyColour as _,
-    game::{GameData, LoadingState, Reflection},
-};
+use crate::prelude::*;
 
 pub trait LoaderLogError: std::fmt::Display {
     #[inline(always)]
@@ -35,5 +34,5 @@ pub trait GameDataParsing {
         loading_state: &mut LoadingState,
         line: &[&str],
         line_nr: usize,
-    );
+    ) -> Result<(), LoadingError>;
 }

@@ -2,4 +2,5 @@ major_classes
 major_races
 prestige_classes
 advanced_classes
+enemies
 rooms

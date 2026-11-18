@@ -1,9 +1,6 @@
 use std::collections::HashMap;
 
-use crate::{
-    colors::ApplyColour as _,
-    game::{LoadingError, Reflection, SUCCESS_COLOUR},
-};
+use crate::prelude::*;
 
 #[derive(Debug)]
 pub struct IndexElement<V> {
@@ -132,6 +129,10 @@ impl<K: KeyTrait, V: Clone + Reflection + Default + Debug> DataIndex<K, V> {
         }
         return Ok(());
     }
+    pub fn reset_loading(&mut self) {
+        self.tmp = V::default();
+        self.loading.clear();
+    }
     pub fn unify(&mut self) -> Result<(), LoadingError> {
         for (k, v) in &self.loading {
             if let Some(object) = &v.object {
@@ -148,6 +149,12 @@ impl<K: KeyTrait, V: Clone + Reflection + Default + Debug> DataIndex<K, V> {
         }
         self.loading.clear();
         Ok(())
+    }
+    pub fn names(&self) -> HashMap<K, String> {
+        self.data
+            .iter()
+            .map(|(k, v)| (k.clone(), v.name.clone()))
+            .collect()
     }
 }
 

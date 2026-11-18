@@ -1,4 +1,7 @@
-use std::sync::{Arc, LockResult, Mutex, MutexGuard};
+use std::{
+    fmt::Display,
+    sync::{Arc, LockResult, Mutex, MutexGuard},
+};
 
 use crate::prelude::*;
 

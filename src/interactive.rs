@@ -15,12 +15,14 @@ mod world;
 fn main() {
     let mut window = Window::new();
     let player = player_struct().into_ref();
-    window
+    if let Err(err) = window
         .world
         .data
         .borrow_mut()
         .load_file("./data/base/modules.txt")
-        .expect("Failed the inital loading of data");
+    {
+        println!("{:?}", err)
+    }
     window
         .add_entity(player)
         .expect("Failed to add player in a predefined manner");

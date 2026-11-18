@@ -5,8 +5,10 @@ use crate::prelude::*;
 
 pub type EntityRef = Rc<RefCell<Entity>>;
 
+#[derive(Debug)]
 pub struct Entity {
-    desc_ref: Option<DescRef>,
+    // desc_ref: Option<DescRef>,
+    name: String,
     pos: Vec2,
     char: char,
     colour: ColourDouble,
@@ -16,7 +18,8 @@ pub struct Entity {
 impl std::default::Default for Entity {
     fn default() -> Self {
         Self {
-            desc_ref: None,
+            // desc_ref: None,
+            name: String::new(),
             pos: Vec2(0, 0),
             char: 'I',
             colour: Colour::White.into(),
@@ -36,6 +39,10 @@ impl Entity {
     }
     pub fn colour(mut self, colour: ColourDouble) -> Entity {
         self.colour = colour;
+        self
+    }
+    pub fn name(mut self, name: impl ToString) -> Entity {
+        self.name = name.to_string();
         self
     }
 }
@@ -90,19 +97,19 @@ impl Visual for EntityRef {
     }
 }
 
-impl Described for Entity {
-    fn get_desc(&self) -> Option<&str> {
-        if let Some(reference) = &self.desc_ref {
-            Some(reference.desc())
-        } else {
-            None
-        }
-    }
-    fn get_name(&self) -> Option<&str> {
-        if let Some(reference) = &self.desc_ref {
-            Some(reference.name())
-        } else {
-            None
-        }
-    }
-}
+// impl Described for Entity {
+//     fn get_desc(&self) -> Option<&str> {
+//         if let Some(reference) = &self.desc_ref {
+//             Some(reference.desc())
+//         } else {
+//             None
+//         }
+//     }
+//     fn get_name(&self) -> Option<&str> {
+//         if let Some(reference) = &self.desc_ref {
+//             Some(reference.name())
+//         } else {
+//             None
+//         }
+//     }
+// }

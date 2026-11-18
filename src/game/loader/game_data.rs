@@ -1,4 +1,4 @@
-use std::path::{self, Path};
+use std::path::Path;
 
 use crate::prelude::*;
 
@@ -9,6 +9,7 @@ pub struct GameData {
     pub skills: DataIndex<SkillKey, Skill>,
     pub races: DataIndex<RaceKey, Race>,
     pub environment: DataIndex<EnvKey, EnvironmentPreset>,
+    pub entities: DataIndex<EntPKey, EntityPreset>,
 }
 
 #[derive(Debug)]
@@ -16,6 +17,9 @@ pub enum LoadingError {
     IO(std::io::Error),
     /// one or more mentions were not loaded in the end
     BrokenPromises,
+    UnknownParameter(String, usize),
+    WrongArgumentCount(&'static str, usize),
+    FailedParsing(&'static str, usize),
 }
 
 impl From<std::io::Error> for LoadingError {
@@ -33,9 +37,16 @@ impl GameData {
         let modules = std::fs::read_to_string(path)?;
         for module in modules.lines() {
             println!("loading {}", module);
-            self.load(&std::fs::read_to_string(
+            if let Err(err) = self.load(&std::fs::read_to_string(
                 path.with_file_name(format!("{}.txt", module)),
-            )?);
+            )?) {
+                self.classes.reset_loading();
+                self.skills.reset_loading();
+                self.races.reset_loading();
+                self.environment.reset_loading();
+                self.entities.reset_loading();
+                return Err(err);
+            };
         }
         self.consume()
     }
@@ -45,9 +56,10 @@ impl GameData {
         self.classes.unify()?;
         self.skills.unify()?;
         self.races.unify()?;
-        self.environment.unify()
+        self.environment.unify()?;
+        self.entities.unify()
     }
-    pub fn load(&mut self, text: &str) -> bool {
+    pub fn load(&mut self, text: &str) -> Result<(), LoadingError> {
         let mut mode = (false, LoadingMode::None);
         let mut tmp_name = String::new();
         for (line_nr, mut line) in text.lines().enumerate() {
@@ -72,15 +84,17 @@ impl GameData {
             }
             let line: Vec<&str> = line.split_whitespace().collect();
             match mode.1 {
-                LoadingMode::Class => Class::parse(self, &mut mode, &line, line_nr),
-                LoadingMode::Skill => Skill::parse(self, &mut mode, &line, line_nr),
-                LoadingMode::Race => Race::parse(self, &mut mode, &line, line_nr),
-                LoadingMode::Object => EnvironmentPreset::parse(self, &mut mode, &line, line_nr),
+                LoadingMode::Class => Class::parse(self, &mut mode, &line, line_nr)?,
+                LoadingMode::Skill => Skill::parse(self, &mut mode, &line, line_nr)?,
+                LoadingMode::Race => Race::parse(self, &mut mode, &line, line_nr)?,
+                LoadingMode::Object => EnvironmentPreset::parse(self, &mut mode, &line, line_nr)?,
+                LoadingMode::Entity => EntityPreset::parse(self, &mut mode, &line, line_nr)?,
                 LoadingMode::None => (),
             }
         }
         self.register(text.lines().count(), mode.1, &tmp_name);
-        !mode.0
+        // !mode.0
+        Ok(())
     }
     pub fn validate_loading(&mut self) -> Result<(), LoadingError> {
         self.classes.validate()?;
@@ -94,6 +108,7 @@ impl GameData {
             LoadingMode::Skill => self.skills.register(tmp_name, line_nr),
             LoadingMode::Race => self.races.register(tmp_name, line_nr),
             LoadingMode::Object => self.environment.register(tmp_name, line_nr),
+            LoadingMode::Entity => self.entities.register(tmp_name, line_nr),
             LoadingMode::None => (),
         }
         // self.mode = LoadingMode::None;

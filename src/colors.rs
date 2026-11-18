@@ -1,5 +1,9 @@
 use crate::prelude::*;
 
+pub const ERROR_COLOUR: ColourDouble = ColourDouble::new(Colour::Red, Colour::Black);
+pub const NOTIF_COLOUR: ColourDouble = ColourDouble::new(Colour::BrightYellow, Colour::Black);
+pub const SUCCESS_COLOUR: ColourDouble = ColourDouble::new(Colour::BrightGreen, Colour::Black);
+
 pub static MONO_TEXT: ColourDouble = ColourDouble {
     fg: Colour::White,
     bg: Colour::Black,
@@ -203,6 +207,63 @@ impl TryFrom<&str> for Colour {
             ":default" => DEFAULT_BG,
             _ => return Err(()),
         })
+    }
+}
+
+impl TryFrom<[String; 2]> for ColourDouble {
+    type Error = ();
+
+    fn try_from(value: [String; 2]) -> Result<Self, Self::Error> {
+        if let Some(fg) = value.get(0)
+            && let Some(bg) = value.get(1)
+        {
+            Ok(ColourDouble {
+                fg: match fg.as_str() {
+                    "black" => Colour::Black,
+                    "red" => Colour::Red,
+                    "green" => Colour::Green,
+                    "yellow" => Colour::Yellow,
+                    "blue" => Colour::Blue,
+                    "magenta" => Colour::Magenta,
+                    "cyan" => Colour::Cyan,
+                    "white" => Colour::White,
+                    "brightblack" => Colour::BrightBlack,
+                    "brightred" => Colour::BrightRed,
+                    "brightgreen" => Colour::BrightGreen,
+                    "brightyellow" => Colour::BrightYellow,
+                    "brightblue" => Colour::BrightBlue,
+                    "brightmagenta" => Colour::BrightMagenta,
+                    "brightcyan" => Colour::BrightCyan,
+                    "brightwhite" => Colour::BrightWhite,
+                    "brown" => Colour::Brown,
+                    ":default" => DEFAULT_BG,
+                    _ => return Err(()),
+                },
+                bg: match bg.as_str() {
+                    "black" => Colour::Black,
+                    "red" => Colour::Red,
+                    "green" => Colour::Green,
+                    "yellow" => Colour::Yellow,
+                    "blue" => Colour::Blue,
+                    "magenta" => Colour::Magenta,
+                    "cyan" => Colour::Cyan,
+                    "white" => Colour::White,
+                    "brightblack" => Colour::BrightBlack,
+                    "brightred" => Colour::BrightRed,
+                    "brightgreen" => Colour::BrightGreen,
+                    "brightyellow" => Colour::BrightYellow,
+                    "brightblue" => Colour::BrightBlue,
+                    "brightmagenta" => Colour::BrightMagenta,
+                    "brightcyan" => Colour::BrightCyan,
+                    "brightwhite" => Colour::BrightWhite,
+                    "brown" => Colour::Brown,
+                    ":default" => DEFAULT_BG,
+                    _ => return Err(()),
+                },
+            })
+        } else {
+            Err(())
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 use crate::prelude::*;
 
+#[derive(Debug)]
 pub struct Floor {
     pos: Vec2,
     char: char,

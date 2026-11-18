@@ -1,7 +1,8 @@
 use crate::prelude::*;
 
+#[derive(Debug)]
 pub struct Door {
-    desc: Option<DescRef>,
+    // desc: Option<DescRef>,
     pos: Vec2,
     is_opened: bool,
     /// first is opened, second is closed
@@ -20,7 +21,7 @@ impl std::default::Default for Door {
             chars: ['_', 'D'],
             colour: Colour::White.into(),
             key: None,
-            desc: None,
+            // desc: None,
         }
     }
 }

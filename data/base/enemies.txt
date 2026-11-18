@@ -1,0 +1,9 @@
+.entity base/goblin
+name pl Goblin
+name eng Goblin
+char G
+colour brightgreen :default
+
+.entity base/skeleton
+name eng Skeleton
+har S

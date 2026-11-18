@@ -1,7 +1,11 @@
 use crate::{
     colors::MONO_TEXT, player_controls::PlayerControls, prelude::*, ui::focus_target::FocusTarget,
 };
-use std::{io::Read, thread::sleep, time::Duration};
+use std::{
+    io::{BufWriter, Read, Write},
+    thread::sleep,
+    time::Duration,
+};
 
 pub struct Window {
     pub world: World,
@@ -155,9 +159,36 @@ impl Window {
         }
         // handle possible interrupt
         match self.interrupt {
+            InterruptCommand::DropData => self.drop_data(),
             InterruptCommand::QuitGame => self.do_run = false,
             InterruptCommand::None => (),
         }
         // println!(">> {}", buffer[0]);
+    }
+    pub fn drop_data(&mut self) {
+        // decide on the filename
+        let mut writer;
+        let mut filename;
+        loop {
+            filename = format!(
+                "data_drop-{:05}-{:05}.txt",
+                random() % 10000,
+                random() % 10000
+            );
+            if let Ok(file) = std::fs::File::create_new(&filename) {
+                writer = file;
+                break;
+            }
+        }
+        match writer.write_all(&format!("{:#?}", self.world).into_bytes()) {
+            Ok(_) => self
+                .log
+                .push_message(format!("dropped data to {filename}").colour_fg(Colour::Green)),
+
+            Err(err) => self.log.push_messages([
+                format!("error {:?}", err).colour_fg(Colour::Red),
+                format!("failed to drop data to {filename}").colour_fg(Colour::Red),
+            ]),
+        };
     }
 }
