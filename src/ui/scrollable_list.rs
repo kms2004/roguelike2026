@@ -20,5 +20,44 @@ pub fn draw_scrollable_list(
     corner: impl Into<Vec2> + Copy,
 ) {
     // TODO: FIX THIS UP
-    highlight_option(buffer, corner, elements.get(&selection).unwrap());
+    // if selection > 1 {
+    //     buffer.push_text(corner, &elements.get(&(selection - 2)).unwrap().to_string());
+    // }
+    // if selection > 0 {
+    //     buffer.push_text(
+    //         corner.into() + (0, 1),
+    //         &elements.get(&(selection - 1)).unwrap().to_string(),
+    //     );
+    // }
+    let center = corner.into() + (0, (rows / 2) as i32);
+    for i in 0..1 + rows / 2 {
+        if selection > i {
+            buffer.push_text(
+                center - (0, i as i32 + 1),
+                &elements.get(&(selection - i - 1)).unwrap().to_string(),
+            );
+        }
+    }
+    highlight_option(buffer, center, elements.get(&selection).unwrap());
+    let mut tmp;
+    for i in 1..(rows / 2) {
+        tmp = match elements.get(&(selection + i)) {
+            Some(v) => v.to_string(),
+            None => break,
+        };
+        buffer.push_text(center + (0, i as i32), &tmp);
+    }
+
+    // if elements.len() - 1 > selection {
+    //     buffer.push_text(
+    //         corner.into() + (0, 3),
+    //         &elements.get(&(selection + 1)).unwrap().to_string(),
+    //     );
+    // }
+    // if elements.len() - 2 > selection {
+    //     buffer.push_text(
+    //         corner.into() + (0, 4),
+    //         &elements.get(&(selection + 2)).unwrap().to_string(),
+    //     );
+    // }
 }

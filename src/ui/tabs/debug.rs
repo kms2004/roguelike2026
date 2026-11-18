@@ -16,7 +16,6 @@ pub struct TabDebug {
     deep_selection: usize,
 }
 
-// TODO: Replace that blased list with an enumerator, what did I think not doing so already?
 #[derive(Clone, Copy)]
 enum TabDebugOptions {
     WriteMessage,
@@ -120,8 +119,12 @@ impl TabDebug {
     }
     pub fn selection_down(&mut self) {
         if self.is_inside {
-            self.deep_selection =
-                (self.data_ref.borrow().environment.len() - 1).min(self.deep_selection + 1);
+            self.deep_selection = match self.selection.into() {
+                TabDebugOptions::PlaceObject => self.data_ref.borrow().environment.len() - 1,
+                TabDebugOptions::PlaceEntity => self.data_ref.borrow().entities.len() - 1,
+                _ => 0,
+            }
+            .min(self.deep_selection + 1);
         } else {
             self.selection = (self.options.len() - 1).min(self.selection + 1);
         }
@@ -218,13 +221,25 @@ impl TabDebug {
         let data = self.data_ref.borrow();
         let names = data.environment.names();
         // that lovely list has to be ordered...
-        scrollable_list::draw_scrollable_list(ui_buffer, names, self.deep_selection, 5, (0, 1));
+        scrollable_list::draw_scrollable_list(
+            ui_buffer,
+            names,
+            self.deep_selection,
+            HEIGHT as usize,
+            (0, 1),
+        );
     }
     fn entity_placement_list(&self, ui_buffer: &mut Buffer) {
         let data = self.data_ref.borrow();
         let names = data.entities.names();
         // that lovely list has to be ordered...
-        scrollable_list::draw_scrollable_list(ui_buffer, names, self.deep_selection, 5, (0, 1));
+        scrollable_list::draw_scrollable_list(
+            ui_buffer,
+            names,
+            self.deep_selection,
+            HEIGHT as usize,
+            (0, 1),
+        );
     }
 }
 

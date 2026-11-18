@@ -60,7 +60,6 @@ impl World {
             if force {
                 _ = self.free_space(pos);
             }
-            // TODO: INSERT
             self.environment.push(object);
             Ok(())
         } else {

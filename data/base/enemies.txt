@@ -6,4 +6,4 @@ colour brightgreen :default
 
 .entity base/skeleton
 name eng Skeleton
-har S
+char S
