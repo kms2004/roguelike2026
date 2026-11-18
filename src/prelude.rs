@@ -4,7 +4,6 @@ use std::rc::Rc;
 pub use crate::colors::*;
 pub use crate::extern_c::*;
 pub use crate::game::*;
-pub use crate::game_dialogue::GameDialogue;
 pub use crate::interrupt::InterruptCommand;
 pub use crate::math::*;
 pub use crate::objects::*;

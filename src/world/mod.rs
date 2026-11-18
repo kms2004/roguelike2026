@@ -28,7 +28,7 @@ pub struct World {
     pub entities: Vec<EntityRef>,
     // pub items: Vec<ItemRef>,
     pub item_counter: usize,
-    pub log: GameDialogue,
+    // pub log: GameDialogue,
     // pub descriptions: Vec<DescRef>,
     pub selector: AreaSelector,
     pub data: Rc<RefCell<GameData>>,
