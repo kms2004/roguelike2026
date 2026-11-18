@@ -1,7 +1,9 @@
 mod element_map;
 mod selector;
+mod world_interface;
 
 pub use selector::*;
+pub use world_interface::*;
 
 use std::{cell::RefCell, rc::Rc, sync::MutexGuard};
 
@@ -17,8 +19,11 @@ pub struct InsertionError;
 #[derive(Debug)]
 pub struct NotFound;
 
+pub type WorldRef = Rc<RefCell<World>>;
+
 #[derive(Default, Debug)]
 pub struct World {
+    pub player: Option<EntityRef>,
     pub environment: Vec<EnvRef>,
     pub entities: Vec<EntityRef>,
     // pub items: Vec<ItemRef>,
@@ -30,6 +35,9 @@ pub struct World {
 }
 
 impl World {
+    pub fn set_player(&mut self, player: &EntityRef) {
+        self.player = Some(player.clone());
+    }
     pub fn entity_push(&mut self, entity: EntityRef) -> Result<(), InsertionError> {
         // cannot insert with entity or environment object already there
         if self
@@ -44,96 +52,6 @@ impl World {
             return Err(InsertionError);
         }
         self.entities.push(entity);
-        Ok(())
-    }
-    pub fn env_insert(
-        &mut self,
-        preset_index: EnvKey,
-        pos: impl Into<Vec2>,
-        force: bool,
-    ) -> Result<(), PlaceingError> {
-        let pos = pos.into();
-        let data_ref = self.data.clone();
-        let data = data_ref.borrow();
-        if let Some(preset) = data.environment.get(&preset_index) {
-            let object = preset.build(pos)?;
-            if force {
-                _ = self.free_space(pos);
-            }
-            self.environment.push(object);
-            Ok(())
-        } else {
-            Err(PlaceingError::PresetNotFound)
-        }
-    }
-    pub fn entity_insert(
-        &mut self,
-        preset_index: EntPKey,
-        pos: impl Into<Vec2>,
-        force: bool,
-    ) -> Result<(), PlaceingError> {
-        let pos = pos.into();
-        let data_ref = self.data.clone();
-        let data = data_ref.borrow();
-        if let Some(preset) = data.entities.get(&preset_index) {
-            let object = preset.build(pos);
-            if force {
-                _ = self.free_space(pos);
-            }
-            // TODO: INSERT
-            self.entities.push(object);
-            Ok(())
-        } else {
-            Err(PlaceingError::PresetNotFound)
-        }
-    }
-
-    // returns Err on nothing being there
-    pub fn free_space(&mut self, pos: impl Into<Vec2>) -> Result<(), ()> {
-        match self.position_free(pos) {
-            Ok(_) => Err(()),
-            Err(err) => {
-                match err {
-                    MapOccupier::EnvObject(index) => {
-                        self.environment.remove(index);
-                    }
-                    MapOccupier::Entitiy(index) => {
-                        self.entities.remove(index);
-                    }
-                }
-                Ok(())
-            }
-        }
-        // Ok(())
-    }
-    pub fn position_free(&mut self, pos: impl Into<Vec2>) -> Result<(), MapOccupier> {
-        let pos = pos.into();
-        if let Some((k, _)) = self
-            .entities
-            .iter()
-            .enumerate()
-            .filter(|(_, x)| x.get_pos() == pos)
-            .last()
-        {
-            return Err(MapOccupier::Entitiy(k));
-        }
-        if let Some((k, _)) = self
-            .environment
-            .iter()
-            .enumerate()
-            .filter(|(_, x)| x.get_pos() == pos)
-            .last()
-        {
-            return Err(MapOccupier::EnvObject(k));
-        }
-        return Ok(());
-    }
-    pub fn env_push(&mut self, object: EnvRef) -> Result<(), InsertionError> {
-        // cannot insert with entity or environment object already there
-        if self.position_free(object.get_pos()).is_err() {
-            return Err(InsertionError);
-        }
-        self.environment.push(object);
         Ok(())
     }
     pub fn entity_remat(&mut self, pos: Vec2) -> Result<(), NotFound> {
@@ -166,9 +84,6 @@ impl World {
         }
     }
 
-    pub fn new_item(&mut self, item: Rc<RefCell<dyn Item>>) -> ItemRef {
-        ItemRef::new(item, self)
-    }
     pub fn find_entity_at(&self, pos: Vec2) -> Option<&EntityRef> {
         self.entities
             .iter()

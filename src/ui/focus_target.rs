@@ -13,9 +13,11 @@ impl FocusTarget {
             FocusTarget::Player => match key {
                 b'e' => window.player_controls.flip_interact(),
                 b'w' | b'd' | b'a' | b's' => {
-                    window
-                        .player_controls
-                        .player_action(&mut window.world, key, &mut window.log);
+                    window.player_controls.player_action(
+                        &mut window.world_ref,
+                        key,
+                        &mut window.log,
+                    );
                     window.player_controls.center_player(&mut window.camera);
                     window.world_buffer.update();
                 }
@@ -27,7 +29,7 @@ impl FocusTarget {
                 _ => {
                     return window.interface.key_press(
                         key,
-                        &mut window.world,
+                        &mut window.world_ref,
                         &mut window.log,
                         &mut window.camera,
                     );
@@ -35,16 +37,16 @@ impl FocusTarget {
             },
             FocusTarget::MapSelection => match key {
                 b'w' | b's' | b'd' | b'a' => {
-                    window.world.selector.pos += Direction::try_from(key)
+                    window.world_ref.borrow_mut().selector.pos += Direction::try_from(key)
                         .expect("Prior match shouldn't pass incompatible values")
                         .into();
-                    window.center_camera(window.world.selector.pos);
+                    window.center_camera(window.world_ref.get_selector_pos());
                 }
                 b'e' => {
-                    if let Some(callback) = window.world.selector.callback() {
+                    if let Some(callback) = window.world_ref.get_selector_callback() {
                         callback
                             .borrow_mut()
-                            .call(&mut window.world, window.player_controls.get_player());
+                            .call(&mut window.world_ref, window.player_controls.get_player());
                     }
                     // this **SCHEDULES** an update... might wanna rename it
                     window.world_buffer.update();

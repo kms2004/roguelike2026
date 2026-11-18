@@ -128,7 +128,7 @@ impl TabDebug {
     }
     pub fn run_option(
         &mut self,
-        world: &mut World,
+        world_ref: &mut WorldRef,
         log: &mut Log,
         camera: &mut Camera,
         flow: &mut (FocusTarget, InterruptCommand),
@@ -138,24 +138,19 @@ impl TabDebug {
                 log.push_message(read_line());
             }
             TabDebugOptions::Teleport => {
-                world
-                    .selector
-                    .reset(camera.pos() + HALF_CENTER)
-                    .set_callback(TeleportCallback {}.into_ref());
+                world_ref.set_callback(camera.pos() + HALF_CENTER, TeleportCallback {}.into_ref());
                 flow.0 = FocusTarget::MapSelection
             }
             TabDebugOptions::ShowLoaded => self.is_inside = true,
             TabDebugOptions::PlaceObject => {
                 if self.is_inside {
-                    world
-                        .selector
-                        .reset(camera.pos() + HALF_CENTER)
-                        .set_callback(
-                            PlacementCallback {
-                                preset: self.deep_selection,
-                            }
-                            .into_ref(),
-                        );
+                    world_ref.set_callback(
+                        camera.pos() + HALF_CENTER,
+                        PlacementCallback {
+                            preset: self.deep_selection,
+                        }
+                        .into_ref(),
+                    );
                     flow.0 = FocusTarget::MapSelection
                 } else {
                     self.is_inside = true;
@@ -163,15 +158,13 @@ impl TabDebug {
             }
             TabDebugOptions::PlaceEntity => {
                 if self.is_inside {
-                    world
-                        .selector
-                        .reset(camera.pos() + HALF_CENTER)
-                        .set_callback(
-                            EntityPlacementCallback {
-                                preset: self.deep_selection,
-                            }
-                            .into_ref(),
-                        );
+                    world_ref.set_callback(
+                        camera.pos() + HALF_CENTER,
+                        EntityPlacementCallback {
+                            preset: self.deep_selection,
+                        }
+                        .into_ref(),
+                    );
                     flow.0 = FocusTarget::MapSelection
                 } else {
                     self.is_inside = true;
@@ -190,10 +183,7 @@ impl TabDebug {
             },
             TabDebugOptions::DropData => flow.1 = InterruptCommand::DropData,
             TabDebugOptions::RemoveAt => {
-                world
-                    .selector
-                    .reset(camera.pos() + HALF_CENTER)
-                    .set_callback(RemoveAtCallback {}.into_ref());
+                world_ref.set_callback(camera.pos() + HALF_CENTER, RemoveAtCallback {}.into_ref());
                 flow.0 = FocusTarget::MapSelection
             }
 
@@ -248,7 +238,7 @@ impl InterfaceTab for TabDebug {
     fn key_press(
         &mut self,
         key: u8,
-        world: &mut World,
+        world: &mut WorldRef,
         log: &mut Log,
         camera: &mut Camera,
         flow: &mut (FocusTarget, InterruptCommand),
@@ -295,9 +285,9 @@ impl InterfaceTab for TabDebug {
 struct TeleportCallback {}
 
 impl SelectorCallback for TeleportCallback {
-    fn call(&self, world: &mut World, player: &PlayerRef) {
+    fn call(&self, world: &mut WorldRef, player: &PlayerRef) {
         if let Some(player) = player {
-            *player.borrow_mut().get_pos_mut() = world.selector.pos
+            *player.borrow_mut().get_pos_mut() = world.get_selector_pos()
         }
     }
 }
@@ -308,8 +298,8 @@ struct PlacementCallback {
 }
 
 impl SelectorCallback for PlacementCallback {
-    fn call(&self, world: &mut World, _player: &PlayerRef) {
-        _ = world.env_insert(self.preset, world.selector.pos, true);
+    fn call(&self, world: &mut WorldRef, _player: &PlayerRef) {
+        _ = world.env_insert(self.preset, world.get_selector_pos(), true);
     }
 }
 
@@ -319,8 +309,8 @@ struct EntityPlacementCallback {
 }
 
 impl SelectorCallback for EntityPlacementCallback {
-    fn call(&self, world: &mut World, _player: &PlayerRef) {
-        _ = world.entity_insert(self.preset, world.selector.pos, true);
+    fn call(&self, world: &mut WorldRef, _player: &PlayerRef) {
+        _ = world.entity_insert(self.preset, world.get_selector_pos(), true);
     }
 }
 
@@ -328,7 +318,7 @@ impl SelectorCallback for EntityPlacementCallback {
 struct RemoveAtCallback {}
 
 impl SelectorCallback for RemoveAtCallback {
-    fn call(&self, world: &mut World, _player: &PlayerRef) {
-        world.free_space(world.selector.pos);
+    fn call(&self, world: &mut WorldRef, _player: &PlayerRef) {
+        world.free_space(world.get_selector_pos());
     }
 }

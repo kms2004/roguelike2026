@@ -1,10 +1,12 @@
 use crate::prelude::*;
 
-pub struct InventoryTab {}
+pub struct InventoryTab {
+    world_ref: WorldRef,
+}
 
 impl InventoryTab {
-    pub fn new() -> Self {
-        InventoryTab {}
+    pub fn new(world_ref: WorldRef) -> Self {
+        Self { world_ref }
     }
 }
 
@@ -16,7 +18,7 @@ impl InterfaceTab for InventoryTab {
     fn key_press(
         &mut self,
         key: u8,
-        _world: &mut World,
+        _world: &mut WorldRef,
         _log: &mut Log,
         _camera: &mut Camera,
         _flow: &mut (FocusTarget, InterruptCommand),

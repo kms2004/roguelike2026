@@ -10,7 +10,7 @@ pub trait InterfaceTab {
     fn key_press(
         &mut self,
         key: u8,
-        world: &mut World,
+        world: &mut WorldRef,
         log: &mut Log,
         camera: &mut Camera,
         flow: &mut (FocusTarget, InterruptCommand),
@@ -29,12 +29,13 @@ pub struct InterfaceScreen {
 }
 
 impl InterfaceScreen {
-    pub fn new(data_ref: Rc<RefCell<GameData>>) -> Self {
+    pub fn new(world_ref: Rc<RefCell<World>>) -> Self {
+        let data_ref = world_ref.borrow().data.clone();
         let interfaces: Vec<InterfaceRef> = vec![
             #[cfg(feature = "interactive")]
             TabDebug::new(data_ref).into_ref(),
             SkillsTab::new().into_ref(),
-            InventoryTab::new().into_ref(),
+            InventoryTab::new(world_ref).into_ref(),
             QuitTab::new().into_ref(),
         ];
         InterfaceScreen {
@@ -96,7 +97,7 @@ impl InterfaceScreen {
     pub fn key_press(
         &mut self,
         key: u8,
-        world: &mut World,
+        world: &mut WorldRef,
         log: &mut Log,
         camera: &mut Camera,
     ) -> (FocusTarget, InterruptCommand) {

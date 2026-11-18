@@ -1,2 +1,2 @@
 #!/bin/bash
-cargo clippy -- -A warnings
+cargo clippy --features interactive -- -A warnings --verbose

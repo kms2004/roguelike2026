@@ -24,13 +24,13 @@ impl PlayerControls {
     pub fn get_interact(&self) -> bool {
         self.do_interact
     }
-    pub fn set_player(&mut self, player: EntityRef) {
-        self.player = Some(player);
+    pub fn set_player(&mut self, player: &EntityRef) {
+        self.player = Some(player.clone());
     }
     pub fn get_player(&self) -> &Option<EntityRef> {
         &self.player
     }
-    pub fn player_action(&mut self, world: &mut World, input: u8, log: &mut Log) {
+    pub fn player_action(&mut self, world_ref: &mut WorldRef, input: u8, log: &mut Log) {
         if let Some(player) = &self.player {
             let direction = match input {
                 b'w' => Direction::North,
@@ -44,10 +44,10 @@ impl PlayerControls {
             }
             .into();
             if self.do_interact {
-                world.interact(player, direction, log);
+                world_ref.interact(player, direction, log);
                 self.flip_interact();
             } else {
-                world.move_by(player, direction, log);
+                world_ref.move_by(player, direction, log);
             }
         }
     }

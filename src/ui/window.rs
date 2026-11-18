@@ -8,7 +8,7 @@ use std::{
 };
 
 pub struct Window {
-    pub world: World,
+    pub world_ref: WorldRef,
     pub world_buffer: Buffer,
     pub ui_buffer: Buffer,
     pub log: Log,
@@ -24,15 +24,17 @@ pub struct Window {
 impl Window {
     pub fn new() -> Window {
         let game_data = GameData::default().into_ref();
+        let world_ref = World {
+            data: game_data.clone(),
+            ..Default::default()
+        }
+        .into_ref();
         Window {
-            world: World {
-                data: game_data.clone(),
-                ..Default::default()
-            },
+            world_ref: world_ref.clone(),
             world_buffer: Buffer::game_buffer(),
             ui_buffer: Buffer::ui_buffer(),
             log: Log::new(),
-            interface: InterfaceScreen::new(game_data),
+            interface: InterfaceScreen::new(world_ref),
             focus_target: FocusTarget::Player,
             reader: std::io::stdin(),
             camera: Camera::new(),
@@ -41,19 +43,29 @@ impl Window {
             interrupt: InterruptCommand::None,
         }
     }
+    pub fn set_player(&mut self, ent_ref: &EntityRef) {
+        self.player_controls.set_player(ent_ref);
+        self.world_ref.set_player(ent_ref);
+    }
     pub fn nominate_player(&mut self, index: usize) {
-        if let Some(entity) = self.world.entities.get(index) {
-            self.player_controls.set_player(entity.clone());
-            self.camera.center(entity.get_pos());
-        }
+        let world = self.world_ref.borrow();
+        let player = if let Some(entity) = world.entities.get(index) {
+            entity.clone()
+        } else {
+            return;
+        };
+        // explicitly drop to release self
+        drop(world);
+        self.set_player(&player);
+        self.camera.center(player.get_pos());
     }
     pub fn add_entity(&mut self, entity: EntityRef) -> Result<(), InsertionError> {
-        self.world.entity_push(entity)?;
+        self.world_ref.entity_push(entity)?;
         self.world_buffer.update();
         Ok(())
     }
     pub fn add_sprite(&mut self, object: EnvRef) -> Result<(), InsertionError> {
-        self.world.env_push(object)?;
+        self.world_ref.env_push(object)?;
         self.world_buffer.update();
         Ok(())
     }
@@ -73,16 +85,17 @@ impl Window {
     pub fn draw(&mut self) {
         let mut updates = 0;
         let mut processed = 0;
+        let world = self.world_ref.borrow();
         // clear the buffers
         self.world_buffer.clear();
         self.ui_buffer.clear();
         let mut highlights = Vec::new();
         if self.focus_target == FocusTarget::MapSelection {
-            highlights.push(self.world.selector.pos)
+            highlights.push(world.selector.pos)
         }
         if let Ok(mut buffer) = self.world_buffer.lock() {
             World::push_into_buffer(
-                &self.world.environment,
+                &world.environment,
                 &mut buffer,
                 &mut processed,
                 &mut updates,
@@ -90,7 +103,7 @@ impl Window {
                 &highlights,
             );
             World::push_into_buffer(
-                &self.world.entities,
+                &world.entities,
                 &mut buffer,
                 &mut processed,
                 &mut updates,
@@ -180,7 +193,7 @@ impl Window {
                 break;
             }
         }
-        match writer.write_all(&format!("{:#?}", self.world).into_bytes()) {
+        match writer.write_all(&format!("{:#?}", self.world_ref).into_bytes()) {
             Ok(_) => self
                 .log
                 .push_message(format!("dropped data to {filename}").colour_fg(Colour::Green)),

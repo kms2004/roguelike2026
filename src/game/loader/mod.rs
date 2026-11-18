@@ -2,6 +2,7 @@
 use crate::prelude::*;
 
 mod data_index;
+mod data_interface;
 mod displaying;
 mod entries;
 mod game_data;
@@ -13,6 +14,7 @@ mod tests;
 pub use data_index::*;
 pub use game_data::*;
 // pub use game_loader::*;
+pub use data_interface::*;
 pub use parsers::*;
 
 pub type SkillKey = usize;

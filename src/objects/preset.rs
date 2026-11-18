@@ -18,17 +18,21 @@ impl EnvPreset {
     }
     /// starts with top-left corner
     /// size is the amount of chars that make given side - thus corners count each to two sides
-    pub fn rect_room(corner: impl Into<Vec2>, size: impl Into<Vec2>, vec: &mut Vec<EnvRef>) {
+    pub fn rect_room(
+        corner: impl Into<Vec2>,
+        size: impl Into<Vec2>,
+        world: &mut impl WorldInterface,
+    ) {
         let size = size.into();
         let corner = corner.into();
-        vec.reserve((size.sum() * 2 - 4) as usize);
+        // vec.reserve((size.sum() * 2 - 4) as usize);
         for y in 0..size.1 + 1 {
-            vec.push(EnvPreset::SimpleWall.build((corner.0, corner.1 + y)));
-            vec.push(EnvPreset::SimpleWall.build((corner.0 + size.0, corner.1 + y)))
+            world.env_push(EnvPreset::SimpleWall.build((corner.0, corner.1 + y)));
+            world.env_push(EnvPreset::SimpleWall.build((corner.0 + size.0, corner.1 + y)));
         }
         for x in 1..size.0 {
-            vec.push(EnvPreset::SimpleWall.build((corner.0 + x, corner.1)));
-            vec.push(EnvPreset::SimpleWall.build((corner.0 + x, corner.1 + size.1)))
+            world.env_push(EnvPreset::SimpleWall.build((corner.0 + x, corner.1)));
+            world.env_push(EnvPreset::SimpleWall.build((corner.0 + x, corner.1 + size.1)));
         }
     }
 }

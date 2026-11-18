@@ -50,7 +50,7 @@ impl AreaSelector {
     //         callback.borrow_mut().call(self, world, player);
     //     }
     // }
-    pub fn callback(&mut self) -> Option<SelectorCallbackRef> {
+    pub fn callback(&self) -> Option<SelectorCallbackRef> {
         self.callback.clone()
     }
 }
@@ -58,5 +58,5 @@ impl AreaSelector {
 pub type SelectorCallbackRef = Rc<RefCell<dyn SelectorCallback>>;
 
 pub trait SelectorCallback: std::fmt::Debug {
-    fn call(&self, world: &mut World, player: &PlayerRef);
+    fn call(&self, world: &mut WorldRef, player: &PlayerRef);
 }

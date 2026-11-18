@@ -19,7 +19,7 @@ impl InterfaceTab for QuitTab {
     fn key_press(
         &mut self,
         key: u8,
-        _world: &mut World,
+        _world: &mut WorldRef,
         _log: &mut Log,
         _camera: &mut Camera,
         flow: &mut (FocusTarget, InterruptCommand),
