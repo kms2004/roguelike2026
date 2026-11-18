@@ -1,4 +1,4 @@
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, rc::Rc, slice::Iter};
 
 use crate::prelude::*;
 
@@ -11,6 +11,12 @@ pub struct InventoryStore {
 pub struct ItemStack {
     item_ref: ItemRef,
     amount: usize,
+}
+
+impl std::fmt::Display for ItemStack {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}x{}", self.amount, self.item_ref.get_name())
+    }
 }
 
 impl From<&ItemRef> for ItemStack {
@@ -55,6 +61,9 @@ impl InventoryStore {
             None => todo!(),
         }
     }
+    pub fn get_stacks(&self) -> &Vec<ItemStack> {
+        &self.store
+    }
 }
 
 #[derive(Debug)]
@@ -63,13 +72,13 @@ pub struct InventoryExistsError {}
 pub type InvRef = Rc<RefCell<InventoryStore>>;
 
 pub trait Inventory {
-    fn get_inventory(&self) -> &Option<InvRef>;
+    fn get_inventory(&self) -> Option<InvRef>;
     // fn get_inventory_mut(&mut self) -> &mut Option<InvRef>;
     /// returns Ok if created a new inventory
     /// otherwise Err(InventoryExistsError)
     fn init_inventory(&mut self) -> Result<(), InventoryExistsError>;
     /// uses init_inventory to create a new one if there isn't one
-    fn with_inventory(&mut self) -> InvRef {
+    fn force_inventory(&mut self) -> InvRef {
         if self.get_inventory().is_none() {
             self.init_inventory().unwrap();
         }
@@ -82,6 +91,17 @@ pub trait Inventory {
     }
 }
 
+pub trait WithInventory: Inventory + Sized {
+    fn with_inventory(mut self) -> Self {
+        if self.get_inventory().is_none() {
+            self.init_inventory().unwrap();
+        }
+        self
+    }
+}
+
+impl<T: Inventory + Sized> WithInventory for T {}
+
 impl From<InventoryStore> for InvRef {
     fn from(val: InventoryStore) -> Self {
         Rc::new(RefCell::new(val))
@@ -90,7 +110,7 @@ impl From<InventoryStore> for InvRef {
 
 pub trait InventoryInit: Sized + Inventory {
     fn with_content(mut self, items: &[ItemRef]) -> Self {
-        let inv_ref = self.with_inventory();
+        let inv_ref = self.force_inventory();
         let mut inv = inv_ref.borrow_mut();
         items.iter().for_each(|item| inv.push(item));
         self

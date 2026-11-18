@@ -46,8 +46,8 @@ impl Environment for Floor {
 }
 
 impl Inventory for Floor {
-    fn get_inventory(&self) -> &Option<InvRef> {
-        &self.inventory
+    fn get_inventory(&self) -> Option<InvRef> {
+        self.inventory.clone()
     }
 
     fn init_inventory(&mut self) -> Result<(), InventoryExistsError> {

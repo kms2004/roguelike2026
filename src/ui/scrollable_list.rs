@@ -1,20 +1,41 @@
-use std::{collections::HashMap, fmt::Display};
+use std::{collections::HashMap, fmt::Display, slice::SliceIndex};
 
 use crate::{
     math::Vec2,
     ui::{Buffer, interface::highlight_option},
 };
 
-/// For a list of N elements within L lines of text (1 element per line);
-/// Current line L, middle M = floor(L/2)-1
-/// First line is 0, last line is N-1;
-/// When L<=M - move highlighted element between (0,M];
-/// When L within (M,N-M-1) - move list instead (skip L-M elements);.
-/// When L>=N-M-1 - move highlighted element between [N-M-1,N-1);
+/// THIS TRAIT IS SUPPOSED TO BE NOT PUB
+/// FOR SOME HELL OF A REASON IT OVERWRITES [T]'s get
+/// AND I CAN'T WRAP MY HEAD AROUND CALLING THAT IMPLEMENTATION EXPLICITLY
+trait OrderedNameCollection {
+    fn get(&self, key: &usize) -> Option<&impl Display>;
+    fn len(&self) -> usize;
+}
+
+impl<T: Display> OrderedNameCollection for &HashMap<usize, T> {
+    fn get(&self, key: &usize) -> Option<&impl Display> {
+        HashMap::get(self, key)
+    }
+
+    fn len(&self) -> usize {
+        HashMap::len(self)
+    }
+}
+
+impl<T: Display> OrderedNameCollection for &Vec<T> {
+    fn get(&self, key: &usize) -> Option<&impl Display> {
+        self.as_slice().get(*key)
+    }
+
+    fn len(&self) -> usize {
+        Vec::len(self)
+    }
+}
 
 pub fn draw_scrollable_list(
     buffer: &mut Buffer,
-    elements: HashMap<usize, impl Display>,
+    elements: impl OrderedNameCollection,
     selection: usize,
     rows: usize,
     corner: impl Into<Vec2> + Copy,
@@ -28,7 +49,7 @@ pub fn draw_scrollable_list(
                 highlight_option(
                     buffer,
                     corner.into() + (0, i as i32),
-                    &elements.get(&(i)).unwrap().to_string(),
+                    elements.get(&(i)).unwrap().to_string(),
                 );
             } else {
                 buffer.push_text(

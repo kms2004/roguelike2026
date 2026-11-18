@@ -1,7 +1,9 @@
 use crate::prelude::*;
 
 #[derive(Debug)]
-pub struct Weapon {}
+pub struct Weapon {
+    name: String,
+}
 
 impl Item for Weapon {
     fn on_interact(&mut self, _entity_ref: &EntityRef) -> ItemInteraction {
@@ -10,6 +12,10 @@ impl Item for Weapon {
 
     fn on_use(&mut self, _user_ref: &EntityRef, _target_ref: Option<&EntityRef>) {
         todo!()
+    }
+
+    fn get_name(&self) -> String {
+        self.name.clone()
     }
 }
 

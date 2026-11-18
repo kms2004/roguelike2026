@@ -2,6 +2,7 @@ use crate::prelude::*;
 
 pub trait WorldInterface: EntityInterface + EnvironmentInterface + ItemInterface {
     fn set_player(&mut self, player: &EntityRef);
+    fn get_player(&self) -> Option<EntityRef>;
     fn get_selector_pos(&self) -> Vec2;
     fn get_selector_callback(&self) -> Option<SelectorCallbackRef>;
     fn set_callback(&mut self, pos: impl Into<Vec2>, callback: SelectorCallbackRef);
@@ -12,7 +13,7 @@ pub trait WorldInterface: EntityInterface + EnvironmentInterface + ItemInterface
 
 impl WorldInterface for WorldRef {
     fn set_player(&mut self, player: &EntityRef) {
-        self.borrow_mut().set_player(player);
+        self.borrow_mut().player = Some(player.clone());
     }
     fn get_selector_pos(&self) -> Vec2 {
         self.borrow().selector.pos
@@ -67,5 +68,9 @@ impl WorldInterface for WorldRef {
             return Err(MapOccupier::EnvObject(k));
         }
         return Ok(());
+    }
+
+    fn get_player(&self) -> Option<EntityRef> {
+        self.borrow().player.clone()
     }
 }

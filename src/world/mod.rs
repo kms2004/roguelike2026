@@ -35,9 +35,6 @@ pub struct World {
 }
 
 impl World {
-    pub fn set_player(&mut self, player: &EntityRef) {
-        self.player = Some(player.clone());
-    }
     pub fn entity_push(&mut self, entity: EntityRef) -> Result<(), InsertionError> {
         // cannot insert with entity or environment object already there
         if self

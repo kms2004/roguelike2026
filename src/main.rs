@@ -19,7 +19,7 @@ fn main() {
     let player = player_struct().into_ref();
     let potion = window
         .world_ref
-        .new_item(Food::single(StatEffect::Health(5)).into_ref());
+        .new_item(Food::single("lesser health potion", StatEffect::Health(5)).into_ref());
     _ = window.add_entity(player);
     _ = window.add_sprite(EnvPreset::Tree.build((1, 1)));
     EnvPreset::rect_room((-2, -2), (10, 5), &mut window.world_ref);

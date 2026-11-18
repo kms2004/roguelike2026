@@ -26,6 +26,9 @@ impl ItemRef {
     pub fn borrow(&self) -> Ref<'_, dyn Item> {
         self.mem.borrow()
     }
+    pub fn get_name(&self) -> String {
+        self.mem.borrow().get_name()
+    }
 }
 
 impl PartialEq for ItemRef {
@@ -41,6 +44,7 @@ pub trait Item: std::fmt::Debug {
     fn on_interact(&mut self, entity_ref: &EntityRef) -> ItemInteraction;
     // on use in inventory
     fn on_use(&mut self, user_ref: &EntityRef, target_ref: Option<&EntityRef>);
+    fn get_name(&self) -> String;
 }
 
 // impl Visual for Rc<RefCell<dyn Item>> {

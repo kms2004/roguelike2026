@@ -186,7 +186,7 @@ impl TabDebug {
                 world_ref.set_callback(camera.pos() + HALF_CENTER, RemoveAtCallback {}.into_ref());
                 flow.0 = FocusTarget::MapSelection
             }
-
+            #[allow(unused)]
             _ => (),
         }
     }
@@ -210,7 +210,7 @@ impl TabDebug {
         // that lovely list has to be ordered...
         scrollable_list::draw_scrollable_list(
             ui_buffer,
-            names,
+            &names,
             self.deep_selection,
             HEIGHT as usize,
             (0, 1),
@@ -222,7 +222,7 @@ impl TabDebug {
         // that lovely list has to be ordered...
         scrollable_list::draw_scrollable_list(
             ui_buffer,
-            names,
+            &names,
             self.deep_selection,
             HEIGHT as usize,
             (0, 1),

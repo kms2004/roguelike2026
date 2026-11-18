@@ -68,8 +68,8 @@ impl MutVisual for Entity {
 }
 
 impl Inventory for Entity {
-    fn get_inventory(&self) -> &Option<InvRef> {
-        &self.inventory
+    fn get_inventory(&self) -> Option<InvRef> {
+        self.inventory.clone()
     }
 
     fn init_inventory(&mut self) -> Result<(), InventoryExistsError> {
@@ -113,3 +113,13 @@ impl Visual for EntityRef {
 //         }
 //     }
 // }
+
+impl Inventory for EntityRef {
+    fn get_inventory(&self) -> Option<InvRef> {
+        self.borrow().inventory.clone()
+    }
+
+    fn init_inventory(&mut self) -> Result<(), InventoryExistsError> {
+        todo!()
+    }
+}

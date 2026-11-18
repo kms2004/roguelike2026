@@ -5,4 +5,5 @@ pub fn player_struct() -> Entity {
         .name("Player")
         .char('@')
         .colour(Green.into())
+        .with_inventory()
 }
