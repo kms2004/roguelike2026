@@ -2,10 +2,7 @@ use std::{cell::RefCell, rc::Rc};
 
 use crate::{
     prelude::*,
-    ui::{
-        interface::{display_options, highlight_option},
-        scrollable_list,
-    },
+    ui::{interface::display_options, scrollable_list},
 };
 
 pub struct TabDebug {
@@ -261,7 +258,8 @@ impl InterfaceTab for TabDebug {
             b's' => self.selection_down(),
             b'q' => {
                 if self.is_inside {
-                    self.is_inside = false
+                    self.is_inside = false;
+                    self.deep_selection = 0;
                 } else {
                     return true;
                 }

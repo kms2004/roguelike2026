@@ -19,18 +19,28 @@ pub fn draw_scrollable_list(
     rows: usize,
     corner: impl Into<Vec2> + Copy,
 ) {
-    // TODO: FIX THIS UP
-    // if selection > 1 {
-    //     buffer.push_text(corner, &elements.get(&(selection - 2)).unwrap().to_string());
-    // }
-    // if selection > 0 {
-    //     buffer.push_text(
-    //         corner.into() + (0, 1),
-    //         &elements.get(&(selection - 1)).unwrap().to_string(),
-    //     );
-    // }
-    let center = corner.into() + (0, (rows / 2) as i32);
-    for i in 0..1 + rows / 2 {
+    if rows <= 3 {
+        panic!("Row cannot be less than 3");
+    }
+    if selection < 4 {
+        for i in 0..rows.min(elements.len()) {
+            if selection == i {
+                highlight_option(
+                    buffer,
+                    corner.into() + (0, i as i32),
+                    &elements.get(&(i)).unwrap().to_string(),
+                );
+            } else {
+                buffer.push_text(
+                    corner.into() + (0, i as i32),
+                    &elements.get(&(i)).unwrap().to_string(),
+                )
+            }
+        }
+        return;
+    }
+    let center = corner.into() + (0, 3);
+    for i in 0..3 {
         if selection > i {
             buffer.push_text(
                 center - (0, i as i32 + 1),
@@ -47,17 +57,4 @@ pub fn draw_scrollable_list(
         };
         buffer.push_text(center + (0, i as i32), &tmp);
     }
-
-    // if elements.len() - 1 > selection {
-    //     buffer.push_text(
-    //         corner.into() + (0, 3),
-    //         &elements.get(&(selection + 1)).unwrap().to_string(),
-    //     );
-    // }
-    // if elements.len() - 2 > selection {
-    //     buffer.push_text(
-    //         corner.into() + (0, 4),
-    //         &elements.get(&(selection + 2)).unwrap().to_string(),
-    //     );
-    // }
 }
