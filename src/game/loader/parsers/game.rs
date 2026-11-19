@@ -88,6 +88,7 @@ impl GameDataParsing for Name {
             LoadingMode::Skill => loader.skills.tmp.name = data.to_string(),
             LoadingMode::Race => loader.races.tmp.name = data.to_string(),
             LoadingMode::Entity => loader.entities.tmp.name = data.to_string(),
+            LoadingMode::Item => loader.items.tmp.name = data.to_string(),
             LoadingMode::None => eprintln!("{line_nr} orphan name"),
             _ => {
                 return Err(LoadingError::UnknownParameter(

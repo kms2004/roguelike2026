@@ -31,7 +31,7 @@ pub struct World {
     // pub log: GameDialogue,
     // pub descriptions: Vec<DescRef>,
     pub selector: AreaSelector,
-    pub data: Rc<RefCell<GameData>>,
+    pub data: GameDataRef,
 }
 
 impl World {

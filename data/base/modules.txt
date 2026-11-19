@@ -4,3 +4,4 @@ prestige_classes
 advanced_classes
 enemies
 rooms
+items

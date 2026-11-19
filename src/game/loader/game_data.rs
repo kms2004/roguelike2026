@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::{cell::RefCell, path::Path, rc::Rc};
 
 use crate::prelude::*;
 
@@ -8,9 +8,12 @@ pub struct GameData {
     pub classes: DataIndex<ClassKey, Class>,
     pub skills: DataIndex<SkillKey, Skill>,
     pub races: DataIndex<RaceKey, Race>,
+    pub items: DataIndex<ItemKey, Item>,
     pub environment: DataIndex<EnvKey, EnvironmentPreset>,
     pub entities: DataIndex<EntPKey, EntityPreset>,
 }
+
+pub type GameDataRef = Rc<RefCell<GameData>>;
 
 #[derive(Debug)]
 pub enum LoadingError {
@@ -45,6 +48,7 @@ impl GameData {
                 self.races.reset_loading();
                 self.environment.reset_loading();
                 self.entities.reset_loading();
+                self.items.reset_loading();
                 return Err(err);
             };
         }
@@ -57,7 +61,8 @@ impl GameData {
         self.skills.unify()?;
         self.races.unify()?;
         self.environment.unify()?;
-        self.entities.unify()
+        self.entities.unify()?;
+        self.items.unify()
     }
     pub fn load(&mut self, text: &str) -> Result<(), LoadingError> {
         let mut mode = (false, LoadingMode::None);
@@ -89,6 +94,7 @@ impl GameData {
                 LoadingMode::Race => Race::parse(self, &mut mode, &line, line_nr)?,
                 LoadingMode::Object => EnvironmentPreset::parse(self, &mut mode, &line, line_nr)?,
                 LoadingMode::Entity => EntityPreset::parse(self, &mut mode, &line, line_nr)?,
+                LoadingMode::Item => Item::parse(self, &mut mode, &line, line_nr)?,
                 LoadingMode::None => (),
             }
         }
@@ -100,7 +106,8 @@ impl GameData {
         self.classes.validate()?;
         self.skills.validate()?;
         self.races.validate()?;
-        self.environment.validate()
+        self.environment.validate()?;
+        self.items.validate()
     }
     pub fn register(&mut self, line_nr: usize, mode: LoadingMode, tmp_name: &str) {
         match mode {
@@ -109,6 +116,7 @@ impl GameData {
             LoadingMode::Race => self.races.register(tmp_name, line_nr),
             LoadingMode::Object => self.environment.register(tmp_name, line_nr),
             LoadingMode::Entity => self.entities.register(tmp_name, line_nr),
+            LoadingMode::Item => self.items.register(tmp_name, line_nr),
             LoadingMode::None => (),
         }
         // self.mode = LoadingMode::None;

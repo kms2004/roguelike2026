@@ -15,14 +15,6 @@ fn main() {
     let mut window = Window::new();
     let player = player_struct().into_ref();
     EnvPreset::rect_room((-2, -2), (10, 5), &mut window.world_ref);
-    let potion = window
-        .world_ref
-        .new_item(Food::single("lesser health potion", StatEffect::Health(10)).into_ref());
-    let bread = window
-        .world_ref
-        .new_item(Food::single("bread", StatEffect::Health(5)).into_ref());
-    player.inventory_push(&potion);
-    player.inventory_push(&bread);
     if let Err(err) = window.world_ref.load_file("./data/base/modules.txt") {
         println!("{:?}", err)
     }

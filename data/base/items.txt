@@ -1,0 +1,11 @@
+.item base/lesser_health_potion
+name eng Lesser Health Potion
+category consumable
+
+.item base/bread
+name eng Bread
+category consumable
+
+.item base/mushroom
+name eng Mushroom
+category consumable

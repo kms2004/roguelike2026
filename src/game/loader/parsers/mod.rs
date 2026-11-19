@@ -1,10 +1,12 @@
 mod entities;
 mod env;
 mod game;
+mod item;
 
 pub use entities::*;
 pub use env::*;
 pub use game::*;
+pub use item::*;
 
 use crate::prelude::*;
 

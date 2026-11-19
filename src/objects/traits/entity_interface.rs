@@ -41,7 +41,6 @@ impl EntityInterface for WorldRef {
             if force {
                 _ = self.free_space(pos);
             }
-            // TODO: INSERT
             self.borrow_mut().entities.push(object);
             Ok(())
         } else {

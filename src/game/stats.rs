@@ -25,7 +25,7 @@ pub struct GameStats {
 //     }
 // }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum StatEffect {
     /// representation of current physical state
     Health(Health),

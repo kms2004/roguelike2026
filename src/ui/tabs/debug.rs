@@ -9,7 +9,7 @@ pub struct TabDebug {
     options: &'static [TabDebugOptions],
     selection: usize,
     is_inside: bool,
-    data_ref: Rc<RefCell<GameData>>,
+    data_ref: GameDataRef,
     deep_selection: usize,
 }
 
@@ -20,6 +20,7 @@ enum TabDebugOptions {
     ShowLoaded,
     PlaceObject,
     PlaceEntity,
+    GiveItem,
     RemoveAt,
     HotLoad,
     DropData,
@@ -33,6 +34,7 @@ impl Into<&'static str> for TabDebugOptions {
             TabDebugOptions::ShowLoaded => "show_loaded",
             TabDebugOptions::PlaceObject => "place object",
             TabDebugOptions::PlaceEntity => "place entity",
+            TabDebugOptions::GiveItem => "give item",
             TabDebugOptions::HotLoad => "hot-load",
             TabDebugOptions::DropData => "drop-data",
             TabDebugOptions::RemoveAt => "remove at",
@@ -55,9 +57,10 @@ impl From<usize> for TabDebugOptions {
             2 => TabDebugOptions::ShowLoaded,
             3 => TabDebugOptions::PlaceObject,
             4 => TabDebugOptions::PlaceEntity,
-            5 => TabDebugOptions::HotLoad,
-            6 => TabDebugOptions::DropData,
-            7 => TabDebugOptions::RemoveAt,
+            5 => TabDebugOptions::GiveItem,
+            6 => TabDebugOptions::HotLoad,
+            7 => TabDebugOptions::DropData,
+            8 => TabDebugOptions::RemoveAt,
             _ => panic!("Shouldn't be reachable, tune the code"),
         }
     }
@@ -74,13 +77,14 @@ impl From<&'static str> for TabDebugOptions {
             "hot-load" => TabDebugOptions::HotLoad,
             "drop-data" => TabDebugOptions::DropData,
             "remove at" => TabDebugOptions::RemoveAt,
+            "give item" => TabDebugOptions::GiveItem,
             _ => panic!("Unreachable least unfinished"),
         }
     }
 }
 
 impl TabDebug {
-    pub fn new(data_ref: Rc<RefCell<GameData>>) -> TabDebug {
+    pub fn new(data_ref: GameDataRef) -> TabDebug {
         TabDebug {
             options: &[
                 TabDebugOptions::WriteMessage,
@@ -88,6 +92,7 @@ impl TabDebug {
                 TabDebugOptions::ShowLoaded,
                 TabDebugOptions::PlaceObject,
                 TabDebugOptions::PlaceEntity,
+                TabDebugOptions::GiveItem,
                 TabDebugOptions::HotLoad,
                 TabDebugOptions::DropData,
                 TabDebugOptions::RemoveAt,
@@ -119,6 +124,7 @@ impl TabDebug {
             self.deep_selection = match self.selection.into() {
                 TabDebugOptions::PlaceObject => self.data_ref.borrow().environment.len() - 1,
                 TabDebugOptions::PlaceEntity => self.data_ref.borrow().entities.len() - 1,
+                TabDebugOptions::GiveItem => self.data_ref.borrow().items.len() - 1,
                 _ => 0,
             }
             .min(self.deep_selection + 1);
@@ -170,7 +176,6 @@ impl TabDebug {
                     self.is_inside = true;
                 }
             }
-
             TabDebugOptions::HotLoad => match self
                 .data_ref
                 .borrow_mut()
@@ -185,6 +190,18 @@ impl TabDebug {
             TabDebugOptions::RemoveAt => {
                 world_ref.set_callback(camera.pos() + HALF_CENTER, RemoveAtCallback {}.into_ref());
                 flow.0 = FocusTarget::MapSelection
+            }
+            TabDebugOptions::GiveItem => {
+                if self.is_inside {
+                    let player = if let Some(player) = world_ref.get_player() {
+                        player
+                    } else {
+                        return;
+                    };
+                    player.borrow_mut().inventory_push(&self.deep_selection);
+                } else {
+                    self.is_inside = true;
+                }
             }
             #[allow(unused)]
             _ => (),
@@ -203,6 +220,7 @@ impl TabDebug {
             (0, 5),
             &format!("EntPreset: {}", data.entities.get_counter()),
         );
+        ui_buffer.push_text((0, 6), &format!("Items: {}", data.items.get_counter()));
     }
     fn placement_list(&self, ui_buffer: &mut Buffer) {
         let data = self.data_ref.borrow();
@@ -219,6 +237,18 @@ impl TabDebug {
     fn entity_placement_list(&self, ui_buffer: &mut Buffer) {
         let data = self.data_ref.borrow();
         let names = data.entities.names();
+        // that lovely list has to be ordered...
+        scrollable_list::draw_scrollable_list(
+            ui_buffer,
+            &names,
+            self.deep_selection,
+            HEIGHT as usize,
+            (0, 1),
+        );
+    }
+    fn give_item_list(&self, ui_buffer: &mut Buffer) {
+        let data = self.data_ref.borrow();
+        let names = data.items.names();
         // that lovely list has to be ordered...
         scrollable_list::draw_scrollable_list(
             ui_buffer,
@@ -268,6 +298,7 @@ impl InterfaceTab for TabDebug {
                 TabDebugOptions::ShowLoaded => self.write_datastats(ui_buffer),
                 TabDebugOptions::PlaceObject => self.placement_list(ui_buffer),
                 TabDebugOptions::PlaceEntity => self.entity_placement_list(ui_buffer),
+                TabDebugOptions::GiveItem => self.give_item_list(ui_buffer),
                 _ => ui_buffer.push_text_colour((0, 1), "no screen", Colour::Red.into()),
             }
         } else {

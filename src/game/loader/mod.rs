@@ -21,6 +21,7 @@ pub type ClassKey = usize;
 pub type RaceKey = usize;
 pub type ObjectKey = usize;
 pub type EnvKey = usize;
+pub type ItemKey = usize;
 
 #[derive(Debug, PartialEq)]
 pub enum LoadingMode {
@@ -29,6 +30,7 @@ pub enum LoadingMode {
     Race,
     Object,
     Entity,
+    Item,
     None,
 }
 
@@ -54,6 +56,10 @@ impl LoadingMode {
             *tmp_name = line.strip_prefix(".entity").unwrap().trim().to_string();
             return LoadingMode::Entity;
         }
+        if line.starts_with(".item") {
+            *tmp_name = line.strip_prefix(".item").unwrap().trim().to_string();
+            return LoadingMode::Item;
+        }
         return LoadingMode::None;
     }
 }
@@ -69,6 +75,7 @@ impl std::fmt::Display for LoadingMode {
                 LoadingMode::Race => "Race",
                 LoadingMode::Object => "Object",
                 LoadingMode::Entity => "Entity",
+                LoadingMode::Item => "Item",
                 LoadingMode::None => "None",
             }
         )
