@@ -41,14 +41,21 @@ impl InventoryStore {
     pub fn new() -> InventoryStore {
         InventoryStore { store: Vec::new() }
     }
-    pub fn push(&mut self, item: &ItemRef) {
-        match self
-            .store
+    pub fn get_item_mut(&mut self, item_ref: &ItemRef) -> Option<&mut ItemStack> {
+        self.store
             .iter_mut()
-            .find(|checked| checked.item_ref == *item)
-        {
+            .find(|element| element.item_ref == *item_ref)
+    }
+    pub fn push(&mut self, item_ref: &ItemRef) {
+        match self.get_item_mut(item_ref) {
             Some(v) => v.amount += 1,
-            None => self.store.push(item.into()),
+            None => self.store.push(item_ref.into()),
+        }
+    }
+    pub fn push_amount(&mut self, item_ref: &ItemRef, amount: usize) {
+        match self.get_item_mut(item_ref) {
+            Some(v) => v.amount += amount,
+            None => self.store.push(ItemStack::new(item_ref.clone(), amount)),
         }
     }
     pub fn push_stack(&mut self, stack: ItemStack) {
@@ -63,6 +70,9 @@ impl InventoryStore {
     }
     pub fn get_stacks(&self) -> &Vec<ItemStack> {
         &self.store
+    }
+    pub fn len(&self) -> usize {
+        self.store.len()
     }
 }
 
@@ -84,6 +94,7 @@ pub trait Inventory {
         }
         (self.get_inventory().as_ref().unwrap()).clone()
     }
+    /// inserts item into the player inventory
     fn inventory_push(&self, item: &ItemRef) {
         if let Some(inventory) = self.get_inventory() {
             inventory.borrow_mut().push(item);
@@ -118,3 +129,19 @@ pub trait InventoryInit: Sized + Inventory {
 }
 
 impl<T: Inventory + Sized> InventoryInit for T {}
+
+impl<T: Inventory> Inventory for Rc<RefCell<T>> {
+    fn get_inventory(&self) -> Option<InvRef> {
+        self.borrow().get_inventory()
+    }
+
+    fn init_inventory(&mut self) -> Result<(), InventoryExistsError> {
+        self.borrow_mut().init_inventory()
+    }
+}
+
+impl ItemStack {
+    pub fn new(item_ref: ItemRef, amount: usize) -> ItemStack {
+        ItemStack { item_ref, amount }
+    }
+}

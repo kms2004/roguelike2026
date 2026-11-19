@@ -12,6 +12,20 @@ impl InventoryTab {
             selection: 0,
         }
     }
+    pub fn selection_up(&mut self) {
+        self.selection = if self.selection == 0 {
+            0
+        } else {
+            self.selection - 1
+        };
+    }
+    pub fn selection_down(&mut self) {
+        if let Some(player) = self.world_ref.get_player()
+            && let Some(inventory) = player.get_inventory()
+        {
+            self.selection = (inventory.borrow().len() - 1).min(self.selection + 1);
+        }
+    }
 }
 
 impl InterfaceTab for InventoryTab {
@@ -29,7 +43,8 @@ impl InterfaceTab for InventoryTab {
     ) -> bool {
         match key {
             b'q' => return true,
-            b'w' => (),
+            b'w' => self.selection_up(),
+            b's' => self.selection_down(),
             _ => (),
         }
         false

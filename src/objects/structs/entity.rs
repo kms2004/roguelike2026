@@ -113,13 +113,3 @@ impl Visual for EntityRef {
 //         }
 //     }
 // }
-
-impl Inventory for EntityRef {
-    fn get_inventory(&self) -> Option<InvRef> {
-        self.borrow().inventory.clone()
-    }
-
-    fn init_inventory(&mut self) -> Result<(), InventoryExistsError> {
-        todo!()
-    }
-}
