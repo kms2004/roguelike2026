@@ -1,4 +1,4 @@
-use std::{cell::RefCell, rc::Rc, slice::Iter};
+use std::{cell::RefCell, collections::HashMap, fmt::Display, rc::Rc, slice::Iter};
 
 use crate::prelude::*;
 
@@ -7,12 +7,13 @@ pub struct InventoryStore {
     store: Vec<ItemStack>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct ItemStack {
     item_key: ItemKey,
     amount: usize,
 }
 
+/// do not create directly in most cases, use internal functions;
 impl ItemStack {
     pub fn new(item_key: ItemKey, amount: usize) -> ItemStack {
         ItemStack { item_key, amount }
@@ -20,9 +21,19 @@ impl ItemStack {
     pub fn item_key(&self) -> ItemKey {
         self.item_key
     }
-    pub fn item(&self, data_ref: GameDataRef) -> &Item {
-        // data_ref.borrow().items.()
-        todo!()
+    /// object should be only created via internal methods that require given key to exist
+    /// panic means that item was created in a wrong manner
+    pub fn item(&self, data_ref: &GameDataRef) -> Item {
+        data_ref
+            .borrow()
+            .items
+            .get(&self.item_key)
+            .unwrap()
+            .object
+            .clone()
+    }
+    pub fn amount(&self) -> usize {
+        self.amount
     }
 }
 
@@ -35,6 +46,14 @@ impl ItemStack {
 impl InventoryStore {
     pub fn new() -> InventoryStore {
         InventoryStore { store: Vec::new() }
+    }
+    pub fn get_ord(&self, index: &usize) -> Option<&ItemStack> {
+        self.store.get(*index)
+    }
+    pub fn get_item(&self, item_key: &ItemKey) -> Option<&ItemStack> {
+        self.store
+            .iter()
+            .find(|element| element.item_key == *item_key)
     }
     pub fn get_item_mut(&mut self, item_key: &ItemKey) -> Option<&mut ItemStack> {
         self.store
@@ -69,6 +88,14 @@ impl InventoryStore {
     pub fn len(&self) -> usize {
         self.store.len()
     }
+    pub fn get_displays(&self, data_ref: GameDataRef) -> HashMap<usize, impl Display> {
+        let data = data_ref.borrow();
+        self.store
+            .iter()
+            .cloned()
+            .map(|x| (x.amount, data.items.get(&x.item_key).unwrap().name.clone()))
+            .collect()
+    }
 }
 
 #[derive(Debug)]
@@ -94,6 +121,26 @@ pub trait Inventory {
         if let Some(inventory) = self.get_inventory() {
             inventory.borrow_mut().push(item_key);
         }
+    }
+    /// get display objects (usually String) for all items
+    fn get_displays(
+        &self,
+        data_ref: GameDataRef,
+    ) -> Option<HashMap<usize, impl std::fmt::Display>> {
+        if self.get_inventory().is_none() {
+            return None;
+        }
+        let data = data_ref.borrow();
+        Some(
+            self.get_inventory()
+                .unwrap()
+                .borrow()
+                .store
+                .iter()
+                .cloned()
+                .map(|x| (x.amount, data.items.get(&x.item_key).unwrap().name.clone()))
+                .collect(),
+        )
     }
 }
 

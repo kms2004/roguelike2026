@@ -59,15 +59,15 @@ impl InterfaceTab for InventoryTab {
             ui_buffer.push_text((0, 1), "no player or inventory");
             return;
         };
-        return;
-        // TODO listing items
-        // let inventory = inventory_ref.borrow();
-        // scrollable_list::draw_scrollable_list(
-        //     ui_buffer,
-        //     inventory.get_stacks(),
-        //     self.selection,
-        //     HEIGHT as usize,
-        //     (0, 1),
-        // );
+        let data_ref = self.world_ref.borrow().data.clone();
+        let inventory = inventory_ref;
+        let item_collection = ItemCollection::new(data_ref, inventory);
+        scrollable_list::draw_scrollable_list(
+            ui_buffer,
+            item_collection,
+            self.selection,
+            HEIGHT as usize,
+            (0, 1),
+        );
     }
 }

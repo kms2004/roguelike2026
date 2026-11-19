@@ -12,7 +12,7 @@ mod window;
 pub use buffer::Buffer;
 pub use camera::Camera;
 pub use focus_target::FocusTarget;
-pub use interface::{InterfaceScreen, InterfaceTab};
+pub use interface::*;
 pub use log::Log;
 pub use scrollable_list::*;
 pub use tabs::*;
