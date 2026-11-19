@@ -23,7 +23,7 @@ impl GameDataParsing for Item {
 impl GameDataParsing for ItemCategory {
     fn parse(
         loader: &mut GameData,
-        loading_state: &mut LoadingState,
+        _loading_state: &mut LoadingState,
         line: &[&str],
         line_nr: usize,
     ) -> Result<(), LoadingError> {

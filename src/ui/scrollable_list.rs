@@ -11,7 +11,7 @@ trait OrderedNameCollection {
     fn get_safe(&mut self, key: &usize) -> String {
         match self.get(key) {
             Some(v) => v.to_string(),
-            None => return "none".to_string(),
+            None => "none".to_string(),
         }
     }
 }

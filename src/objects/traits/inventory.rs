@@ -1,4 +1,4 @@
-use std::{cell::RefCell, collections::HashMap, fmt::Display, rc::Rc, slice::Iter};
+use std::{cell::RefCell, collections::HashMap, fmt::Display, rc::Rc};
 
 use crate::prelude::*;
 
@@ -63,13 +63,13 @@ impl InventoryStore {
     pub fn push(&mut self, item_key: &ItemKey) {
         match self.get_item_mut(item_key) {
             Some(v) => v.amount += 1,
-            None => self.store.push(ItemStack::new(item_key.clone(), 1)),
+            None => self.store.push(ItemStack::new(*item_key, 1)),
         }
     }
     pub fn push_amount(&mut self, item_key: &ItemKey, amount: usize) {
         match self.get_item_mut(item_key) {
             Some(v) => v.amount += amount,
-            None => self.store.push(ItemStack::new(item_key.clone(), amount)),
+            None => self.store.push(ItemStack::new(*item_key, amount)),
         }
     }
     pub fn push_stack(&mut self, stack: ItemStack) {
@@ -92,7 +92,6 @@ impl InventoryStore {
         let data = data_ref.borrow();
         self.store
             .iter()
-            .cloned()
             .map(|x| (x.amount, data.items.get(&x.item_key).unwrap().name.clone()))
             .collect()
     }
@@ -127,9 +126,7 @@ pub trait Inventory {
         &self,
         data_ref: GameDataRef,
     ) -> Option<HashMap<usize, impl std::fmt::Display>> {
-        if self.get_inventory().is_none() {
-            return None;
-        }
+        self.get_inventory()?;
         let data = data_ref.borrow();
         Some(
             self.get_inventory()
@@ -137,7 +134,6 @@ pub trait Inventory {
                 .borrow()
                 .store
                 .iter()
-                .cloned()
                 .map(|x| (x.amount, data.items.get(&x.item_key).unwrap().name.clone()))
                 .collect(),
         )

@@ -6,7 +6,7 @@ use crate::prelude::*;
 pub struct EnvironmentPreset {
     /// id used for identification during loading
     /// currently hot-loading is considered, thus it stays for the main gameloop.
-    object_id: String,
+    // object_id: String,
     /// defines the resulting struct
     kind: EnvKind,
     /// some objects can have a number of those
@@ -60,7 +60,7 @@ impl std::fmt::Display for EnvironmentPreset {
 impl std::default::Default for EnvironmentPreset {
     fn default() -> Self {
         Self {
-            object_id: "base/wall".to_string(),
+            // object_id: "base/wall".to_string(),
             kind: Default::default(),
             chars: vec!['#'],
             colour: Default::default(),

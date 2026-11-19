@@ -53,8 +53,7 @@ impl WorldInterface for WorldRef {
             .entities
             .iter()
             .enumerate()
-            .filter(|(_, x)| x.get_pos() == pos)
-            .last()
+            .rfind(|(_, x)| x.get_pos() == pos)
         {
             return Err(MapOccupier::Entitiy(k));
         }
@@ -62,12 +61,11 @@ impl WorldInterface for WorldRef {
             .environment
             .iter()
             .enumerate()
-            .filter(|(_, x)| x.get_pos() == pos)
-            .last()
+            .rfind(|(_, x)| x.get_pos() == pos)
         {
             return Err(MapOccupier::EnvObject(k));
         }
-        return Ok(());
+        Ok(())
     }
 
     fn get_player(&self) -> Option<EntityRef> {

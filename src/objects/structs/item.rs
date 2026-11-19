@@ -1,25 +1,12 @@
-use std::{
-    cell::{Ref, RefCell},
-    rc::Rc,
-};
-
 use crate::prelude::*;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 /// trait is utilised so each category can have seperate variables
 pub struct Item {
     pub name: String,
     pub category: ItemCategory,
 }
 
-impl std::default::Default for Item {
-    fn default() -> Self {
-        Self {
-            name: Default::default(),
-            category: Default::default(),
-        }
-    }
-}
 impl Item {
     // // in-world interaction (walking into)
     // fn on_interact(&mut self, entity_ref: &EntityRef) -> ItemInteraction {

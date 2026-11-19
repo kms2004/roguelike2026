@@ -30,6 +30,7 @@ pub struct InterfaceScreen {
 
 impl InterfaceScreen {
     pub fn new(world_ref: Rc<RefCell<World>>) -> Self {
+        #[cfg(feature = "interactive")]
         let data_ref = world_ref.borrow().data.clone();
         let interfaces: Vec<InterfaceRef> = vec![
             #[cfg(feature = "interactive")]
