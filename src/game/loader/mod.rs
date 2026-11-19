@@ -3,7 +3,6 @@ use crate::prelude::*;
 
 mod data_index;
 mod data_interface;
-mod displaying;
 mod entries;
 mod game_data;
 // mod game_loader;
