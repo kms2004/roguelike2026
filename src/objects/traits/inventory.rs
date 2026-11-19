@@ -88,13 +88,6 @@ impl InventoryStore {
     pub fn len(&self) -> usize {
         self.store.len()
     }
-    pub fn get_displays(&self, data_ref: GameDataRef) -> HashMap<usize, impl Display> {
-        let data = data_ref.borrow();
-        self.store
-            .iter()
-            .map(|x| (x.amount, data.items.get(&x.item_key).unwrap().name.clone()))
-            .collect()
-    }
 }
 
 #[derive(Debug)]
@@ -134,7 +127,12 @@ pub trait Inventory {
                 .borrow()
                 .store
                 .iter()
-                .map(|x| (x.amount, data.items.get(&x.item_key).unwrap().name.clone()))
+                .map(|x| {
+                    (
+                        x.amount,
+                        data.items.get(&x.item_key).unwrap().element_id.clone(),
+                    )
+                })
                 .collect(),
         )
     }

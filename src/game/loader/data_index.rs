@@ -4,7 +4,7 @@ use crate::prelude::*;
 
 #[derive(Debug, Clone)]
 pub struct IndexElement<V> {
-    pub name: String,
+    pub element_id: String,
     pub object: V,
 }
 
@@ -12,11 +12,6 @@ pub struct IndexElement<V> {
 pub struct Entry<K: KeyTrait, V: Clone> {
     pub index: K,
     pub object: Option<V>,
-}
-
-#[derive(Debug)]
-pub enum ObjectRegisterError {
-    DuplicateRegistration(String),
 }
 
 impl<K: KeyTrait, V: Clone> Entry<K, V> {
@@ -33,8 +28,8 @@ impl<K: KeyTrait, V: Clone> Entry<K, V> {
 }
 
 impl<V> IndexElement<V> {
-    pub fn new(name: String, object: V) -> IndexElement<V> {
-        IndexElement { name, object }
+    pub fn new(element_id: String, object: V) -> IndexElement<V> {
+        IndexElement { element_id, object }
     }
 }
 
@@ -46,6 +41,13 @@ pub struct DataIndex<K: KeyTrait, V: Clone + Debug> {
     loading: HashMap<String, Entry<K, V>>,
     pub tmp: V,
     counter: usize,
+}
+
+pub fn eprint_duplicate_registration(line_nr: usize, name: &str) {
+    eprintln!(
+        "{}",
+        format!("{line_nr} duplicate registration attempted for {}", name).colour_fg(Colour::Red)
+    );
 }
 
 pub trait KeyTrait: PartialEq + Eq + std::hash::Hash + From<usize> + Into<usize> + Clone {}
@@ -68,7 +70,12 @@ impl<K: KeyTrait, V: Clone + Reflection + Default + Debug> DataIndex<K, V> {
     /// (id, whether registration occured)
     /// checks both data and loading
     pub fn register_name(&mut self, name: &str) -> (K, bool) {
-        if let Some((k, _)) = self.data.iter().filter(|(_, v)| v.name == name).last() {
+        if let Some((k, _)) = self
+            .data
+            .iter()
+            .filter(|(_, v)| v.element_id == name)
+            .last()
+        {
             return (k.clone(), false);
         }
         match self.loading.get(name) {
@@ -86,22 +93,21 @@ impl<K: KeyTrait, V: Clone + Reflection + Default + Debug> DataIndex<K, V> {
     #[inline(always)]
     /// registers the inner object with given name
     pub fn register(&mut self, name: &str, line_nr: usize) {
-        if let Some((k, _)) = self.data.iter().filter(|(_, v)| v.name == name).last() {
-            eprintln!(
-                "{line_nr}. {:?}",
-                ObjectRegisterError::DuplicateRegistration(name.to_string())
-            );
+        if let Some((k, _)) = self
+            .data
+            .iter()
+            .filter(|(_, v)| v.element_id == name)
+            .last()
+        {
+            eprint_duplicate_registration(line_nr, name);
             self.tmp = V::default();
             return;
         }
         match self.loading.get_mut(name) {
             Some(value) => {
                 if value.object.is_some() {
-                    // self.tmp = V::default();
-                    eprintln!(
-                        "{line_nr}. {:?}",
-                        ObjectRegisterError::DuplicateRegistration(name.to_string())
-                    )
+                    self.tmp = V::default();
+                    eprint_duplicate_registration(line_nr, name);
                 } else {
                     value.object = Some(self.tmp.clone());
                 }
@@ -139,7 +145,7 @@ impl<K: KeyTrait, V: Clone + Reflection + Default + Debug> DataIndex<K, V> {
                 self.data.insert(
                     v.index.clone(),
                     IndexElement {
-                        name: k.clone(),
+                        element_id: k.clone(),
                         object: object.clone(),
                     },
                 );
@@ -153,7 +159,7 @@ impl<K: KeyTrait, V: Clone + Reflection + Default + Debug> DataIndex<K, V> {
     pub fn names(&self) -> HashMap<K, String> {
         self.data
             .iter()
-            .map(|(k, v)| (k.clone(), v.name.clone()))
+            .map(|(k, v)| (k.clone(), v.element_id.clone()))
             .collect()
     }
 }
