@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fmt::Display, slice::SliceIndex};
+use std::{collections::HashMap, fmt::Display};
 
 use crate::prelude::*;
 
@@ -70,6 +70,7 @@ impl OrderedNameCollection for ItemCollection {
     }
 }
 
+#[allow(private_bounds)]
 pub fn draw_scrollable_list(
     buffer: &mut Buffer,
     mut elements: impl OrderedNameCollection,

@@ -15,7 +15,7 @@ fn main() {
     let mut window = Window::new();
     let player = player_struct().into_ref();
     player.borrow_mut().inventory_push(&0);
-    EnvPreset::rect_room((-2, -2), (10, 5), &mut window.world_ref);
+    rect_room((-2, -2), (10, 5), 0, &mut window.world_ref);
     if let Err(err) = window.world_ref.load_file("./data/base/modules.txt") {
         println!("{:?}", err)
     }

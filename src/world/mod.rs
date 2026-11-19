@@ -12,10 +12,6 @@ use crate::prelude::*;
 #[cfg(test)]
 mod tests;
 
-/// Position is taken, could be more descriptive
-#[derive(Debug)]
-pub struct InsertionError;
-
 #[derive(Debug)]
 pub struct NotFound;
 
@@ -35,7 +31,7 @@ pub struct World {
 }
 
 impl World {
-    pub fn entity_push(&mut self, entity: EntityRef) -> Result<(), InsertionError> {
+    pub fn entity_push(&mut self, entity: EntityRef) -> Result<(), PlaceingError> {
         // cannot insert with entity or environment object already there
         if self
             .entities
@@ -46,7 +42,7 @@ impl World {
                 .iter()
                 .any(|x| x.get_pos() == entity.get_pos())
         {
-            return Err(InsertionError);
+            return Err(PlaceingError::PositionTaken);
         }
         self.entities.push(entity);
         Ok(())

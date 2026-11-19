@@ -2,7 +2,7 @@ use crate::{
     colors::MONO_TEXT, player_controls::PlayerControls, prelude::*, ui::focus_target::FocusTarget,
 };
 use std::{
-    io::{BufWriter, Read, Write},
+    io::{Read, Write},
     thread::sleep,
     time::Duration,
 };
@@ -59,13 +59,17 @@ impl Window {
         self.set_player(&player);
         self.camera.center(player.get_pos());
     }
-    pub fn add_entity(&mut self, entity: EntityRef) -> Result<(), InsertionError> {
+    pub fn add_entity(&mut self, entity: EntityRef) -> Result<(), PlaceingError> {
         self.world_ref.entity_push(entity)?;
         self.world_buffer.update();
         Ok(())
     }
-    pub fn add_sprite(&mut self, object: EnvRef) -> Result<(), InsertionError> {
-        self.world_ref.env_push(object)?;
+    pub fn add_sprite(
+        &mut self,
+        env_key: EnvKey,
+        pos: impl Into<Vec2>,
+    ) -> Result<(), PlaceingError> {
+        self.world_ref.env_insert(env_key, pos, false)?;
         self.world_buffer.update();
         Ok(())
     }

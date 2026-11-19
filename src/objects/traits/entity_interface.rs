@@ -1,7 +1,7 @@
 pub use crate::prelude::*;
 
 pub trait EntityInterface {
-    fn entity_push(&mut self, ent_ref: EntityRef) -> Result<(), InsertionError>;
+    fn entity_push(&mut self, ent_ref: EntityRef) -> Result<(), PlaceingError>;
     fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, _log: &mut Log);
     fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, log: &mut Log);
     fn entity_len(&self) -> usize;
@@ -14,7 +14,7 @@ pub trait EntityInterface {
 }
 
 impl EntityInterface for WorldRef {
-    fn entity_push(&mut self, entity: EntityRef) -> Result<(), InsertionError> {
+    fn entity_push(&mut self, entity: EntityRef) -> Result<(), PlaceingError> {
         self.borrow_mut().entity_push(entity)
     }
 

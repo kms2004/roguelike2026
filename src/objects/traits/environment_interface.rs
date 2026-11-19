@@ -1,7 +1,7 @@
 use crate::prelude::*;
 
 pub trait EnvironmentInterface {
-    fn env_push(&mut self, env_ref: EnvRef) -> Result<(), InsertionError>;
+    fn env_push(&mut self, env_ref: EnvRef) -> Result<(), PlaceingError>;
     fn env_len(&self) -> usize;
     fn env_insert(
         &mut self,
@@ -15,10 +15,10 @@ impl EnvironmentInterface for WorldRef {
     fn env_len(&self) -> usize {
         self.borrow().environment.len()
     }
-    fn env_push(&mut self, env_ref: EnvRef) -> Result<(), InsertionError> {
+    fn env_push(&mut self, env_ref: EnvRef) -> Result<(), PlaceingError> {
         // cannot insert with entity or environment object already there
         if self.position_free(env_ref.get_pos()).is_err() {
-            return Err(InsertionError);
+            return Err(PlaceingError::PositionTaken);
         }
         self.borrow_mut().environment.push(env_ref);
         Ok(())
