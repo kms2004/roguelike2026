@@ -5,7 +5,6 @@ pub struct ReqClassMax;
 pub struct ReqLevel;
 pub struct ReqClass;
 pub struct ReqRace;
-pub struct Name;
 
 impl GameDataParsing for ReqClassMax {
     #[inline(always)]

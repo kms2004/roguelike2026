@@ -5,6 +5,7 @@ mod data_index;
 mod data_interface;
 mod entries;
 mod game_data;
+mod inventory_preset;
 // mod game_loader;
 mod parsers;
 #[cfg(test)]
@@ -14,6 +15,7 @@ pub use data_index::*;
 pub use game_data::*;
 // pub use game_loader::*;
 pub use data_interface::*;
+pub use inventory_preset::*;
 pub use parsers::*;
 
 pub type SkillKey = usize;

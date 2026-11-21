@@ -13,6 +13,8 @@ pub struct EnvironmentPreset {
     chars: Vec<char>,
     /// colours are currently remaining to be singular per object
     colour: ColourDouble,
+    /// inventory table (random or static)
+    inv: Option<InvPKey>,
 }
 
 #[derive(Debug)]
@@ -32,6 +34,9 @@ impl EnvironmentPreset {
     }
     pub fn set_colour(&mut self, colour: ColourDouble) {
         self.colour = colour;
+    }
+    pub fn set_inv(&mut self, inv: Option<InvPKey>) {
+        self.inv = inv;
     }
 }
 
@@ -64,6 +69,7 @@ impl std::default::Default for EnvironmentPreset {
             kind: Default::default(),
             chars: vec!['#'],
             colour: Default::default(),
+            inv: None,
         }
     }
 }

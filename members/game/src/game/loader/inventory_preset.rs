@@ -1,0 +1,61 @@
+use crate::prelude::*;
+
+pub type InvPKey = usize;
+
+#[derive(Debug, Clone)]
+pub enum InventoryPreset {
+    Static(InventoryStore),
+    Random(InventoryGenerator),
+    Empty,
+}
+
+impl Reflection for InventoryPreset {
+    fn reflect() -> &'static str {
+        "InventoryPreset"
+    }
+}
+
+impl std::default::Default for InventoryPreset {
+    fn default() -> Self {
+        InventoryPreset::Static(InventoryStore::new())
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct LootEntry {
+    pub chance: f32,
+    pub item: ItemKey,
+    pub amount: usize,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct InventoryGenerator {
+    table: Vec<LootEntry>,
+}
+
+impl InventoryGenerator {
+    pub fn push_entry(&mut self, chance: f32, item: ItemKey, amount: usize) {
+        self.table.push(LootEntry {
+            chance,
+            item,
+            amount,
+        });
+    }
+    pub fn generate(&self) -> Vec<ItemStack> {
+        let mut inv = Vec::new();
+        for entry in &self.table {
+            // println!("{}", random_chance(entry.chance));
+            if (entry.chance == 1.0 || random_chance(entry.chance)) && entry.chance != 0.0 {
+                inv.push(ItemStack::new(entry.item, entry.amount));
+            }
+        }
+        inv
+    }
+    pub fn generate_into(&self, inv_ref: &mut InvRef) {
+        self.generate().iter().for_each(|entry| {
+            inv_ref
+                .borrow_mut()
+                .push_amount(&entry.item_key(), entry.amount())
+        });
+    }
+}

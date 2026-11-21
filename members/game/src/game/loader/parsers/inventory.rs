@@ -1,46 +1,41 @@
-use crate::prelude::*;
+use std::ops::RemAssign;
 
-pub type InvGenKey = usize;
+use crate::{game::loader::parsers::LoaderLogPrint, prelude::*};
 
-#[derive(Debug, Clone)]
-pub struct LootEntry {
-    pub chance: f32,
-    pub item: ItemKey,
-    pub amount: usize,
-}
+pub struct InvParam;
 
-#[derive(Debug, Clone, Default)]
-pub struct InventoryGenerator {
-    table: Vec<LootEntry>,
-}
-
-impl LootEntry {
-    pub fn new(chance: f32, item: ItemKey, amount: usize) -> Self {
-        Self {
-            chance,
-            item,
-            amount,
+impl GameDataParsing for InvParam {
+    fn parse(
+        loader: &mut GameData,
+        loading_state: &mut LoadingState,
+        line: &[&str],
+        line_nr: usize,
+    ) -> Result<(), LoadingError> {
+        if line.len() != 2 {
+            return Err(LoadingError::WrongArgumentCount(
+                "Inventory Preset",
+                line_nr,
+            ));
         }
-    }
-    pub fn roll_chance(&self) -> bool {
-        random_chance(self.chance) == 0
-    }
-}
-impl InventoryGenerator {
-    pub fn generate(&self) -> Vec<ItemStack> {
-        let mut inv = Vec::new();
-        for entry in &self.table {
-            // if 0 == random() % entry.chance {
-            //     inv.push(ItemStack::new(entry.item, entry.amount));
-            // }
+        let req_name = line.get(1).unwrap();
+        let (invp_id, registered) = if *req_name == ":empty" {
+            (None, false)
+        } else {
+            let (a, b) = loader.inventory.register_name(req_name);
+            (Some(a), b)
+        };
+        if registered {
+            InventoryPreset::print_registered_name(line_nr, req_name);
         }
-        inv
-    }
-    pub fn generate_into(&self, inv_ref: &mut InvRef) {
-        self.generate().iter().for_each(|entry| {
-            inv_ref
-                .borrow_mut()
-                .push_amount(&entry.item_key(), entry.amount())
-        });
+        match loading_state.1 {
+            LoadingMode::Object => loader.environment.tmp.set_inv(invp_id),
+            _ => {
+                return Err(LoadingError::UnknownParameter(
+                    "This type doesn't take an inventory".to_string(),
+                    line_nr,
+                ));
+            }
+        }
+        Ok(())
     }
 }

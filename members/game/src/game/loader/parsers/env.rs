@@ -21,6 +21,7 @@ impl GameDataParsing for EnvironmentPreset {
             "chars" => EnvChars::parse(loader, mode, line, line_nr),
             "kind" => EnvKind::parse(loader, mode, line, line_nr),
             "colour" => Colour::parse(loader, mode, line, line_nr),
+            "inventory" => InvParam::parse(loader, mode, line, line_nr),
             _ => Err(LoadingError::UnknownParameter(param.to_string(), line_nr)),
         }
     }

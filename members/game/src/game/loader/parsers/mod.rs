@@ -3,6 +3,10 @@ mod env;
 mod game;
 mod inventory;
 mod item;
+#[cfg(test)]
+mod tests;
+
+// use crate::prelude::*;
 
 pub use entities::*;
 pub use env::*;
@@ -10,7 +14,7 @@ pub use game::*;
 pub use inventory::*;
 pub use item::*;
 
-use crate::prelude::*;
+pub struct Name;
 
 pub trait LoaderLogError: std::fmt::Display {
     #[inline(always)]
@@ -40,7 +44,6 @@ pub trait GameDataParsing {
         line_nr: usize,
     ) -> Result<(), LoadingError>;
 }
-
 impl GameDataParsing for Name {
     #[inline(always)]
     fn parse<'a>(

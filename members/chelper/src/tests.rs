@@ -10,7 +10,7 @@ pub fn test_random_chance() {
     for chance in [0.1, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 0.9] {
         // let loot = LootEntry::new(chance, 0, 1);
         let count: usize = (0..max)
-            .map(|_| if random_chance(chance) == 0 { 1 } else { 0 })
+            .map(|_| if random_chance(chance) { 1 } else { 0 })
             .sum();
         if count.abs_diff((max as f32 * chance) as usize) > erm {
             failed = true;
