@@ -2,7 +2,6 @@
 use std::rc::Rc;
 
 pub use crate::colors::*;
-pub use crate::extern_c::*;
 pub use crate::game::*;
 pub use crate::interrupt::InterruptCommand;
 pub use crate::math::*;
@@ -10,6 +9,7 @@ pub use crate::objects::*;
 pub use crate::player_controls::*;
 pub use crate::ui::*;
 pub use crate::world::*;
+pub use chelper::*;
 
 // width of the viewport
 pub(crate) const WIDTH: i32 = 48;

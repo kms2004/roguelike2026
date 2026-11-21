@@ -1,26 +1,8 @@
-[package]
-name = "test1"
-version = "0.1.0"
-edition = "2024"
-default-run = "main"
+[workspace]
+resolver = "3"
+members = ["game","chelper"]
+default-members = ["game"]
 
-[dependencies]
-
-# [[bin]]
-# name="build-rs"
-# path="build.rs"
 [profile.release]
 # or "z"
 opt-level = "s"
-
-[[bin]]
-name = "main"
-path = "src/main.rs"
-
-[[bin]]
-name = "interactive"
-path = "src/interactive.rs"
-required-features = ["interactive"]
-
-[features]
-interactive = []

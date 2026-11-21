@@ -2,7 +2,6 @@
 #![allow(linker_messages)]
 
 mod colors;
-mod extern_c;
 mod game;
 mod interrupt;
 mod math;

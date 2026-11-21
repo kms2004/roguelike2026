@@ -1,0 +1,25 @@
+[package]
+name = "test1"
+version = "0.1.0"
+edition = "2024"
+default-run = "main"
+
+[dependencies]
+chelper = {path="../chelper"}
+
+# [[bin]]
+# name="build-rs"
+# path="build.rs"
+
+
+[[bin]]
+name = "main"
+path = "src/main.rs"
+
+[[bin]]
+name = "interactive"
+path = "src/interactive.rs"
+required-features = ["interactive"]
+
+[features]
+interactive = []
