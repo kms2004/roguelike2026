@@ -11,6 +11,7 @@ pub trait EntityInterface {
         pos: impl Into<Vec2>,
         force: bool,
     ) -> Result<(), PlaceingError>;
+    fn entity_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound>;
 }
 
 impl EntityInterface for WorldRef {
@@ -46,5 +47,9 @@ impl EntityInterface for WorldRef {
         } else {
             Err(PlaceingError::PresetNotFound)
         }
+    }
+
+    fn entity_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound> {
+        self.borrow_mut().entity_remat(pos.into())
     }
 }

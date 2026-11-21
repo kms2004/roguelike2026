@@ -1,5 +1,3 @@
-use std::path::Path;
-
 use crate::game::GameData;
 
 #[test]
@@ -7,7 +5,7 @@ use crate::game::GameData;
 pub fn test_loading_data() {
     let mut loader = GameData::default();
     println!("{:?}", std::env::current_dir());
-    loader.load_file("./data/base/modules.txt").unwrap();
+    loader.load_file("../../data/base/modules.txt").unwrap();
     println!("{:#?}", loader);
 }
 

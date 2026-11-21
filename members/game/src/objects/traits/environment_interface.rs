@@ -9,6 +9,7 @@ pub trait EnvironmentInterface {
         pos: impl Into<Vec2>,
         force: bool,
     ) -> Result<(), PlaceingError>;
+    fn env_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound>;
 }
 
 impl EnvironmentInterface for WorldRef {
@@ -43,5 +44,9 @@ impl EnvironmentInterface for WorldRef {
         } else {
             Err(PlaceingError::PresetNotFound)
         }
+    }
+
+    fn env_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound> {
+        self.borrow_mut().env_remat(pos.into())
     }
 }

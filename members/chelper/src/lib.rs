@@ -1,4 +1,5 @@
 mod general;
+mod tests;
 #[allow(unused_imports)]
 pub use general::*;
 

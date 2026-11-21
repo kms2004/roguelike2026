@@ -18,8 +18,9 @@ colour green :default
 chars _ #
 kind door
 
-.object base/chest
+.object base/chest_empty
 char ⌧
+inventory :empty
 
 .structure base/simple_room
 rect_room base/simple_wall -2 -2 10 5

@@ -11,6 +11,7 @@ pub struct GameData {
     pub items: DataIndex<ItemKey, Item>,
     pub environment: DataIndex<EnvKey, EnvironmentPreset>,
     pub entities: DataIndex<EntPKey, EntityPreset>,
+    pub inventory_generators: DataIndex<InvGenKey, InventoryGenerator>,
 }
 
 pub type GameDataRef = Rc<RefCell<GameData>>;
