@@ -1,5 +1,3 @@
-use std::{cell::RefCell, rc::Rc};
-
 use crate::{
     prelude::*,
     ui::{interface::display_options, scrollable_list},
@@ -62,23 +60,6 @@ impl From<usize> for TabDebugOptions {
             7 => TabDebugOptions::DropData,
             8 => TabDebugOptions::RemoveAt,
             _ => panic!("Shouldn't be reachable, tune the code"),
-        }
-    }
-}
-
-impl From<&'static str> for TabDebugOptions {
-    fn from(value: &'static str) -> Self {
-        match value {
-            "write message" => TabDebugOptions::WriteMessage,
-            "teleport" => TabDebugOptions::Teleport,
-            "show_loaded" => TabDebugOptions::ShowLoaded,
-            "place object" => TabDebugOptions::PlaceObject,
-            "place entity" => TabDebugOptions::PlaceEntity,
-            "hot-load" => TabDebugOptions::HotLoad,
-            "drop-data" => TabDebugOptions::DropData,
-            "remove at" => TabDebugOptions::RemoveAt,
-            "give item" => TabDebugOptions::GiveItem,
-            _ => panic!("Unreachable least unfinished"),
         }
     }
 }
@@ -176,11 +157,7 @@ impl TabDebug {
                     self.is_inside = true;
                 }
             }
-            TabDebugOptions::HotLoad => match self
-                .data_ref
-                .borrow_mut()
-                .load_file("./data/base/modules.txt")
-            {
+            TabDebugOptions::HotLoad => match self.data_ref.borrow_mut().load_file(DATA_PATH) {
                 Ok(_) => log.push_message("hot-load successfull".colour_fg(Colour::Green)),
                 Err(err) => {
                     log.push_message(format!("hot-load failed: {:?}", err).colour_fg(Colour::Red))
@@ -223,36 +200,30 @@ impl TabDebug {
         ui_buffer.push_text((0, 6), &format!("Items: {}", data.items.get_counter()));
     }
     fn placement_list(&self, ui_buffer: &mut Buffer) {
-        let data = self.data_ref.borrow();
-        let names = data.environment.names();
         // that lovely list has to be ordered...
         scrollable_list::draw_scrollable_list(
             ui_buffer,
-            &names,
+            DataCollection::new(self.data_ref.clone(), fetch_env_id),
             self.deep_selection,
             HEIGHT as usize,
             (0, 1),
         );
     }
     fn entity_placement_list(&self, ui_buffer: &mut Buffer) {
-        let data = self.data_ref.borrow();
-        let names = data.entities.names();
         // that lovely list has to be ordered...
         scrollable_list::draw_scrollable_list(
             ui_buffer,
-            &names,
+            DataCollection::new(self.data_ref.clone(), fetch_entity_id),
             self.deep_selection,
             HEIGHT as usize,
             (0, 1),
         );
     }
     fn give_item_list(&self, ui_buffer: &mut Buffer) {
-        let data = self.data_ref.borrow();
-        let names = data.items.names();
         // that lovely list has to be ordered...
         scrollable_list::draw_scrollable_list(
             ui_buffer,
-            &names,
+            DataCollection::new(self.data_ref.clone(), fetch_item_id),
             self.deep_selection,
             HEIGHT as usize,
             (0, 1),
@@ -350,6 +321,6 @@ struct RemoveAtCallback {}
 
 impl SelectorCallback for RemoveAtCallback {
     fn call(&self, world: &mut WorldRef, _player: &PlayerRef) {
-        world.free_space(world.get_selector_pos());
+        _ = world.free_space(world.get_selector_pos());
     }
 }

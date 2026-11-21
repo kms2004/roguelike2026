@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["game","chelper"]
-default-members = ["game"]
+members = ["members/game","members/chelper"]
+default-members = ["members/game"]
 
 [profile.release]
 # or "z"

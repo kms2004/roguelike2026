@@ -1,72 +1,63 @@
-use std::{collections::HashMap, fmt::Display};
+use std::cell::Ref;
 
 use crate::prelude::*;
 
-/// THIS TRAIT IS SUPPOSED TO BE NOT PUB
-/// FOR SOME HELL OF A REASON IT OVERWRITES [T]'s get
-/// AND I CAN'T WRAP MY HEAD AROUND CALLING THAT IMPLEMENTATION EXPLICITLY
+mod impls;
+mod item_collection;
+
+pub use impls::*;
+pub use item_collection::*;
+
 trait OrderedNameCollection {
-    fn get(&mut self, key: &usize) -> Option<&impl Display>;
+    fn get_ordered(&mut self, key: &usize) -> Option<String>;
     fn len(&self) -> usize;
     fn get_safe(&mut self, key: &usize) -> String {
-        match self.get(key) {
+        match self.get_ordered(key) {
             Some(v) => v.to_string(),
             None => "none".to_string(),
         }
     }
 }
 
-impl<T: Display> OrderedNameCollection for &HashMap<usize, T> {
-    fn get(&mut self, key: &usize) -> Option<&impl Display> {
-        HashMap::get(self, key)
-    }
-    fn len(&self) -> usize {
-        HashMap::len(self)
+// pub trait DataFn {}
+
+pub struct DataCollection<F, K, V>
+where
+    for<'a> F: Fn(&'a Ref<'_, GameData>) -> &'a DataIndex<K, V>,
+    K: KeyTrait,
+    V: Clone + std::fmt::Debug,
+{
+    data: GameDataRef,
+    func: F,
+}
+
+impl<F, K, V> DataCollection<F, K, V>
+where
+    for<'a> F: Fn(&'a Ref<'_, GameData>) -> &'a DataIndex<K, V>,
+    K: KeyTrait,
+    V: Clone + std::fmt::Debug,
+{
+    pub fn new(data: GameDataRef, func: F) -> Self {
+        DataCollection { data, func }
     }
 }
 
-impl<T: Display> OrderedNameCollection for &Vec<T> {
-    fn get(&mut self, key: &usize) -> Option<&impl Display> {
-        self.as_slice().get(*key)
-    }
-
-    fn len(&self) -> usize {
-        Vec::len(self)
-    }
-}
-
-pub struct ItemCollection {
-    data_ref: GameDataRef,
-    inventory: InvRef,
-    latest: String,
-}
-
-impl ItemCollection {
-    pub fn new(data_ref: GameDataRef, inventory: InvRef) -> Self {
-        Self {
-            data_ref,
-            inventory,
-            latest: "".to_string(),
-        }
-    }
-}
-
-impl OrderedNameCollection for ItemCollection {
-    fn get(&mut self, key: &usize) -> Option<&impl Display> {
-        if let Some(item_stack) = self.inventory.borrow().get_ord(key) {
-            self.latest = format!(
-                "{}x{}",
-                item_stack.amount(),
-                item_stack.item(&self.data_ref).get_name()
-            );
-            Some(&self.latest)
+impl<F, K, V> OrderedNameCollection for DataCollection<F, K, V>
+where
+    for<'a> F: Fn(&'a Ref<'_, GameData>) -> &'a DataIndex<K, V>,
+    K: KeyTrait,
+    V: ValueTrait,
+{
+    fn get_ordered(&mut self, key: &usize) -> Option<String> {
+        if let Some(value) = (self.func)(&self.data.borrow()).get(&K::from(*key)) {
+            Some(value.element_id.clone())
         } else {
             None
         }
     }
 
     fn len(&self) -> usize {
-        self.inventory.borrow().len()
+        (self.func)(&self.data.borrow()).len()
     }
 }
 
@@ -107,7 +98,7 @@ pub fn draw_scrollable_list(
     highlight_option(buffer, center, elements.get_safe(&selection));
     let mut tmp;
     for i in 1..(rows / 2) {
-        tmp = match elements.get(&(selection + i)) {
+        tmp = match elements.get_ordered(&(selection + i)) {
             Some(v) => v.to_string(),
             None => break,
         };

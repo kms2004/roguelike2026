@@ -15,6 +15,10 @@ use crate::prelude::*;
 
 fn main() {
     let mut window = Window::new();
+    if let Err(err) = window.world_ref.load_file(DATA_PATH) {
+        println!("{:?}", err)
+    }
+
     let player = player_struct().into_ref();
     _ = window.add_entity(player);
     // assumes Tree is the second loaded env object

@@ -63,44 +63,6 @@ impl GameDataParsing for ClassSkill {
     }
 }
 
-impl GameDataParsing for Name {
-    #[inline(always)]
-    fn parse<'a>(
-        loader: &mut GameData,
-        mode: &mut LoadingState,
-        line: &[&str],
-        line_nr: usize,
-    ) -> Result<(), LoadingError> {
-        if line.len() < 3 {
-            return Err(LoadingError::WrongArgumentCount("Name", line_nr));
-        }
-        if loader.language != line.get(1).unwrap() {
-            return Ok(());
-        }
-        let data = line
-            .iter()
-            .skip(2)
-            .copied()
-            .collect::<Vec<&str>>()
-            .join(" ");
-        match mode.1 {
-            LoadingMode::Class => loader.classes.tmp.name = data.to_string(),
-            LoadingMode::Skill => loader.skills.tmp.name = data.to_string(),
-            LoadingMode::Race => loader.races.tmp.name = data.to_string(),
-            LoadingMode::Entity => loader.entities.tmp.name = data.to_string(),
-            LoadingMode::Item => loader.items.tmp.name = data.to_string(),
-            LoadingMode::None => eprintln!("{line_nr} orphan name"),
-            _ => {
-                return Err(LoadingError::UnknownParameter(
-                    "This type doesn't take a name".to_string(),
-                    line_nr,
-                ));
-            }
-        }
-        Ok(())
-    }
-}
-
 impl GameDataParsing for ReqLevel {
     #[inline(always)]
     fn parse<'a>(

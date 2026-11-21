@@ -52,8 +52,10 @@ pub fn eprint_duplicate_registration(line_nr: usize, name: &str) {
 
 pub trait KeyTrait: PartialEq + Eq + std::hash::Hash + From<usize> + Into<usize> + Clone {}
 impl<T: PartialEq + Eq + std::hash::Hash + From<usize> + Into<usize> + Clone> KeyTrait for T {}
+pub trait ValueTrait: Clone + Reflection + Default + Debug {}
+impl<T: Clone + Reflection + Default + Debug> ValueTrait for T {}
 
-impl<K: KeyTrait, V: Clone + Reflection + Default + Debug> DataIndex<K, V> {
+impl<K: KeyTrait, V: ValueTrait> DataIndex<K, V> {
     pub fn insert(&mut self, key: K, name: String, element: V) -> Option<IndexElement<V>> {
         self.data.insert(key, IndexElement::new(name, element))
     }
@@ -155,12 +157,6 @@ impl<K: KeyTrait, V: Clone + Reflection + Default + Debug> DataIndex<K, V> {
         }
         self.loading.clear();
         Ok(())
-    }
-    pub fn names(&self) -> HashMap<K, String> {
-        self.data
-            .iter()
-            .map(|(k, v)| (k.clone(), v.element_id.clone()))
-            .collect()
     }
 }
 

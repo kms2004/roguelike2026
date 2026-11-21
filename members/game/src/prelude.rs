@@ -10,13 +10,13 @@ pub use crate::player_controls::*;
 pub use crate::ui::*;
 pub use crate::world::*;
 pub use chelper::*;
-
 // width of the viewport
 pub(crate) const WIDTH: i32 = 48;
 // height of the viewport
 pub(crate) const HEIGHT: i32 = 16;
 // height of the log section (below viewport)
 pub(crate) const LOG_HEIGHT: i32 = 5;
+pub(crate) const DATA_PATH: &str = "./data/base/modules.txt";
 
 pub(crate) const HALF_CENTER: Vec2 = Vec2(WIDTH.strict_div(2), HEIGHT.strict_div(2));
 

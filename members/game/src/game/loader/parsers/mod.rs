@@ -1,28 +1,79 @@
+mod entities;
+mod env;
+mod game;
+mod item;
+
+pub use entities::*;
+pub use env::*;
+pub use game::*;
+pub use item::*;
+
 use crate::prelude::*;
 
-pub struct Char;
-pub struct EnvChars;
-pub struct EnvKind;
+pub trait LoaderLogError: std::fmt::Display {
+    #[inline(always)]
+    fn print_error(&self, line_nr: usize) {
+        eprintln!("{}", format!("{line_nr:03}\t{self}").colour(ERROR_COLOUR))
+    }
+}
+impl LoaderLogError for &str {}
 
-impl GameDataParsing for EnvironmentPreset {
+trait LoaderLogPrint: Reflection {
+    #[inline(always)]
+    fn print_registered_name(line_nr: usize, name: &str) {
+        println!(
+            "{}",
+            format!("{line_nr:03}\tfound  {0}\t {name}", Self::reflect()).colour(NOTIF_COLOUR)
+        )
+    }
+}
+
+impl<T: Reflection> LoaderLogPrint for T {}
+
+pub trait GameDataParsing {
     fn parse(
+        loader: &mut GameData,
+        loading_state: &mut LoadingState,
+        line: &[&str],
+        line_nr: usize,
+    ) -> Result<(), LoadingError>;
+}
+
+impl GameDataParsing for Name {
+    #[inline(always)]
+    fn parse<'a>(
         loader: &mut GameData,
         mode: &mut LoadingState,
         line: &[&str],
         line_nr: usize,
     ) -> Result<(), LoadingError> {
-        let param = if let Some(param) = line.first() {
-            param
-        } else {
-            return Ok(());
-        };
-        match *param {
-            "char" => Char::parse(loader, mode, line, line_nr),
-            "chars" => EnvChars::parse(loader, mode, line, line_nr),
-            "kind" => EnvKind::parse(loader, mode, line, line_nr),
-            "colour" => Colour::parse(loader, mode, line, line_nr),
-            _ => Err(LoadingError::UnknownParameter(param.to_string(), line_nr)),
+        if line.len() < 3 {
+            return Err(LoadingError::WrongArgumentCount("Name", line_nr));
         }
+        if loader.language != line.get(1).unwrap() {
+            return Ok(());
+        }
+        let data = line
+            .iter()
+            .skip(2)
+            .copied()
+            .collect::<Vec<&str>>()
+            .join(" ");
+        match mode.1 {
+            LoadingMode::Class => loader.classes.tmp.name = data.to_string(),
+            LoadingMode::Skill => loader.skills.tmp.name = data.to_string(),
+            LoadingMode::Race => loader.races.tmp.name = data.to_string(),
+            LoadingMode::Entity => loader.entities.tmp.name = data.to_string(),
+            LoadingMode::Item => loader.items.tmp.name = data.to_string(),
+            LoadingMode::None => eprintln!("{line_nr} orphan name"),
+            _ => {
+                return Err(LoadingError::UnknownParameter(
+                    "This type doesn't take a name".to_string(),
+                    line_nr,
+                ));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -101,25 +152,6 @@ impl GameDataParsing for Colour {
             Ok(())
         } else {
             Err(LoadingError::FailedParsing("Object's colour", line_nr))
-        }
-    }
-}
-
-impl GameDataParsing for EnvKind {
-    fn parse(
-        loader: &mut GameData,
-        _mode: &mut LoadingState,
-        line: &[&str],
-        line_nr: usize,
-    ) -> Result<(), LoadingError> {
-        if line.len() != 2 {
-            return Err(LoadingError::WrongArgumentCount("Object's kind", line_nr));
-        }
-        if let Ok(kind) = line.get(1).unwrap().to_lowercase().try_into() {
-            loader.environment.tmp.set_kind(kind);
-            Ok(())
-        } else {
-            return Err(LoadingError::FailedParsing("Object's kind", line_nr));
         }
     }
 }

@@ -12,12 +12,12 @@ mod world;
 
 fn main() {
     let mut window = Window::new();
-    let player = player_struct().into_ref();
-    player.borrow_mut().inventory_push(&0);
-    rect_room((-2, -2), (10, 5), 0, &mut window.world_ref);
-    if let Err(err) = window.world_ref.load_file("./data/base/modules.txt") {
+    if let Err(err) = window.world_ref.load_file(DATA_PATH) {
         println!("{:?}", err)
     }
+    rect_room((-2, -2), (10, 5), 0, &mut window.world_ref);
+    let player = player_struct().into_ref();
+    player.borrow_mut().inventory_push(&0);
     window
         .add_entity(player)
         .expect("Failed to add player in a predefined manner");
