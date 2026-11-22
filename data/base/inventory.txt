@@ -1,0 +1,11 @@
+.inventory base/health_case
++ base/lesser_health_potion 1
+
+.inventory-rand base/loot_001
++ 0.75 base/lesser_health_potion 2
++ 0.5  base/lesser_health_potion 1
++ 0.25 base/lesser_health_potion 1
++ 0.75 base/bread 1
++ 0.5  base/bread 2
++ 0.5  base/mushroom 1
++ 0.25 base/mushroom 1

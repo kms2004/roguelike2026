@@ -14,9 +14,13 @@ pub use chelper::*;
 pub(crate) const WIDTH: i32 = 48;
 // height of the viewport
 pub(crate) const HEIGHT: i32 = 16;
-// height of the log section (below viewport)
-pub(crate) const LOG_HEIGHT: i32 = 5;
+// height of the log section (below viewport) log due way it's limited in
+pub(crate) const LOG_HEIGHT: usize = 5;
+
+// loading
 pub(crate) const DATA_PATH: &str = "./data/base/modules.txt";
+// length reserved for categories in some outputs
+pub const CAT_LEN: usize = 18;
 
 pub(crate) const HALF_CENTER: Vec2 = Vec2(WIDTH.strict_div(2), HEIGHT.strict_div(2));
 
@@ -24,10 +28,10 @@ pub(crate) const SLOW: bool = false;
 pub(crate) const DEFAULT_FG: Colour = Colour::White;
 pub(crate) const DEFAULT_BG: Colour = Colour::Black;
 
-pub(crate) const ARROW_UP: u8 = 65;
-pub(crate) const ARROW_DOWN: u8 = 66;
-pub(crate) const ARROW_LEFT: u8 = 68;
-pub(crate) const ARROW_RIGHT: u8 = 67;
+// pub(crate) const ARROW_UP: u8 = 65;
+// pub(crate) const ARROW_DOWN: u8 = 66;
+// pub(crate) const ARROW_LEFT: u8 = 68;
+// pub(crate) const ARROW_RIGHT: u8 = 67;
 pub(crate) const PAGE_UP: u8 = 53;
 pub(crate) const PAGE_DOWN: u8 = 54;
 

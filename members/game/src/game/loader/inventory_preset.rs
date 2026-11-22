@@ -24,7 +24,7 @@ impl std::default::Default for InventoryPreset {
 #[derive(Debug, Clone)]
 pub struct LootEntry {
     pub chance: f32,
-    pub item: ItemKey,
+    pub item_key: ItemKey,
     pub amount: usize,
 }
 
@@ -34,10 +34,10 @@ pub struct InventoryGenerator {
 }
 
 impl InventoryGenerator {
-    pub fn push_entry(&mut self, chance: f32, item: ItemKey, amount: usize) {
+    pub fn push_entry(&mut self, chance: f32, item_key: ItemKey, amount: usize) {
         self.table.push(LootEntry {
             chance,
-            item,
+            item_key,
             amount,
         });
     }
@@ -46,7 +46,7 @@ impl InventoryGenerator {
         for entry in &self.table {
             // println!("{}", random_chance(entry.chance));
             if (entry.chance == 1.0 || random_chance(entry.chance)) && entry.chance != 0.0 {
-                inv.push(ItemStack::new(entry.item, entry.amount));
+                inv.push(ItemStack::new(entry.item_key, entry.amount));
             }
         }
         inv

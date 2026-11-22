@@ -2,7 +2,7 @@ use std::{cell::RefCell, path::Path, rc::Rc};
 
 use crate::prelude::*;
 
-#[derive(Default, Debug)]
+#[derive(Debug)]
 pub struct GameData {
     pub language: GameLanguage,
     pub classes: DataIndex<ClassKey, Class>,
@@ -12,6 +12,26 @@ pub struct GameData {
     pub environment: DataIndex<EnvKey, EnvironmentPreset>,
     pub entities: DataIndex<EntPKey, EntityPreset>,
     pub inventory: DataIndex<InvPKey, InventoryPreset>,
+}
+
+impl std::default::Default for GameData {
+    fn default() -> Self {
+        let mut inventory: DataIndex<InvPKey, InventoryPreset> = DataIndex::default();
+        // insert the empty inventory
+        // can be used with 'base/empty' or ':empty'
+        inventory.tmp = InventoryPreset::Empty;
+        inventory.register("base/empty", 0);
+        Self {
+            language: Default::default(),
+            classes: Default::default(),
+            skills: Default::default(),
+            races: Default::default(),
+            items: Default::default(),
+            environment: Default::default(),
+            entities: Default::default(),
+            inventory,
+        }
+    }
 }
 
 pub type GameDataRef = Rc<RefCell<GameData>>;
@@ -24,6 +44,9 @@ pub enum LoadingError {
     UnknownParameter(String, usize),
     WrongArgumentCount(&'static str, usize),
     FailedParsing(&'static str, usize),
+    /// somehow, item was attempted to be added with prior assumption broken
+    /// ex. ItemStack being added to inventory.tmp while it's set to InventoryRand
+    SequenceBreak(&'static str, usize),
 }
 
 impl From<std::io::Error> for LoadingError {
@@ -50,6 +73,7 @@ impl GameData {
                 self.environment.reset_loading();
                 self.entities.reset_loading();
                 self.items.reset_loading();
+                self.inventory.reset_loading();
                 return Err(err);
             };
         }
@@ -63,7 +87,8 @@ impl GameData {
         self.races.unify()?;
         self.environment.unify()?;
         self.entities.unify()?;
-        self.items.unify()
+        self.items.unify()?;
+        self.inventory.unify()
     }
     pub fn load(&mut self, text: &str) -> Result<(), LoadingError> {
         let mut mode = (false, LoadingMode::None);
@@ -77,7 +102,7 @@ impl GameData {
                 continue;
             }
             if line.starts_with(".") {
-                self.register(line_nr, mode.1, &tmp_name);
+                self.register(line_nr, &mode.1, &tmp_name);
                 if line.starts_with(".lang") {
                     self.language = match line.strip_prefix(".lang").unwrap() {
                         "pl" => GameLanguage::Polish,
@@ -85,6 +110,9 @@ impl GameData {
                     }
                 }
                 mode.1 = LoadingMode::set_mode(line, &mut tmp_name);
+                // println!("SET MODE={}", mode.1);
+                // reset tmp
+                self.set_default(&mode.1);
                 continue;
                 // println!("{line_nr} mode {:?}", mode);
             }
@@ -96,11 +124,15 @@ impl GameData {
                 LoadingMode::Object => EnvironmentPreset::parse(self, &mut mode, &line, line_nr)?,
                 LoadingMode::Entity => EntityPreset::parse(self, &mut mode, &line, line_nr)?,
                 LoadingMode::Item => Item::parse(self, &mut mode, &line, line_nr)?,
+                LoadingMode::Inventory => InventoryStore::parse(self, &mut mode, &line, line_nr)?,
+                LoadingMode::InventoryRand => {
+                    InventoryGenerator::parse(self, &mut mode, &line, line_nr)?
+                }
                 LoadingMode::None => (),
             }
         }
-        self.register(text.lines().count(), mode.1, &tmp_name);
-        // !mode.0
+        self.register(text.lines().count(), &mode.1, &tmp_name);
+        self.set_default(&mode.1);
         Ok(())
     }
     pub fn validate_loading(&mut self) -> Result<(), LoadingError> {
@@ -108,9 +140,10 @@ impl GameData {
         self.skills.validate()?;
         self.races.validate()?;
         self.environment.validate()?;
-        self.items.validate()
+        self.items.validate()?;
+        self.inventory.validate()
     }
-    pub fn register(&mut self, line_nr: usize, mode: LoadingMode, tmp_name: &str) {
+    pub fn register(&mut self, line_nr: usize, mode: &LoadingMode, tmp_name: &str) {
         match mode {
             LoadingMode::Class => self.classes.register(tmp_name, line_nr),
             LoadingMode::Skill => self.skills.register(tmp_name, line_nr),
@@ -118,9 +151,28 @@ impl GameData {
             LoadingMode::Object => self.environment.register(tmp_name, line_nr),
             LoadingMode::Entity => self.entities.register(tmp_name, line_nr),
             LoadingMode::Item => self.items.register(tmp_name, line_nr),
+            LoadingMode::Inventory | LoadingMode::InventoryRand => {
+                self.inventory.register(tmp_name, line_nr)
+            }
             LoadingMode::None => (),
         }
-        // self.mode = LoadingMode::None;
+    }
+    pub fn set_default(&mut self, loading_mode: &LoadingMode) {
+        match loading_mode {
+            LoadingMode::Class => self.classes.tmp = Class::default(),
+            LoadingMode::Skill => self.skills.tmp = Skill::default(),
+            LoadingMode::Race => self.races.tmp = Race::default(),
+            LoadingMode::Object => self.environment.tmp = EnvironmentPreset::default(),
+            LoadingMode::Entity => self.entities.tmp = EntityPreset::default(),
+            LoadingMode::Item => self.items.tmp = Item::default(),
+            LoadingMode::Inventory => {
+                self.inventory.tmp = InventoryPreset::Static(InventoryStore::new())
+            }
+            LoadingMode::InventoryRand => {
+                self.inventory.tmp = InventoryPreset::Random(InventoryGenerator::default())
+            }
+            LoadingMode::None => (),
+        }
     }
 }
 

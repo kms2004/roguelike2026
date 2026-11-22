@@ -102,13 +102,11 @@ impl<K: KeyTrait, V: ValueTrait> DataIndex<K, V> {
             .last()
         {
             eprint_duplicate_registration(line_nr, name);
-            self.tmp = V::default();
             return;
         }
         match self.loading.get_mut(name) {
             Some(value) => {
                 if value.object.is_some() {
-                    self.tmp = V::default();
                     eprint_duplicate_registration(line_nr, name);
                 } else {
                     value.object = Some(self.tmp.clone());
@@ -127,9 +125,9 @@ impl<K: KeyTrait, V: ValueTrait> DataIndex<K, V> {
         }
         println!(
             "{}",
-            format!("{line_nr:03}\tloaded {}\t {}", V::reflect(), name).colour(SUCCESS_COLOUR)
+            format!("{line_nr:03}\tloaded {:<CAT_LEN$}\t {}", V::reflect(), name)
+                .colour(SUCCESS_COLOUR)
         );
-        self.tmp = V::default();
     }
     pub fn validate(&mut self) -> Result<(), LoadingError> {
         if self.loading.iter().any(|x| x.1.object.is_none()) {

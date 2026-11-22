@@ -8,6 +8,8 @@ pub struct Log {
 use std::iter::{Enumerate, Rev, Skip, Take};
 use std::slice::Iter;
 
+use crate::prelude::*;
+
 /// We want an iterator over messages (Iter)
 /// Skipping N elements from the end (Rev->Skip)
 /// Enumerating as such (last element as first (0)) (Enumerate)
@@ -20,7 +22,7 @@ impl Log {
         Log {
             messages: Vec::new(),
             offset: 0,
-            length: 5,
+            length: LOG_HEIGHT,
         }
     }
     pub fn get_messages<'a>(&'a self) -> LogIter<'a> {

@@ -33,6 +33,8 @@ pub enum LoadingMode {
     Object,
     Entity,
     Item,
+    Inventory,
+    InventoryRand,
     None,
 }
 
@@ -62,6 +64,19 @@ impl LoadingMode {
             *tmp_name = line.strip_prefix(".item").unwrap().trim().to_string();
             return LoadingMode::Item;
         }
+        // space so it doesn't mismatch with .inventory-rand
+        if line.starts_with(".inventory ") {
+            *tmp_name = line.strip_prefix(".inventory").unwrap().trim().to_string();
+            return LoadingMode::Inventory;
+        }
+        if line.starts_with(".inventory-rand") {
+            *tmp_name = line
+                .strip_prefix(".inventory-rand")
+                .unwrap()
+                .trim()
+                .to_string();
+            return LoadingMode::InventoryRand;
+        }
         return LoadingMode::None;
     }
 }
@@ -78,6 +93,8 @@ impl std::fmt::Display for LoadingMode {
                 LoadingMode::Object => "Object",
                 LoadingMode::Entity => "Entity",
                 LoadingMode::Item => "Item",
+                LoadingMode::Inventory => "Inventory",
+                LoadingMode::InventoryRand => "Inventory(rand)",
                 LoadingMode::None => "None",
             }
         )

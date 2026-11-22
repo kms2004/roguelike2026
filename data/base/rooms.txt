@@ -22,6 +22,10 @@ kind door
 char ⌧
 inventory :empty
 
+.object base/chest_001
+char ⌧
+inventory base/loot_001
+
 .structure base/simple_room
 rect_room base/simple_wall -2 -2 10 5
 door base/simple_door -2 2

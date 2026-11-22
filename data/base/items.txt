@@ -9,3 +9,7 @@ category consumable
 .item base/mushroom
 name eng Mushroom
 category consumable
+
+.item base/iron_sword
+name eng Iron Sword
+category tool
