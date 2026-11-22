@@ -35,7 +35,7 @@ impl EnvironmentInterface for WorldRef {
         let data_ref = self.borrow_mut().data.clone();
         let data = data_ref.borrow();
         if let Some(preset) = data.environment.get(&preset_index) {
-            let object = preset.build(pos)?;
+            let object = preset.build(pos, self)?;
             if force {
                 _ = self.free_space(pos);
             }

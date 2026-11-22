@@ -55,7 +55,7 @@ impl GameDataParsing for InvParam {
         }
         let req_name = line.get(1).unwrap();
         let (invp_id, registered) = if *req_name == ":empty" {
-            (None, false)
+            (Some(0), false)
         } else {
             let (a, b) = loader.inventory.register_name(req_name);
             (Some(a), b)

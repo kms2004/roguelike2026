@@ -20,10 +20,12 @@ kind door
 
 .object base/chest_empty
 char ⌧
+kind chest
 inventory :empty
 
 .object base/chest_001
 char ⌧
+kind chest
 inventory base/loot_001
 
 .structure base/simple_room

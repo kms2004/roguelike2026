@@ -9,6 +9,20 @@ pub enum InventoryPreset {
     Empty,
 }
 
+impl InventoryPreset {
+    pub fn build(&self) -> InvRef {
+        match self {
+            InventoryPreset::Static(inventory_store) => inventory_store.clone().into_ref(),
+            InventoryPreset::Random(inventory_generator) => {
+                let mut inv_ref = InventoryStore::new().into_ref();
+                inventory_generator.generate_into(&mut inv_ref);
+                inv_ref
+            }
+            InventoryPreset::Empty => InventoryStore::new().into_ref(),
+        }
+    }
+}
+
 impl Reflection for InventoryPreset {
     fn reflect() -> &'static str {
         "InventoryPreset"

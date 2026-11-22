@@ -80,6 +80,7 @@ pub enum EnvKind {
     #[default]
     Wall,
     Door,
+    Chest,
 }
 
 impl std::fmt::Display for EnvKind {
@@ -90,6 +91,7 @@ impl std::fmt::Display for EnvKind {
             match self {
                 EnvKind::Wall => "Wall",
                 EnvKind::Door => "Door",
+                EnvKind::Chest => "Chest",
             }
         )
     }
@@ -102,6 +104,7 @@ impl TryFrom<&str> for EnvKind {
         Ok(match value.to_lowercase().as_str() {
             "door" => EnvKind::Door,
             "wall" | ":default" => EnvKind::Wall,
+            "chest" => EnvKind::Chest,
             _ => return Err(()),
         })
     }
@@ -116,7 +119,11 @@ impl TryFrom<String> for EnvKind {
 }
 
 impl IndexElement<EnvironmentPreset> {
-    pub fn build(&self, pos: impl Into<Vec2>) -> Result<EnvRef, PlaceingError> {
+    pub fn build(
+        &self,
+        pos: impl Into<Vec2>,
+        world_ref: &WorldRef,
+    ) -> Result<EnvRef, PlaceingError> {
         let pos = pos.into();
         Ok(match self.object.kind {
             EnvKind::Wall => {
@@ -131,6 +138,16 @@ impl IndexElement<EnvironmentPreset> {
                     && let Some(char1) = self.object.chars.get(1)
                 {
                     Door::new(pos).set_chars([*char0, *char1]).into_ref()
+                } else {
+                    return Err(PlaceingError::ParameterError);
+                }
+            }
+            EnvKind::Chest => {
+                if let Some(char) = self.object.chars.get(0)
+                    && let Some(inv_key) = self.object.inv
+                    && let Some(inv_ref) = world_ref.generate_inventory(inv_key)
+                {
+                    Chest::new(pos, *char, self.object.colour, inv_ref).into_ref()
                 } else {
                     return Err(PlaceingError::ParameterError);
                 }
