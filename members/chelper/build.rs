@@ -9,6 +9,7 @@ fn main() {
         ("x86_64-w64-mingw32-gcc", "x86_64-w64-mingw32-ar")
         // os_lib = "windows-bind";
     } else {
+        // I shall assume that whatever target os one tries to compare for, uses gcc and links to termios.h
         // os_lib = "linux-bind";
         if os != "linux" {
             os = "linux".to_string();
