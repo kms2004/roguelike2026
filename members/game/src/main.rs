@@ -20,11 +20,9 @@ fn main() {
         println!("{:?}", err)
     }
 
-    let player = player_struct().into_ref();
+    let mut player = player_struct().into_ref();
+    fill_example(&mut window.world_ref, &mut player);
     _ = window.add_entity(player);
-    // assumes Tree is the second loaded env object
-    _ = window.add_sprite(1, (1, 1));
-    rect_room((-2, -2), (10, 5), 0, &mut window.world_ref);
     // window.world.insert_doors((-2, 2));
     window.nominate_player(0);
     window.run();

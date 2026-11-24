@@ -17,8 +17,45 @@ pub trait MapInterface {
     fn env_remat(&mut self, pos: Vec2) -> Result<(), NotFound>;
     fn find_entity_at(&self, pos: Vec2) -> Option<EntityRef>;
     fn find_env_at(&self, pos: Vec2) -> Option<EnvRef>;
-    fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, log: &mut Log);
-    fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, log: &mut Log);
+}
+
+impl Map {
+    pub fn move_by(
+        &mut self,
+        entity_ref: &EntityRef,
+        v: Vec2,
+        log: &mut Log,
+        mut world_ref: WorldRef,
+    ) {
+        let mut new_pos = entity_ref.borrow().get_pos();
+        new_pos.0 += v.0;
+        new_pos.1 += v.1;
+        if let Some(env_element) = self.find_env_at(new_pos)
+            && !env_element
+                .borrow_mut()
+                .on_interact(entity_ref, true, log, &mut world_ref)
+        {
+            return;
+        }
+        // TODO: Entity Interaction
+        *entity_ref.borrow_mut().get_pos_mut() = new_pos;
+    }
+    /// assume normal vector for dir
+    pub fn interact(
+        &mut self,
+        entity_ref: &EntityRef,
+        dir: Vec2,
+        log: &mut Log,
+        mut world_ref: WorldRef,
+    ) {
+        if let Some(object) = self.find_env_at(entity_ref.get_pos() + dir) {
+            object
+                .borrow_mut()
+                .on_interact(entity_ref, false, log, &mut world_ref);
+        } else {
+            log.push_message("nothing to interact with");
+        }
+    }
 }
 
 impl MapInterface for Map {
@@ -80,26 +117,6 @@ impl MapInterface for Map {
             .find(|entity| entity.get_pos() == pos)
             .cloned()
     }
-    fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, log: &mut Log) {
-        let mut new_pos = entity_ref.borrow().get_pos();
-        new_pos.0 += v.0;
-        new_pos.1 += v.1;
-        if let Some(env_element) = self.find_env_at(new_pos)
-            && !env_element.borrow_mut().on_interact(entity_ref, true, log)
-        {
-            return;
-        }
-        // TODO: Entity Interaction
-        *entity_ref.borrow_mut().get_pos_mut() = new_pos;
-    }
-    /// assume normal vector for dir
-    fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, log: &mut Log) {
-        if let Some(object) = self.find_env_at(entity_ref.get_pos() + dir) {
-            object.borrow_mut().on_interact(entity_ref, false, log);
-        } else {
-            log.push_message("nothing to interact with");
-        }
-    }
 
     fn get_entity(&self, index: usize) -> Option<EntityRef> {
         match self.entities.get(index) {
@@ -130,21 +147,21 @@ impl MapInterface for WorldRef {
         self.borrow_mut().map.borrow().find_env_at(pos)
     }
 
-    fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, log: &mut Log) {
-        self.borrow_mut()
-            .map
-            .borrow_mut()
-            .move_by(entity_ref, v, log);
-    }
-
-    fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, log: &mut Log) {
-        self.borrow_mut()
-            .map
-            .borrow_mut()
-            .interact(entity_ref, dir, log);
-    }
-
     fn get_entity(&self, index: usize) -> Option<EntityRef> {
         self.borrow_mut().map.borrow().get_entity(index)
     }
+}
+
+/// assumes default data
+/// 0 - wall
+/// 1 - door
+/// 2 - tree
+/// 5 - chest_001
+pub fn fill_example(world_ref: &mut WorldRef, player_ref: &mut EntityRef) {
+    // environment
+    rect_room((-2, -2), (10, 5), 0, world_ref);
+    _ = world_ref.env_insert(1, (-2, 0), true);
+    _ = world_ref.env_insert(5, (2, 0), false);
+    // items
+    player_ref.inventory_push(&0);
 }

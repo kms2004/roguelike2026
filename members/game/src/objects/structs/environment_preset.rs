@@ -4,9 +4,8 @@ use crate::prelude::*;
 /// By adding a position u can create a EnvRef from it
 #[derive(Clone, Debug)]
 pub struct EnvironmentPreset {
-    /// id used for identification during loading
+    name: String,
     /// currently hot-loading is considered, thus it stays for the main gameloop.
-    // object_id: String,
     /// defines the resulting struct
     kind: EnvKind,
     /// some objects can have a number of those
@@ -65,6 +64,7 @@ impl std::fmt::Display for EnvironmentPreset {
 impl std::default::Default for EnvironmentPreset {
     fn default() -> Self {
         Self {
+            name: "placeholder".to_string(),
             // object_id: "base/wall".to_string(),
             kind: Default::default(),
             chars: vec!['#'],
@@ -147,7 +147,14 @@ impl IndexElement<EnvironmentPreset> {
                     && let Some(inv_key) = self.object.inv
                     && let Some(inv_ref) = world_ref.generate_inventory(inv_key)
                 {
-                    Chest::new(pos, *char, self.object.colour, inv_ref).into_ref()
+                    Chest::new(
+                        pos,
+                        self.object.name.clone(),
+                        *char,
+                        self.object.colour,
+                        inv_ref,
+                    )
+                    .into_ref()
                 } else {
                     return Err(PlacingError::ParameterError);
                 }

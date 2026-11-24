@@ -289,7 +289,7 @@ struct TeleportCallback {}
 impl SelectorCallback for TeleportCallback {
     fn call(&self, world: &mut WorldRef, player: &PlayerRef) {
         if let Some(player) = player {
-            *player.borrow_mut().get_pos_mut() = world.get_selector_pos()
+            *player.borrow_mut().get_pos_mut() = world.get_area_selector_pos()
         }
     }
 }
@@ -301,7 +301,7 @@ struct PlacementCallback {
 
 impl SelectorCallback for PlacementCallback {
     fn call(&self, world: &mut WorldRef, _player: &PlayerRef) {
-        _ = world.env_insert(self.preset, world.get_selector_pos(), true);
+        _ = world.env_insert(self.preset, world.get_area_selector_pos(), true);
     }
 }
 
@@ -312,7 +312,7 @@ struct EntityPlacementCallback {
 
 impl SelectorCallback for EntityPlacementCallback {
     fn call(&self, world: &mut WorldRef, _player: &PlayerRef) {
-        _ = world.entity_insert(self.preset, world.get_selector_pos(), true);
+        _ = world.entity_insert(self.preset, world.get_area_selector_pos(), true);
     }
 }
 
@@ -321,6 +321,6 @@ struct RemoveAtCallback {}
 
 impl SelectorCallback for RemoveAtCallback {
     fn call(&self, world: &mut WorldRef, _player: &PlayerRef) {
-        _ = world.free_space(world.get_selector_pos());
+        _ = world.free_space(world.get_area_selector_pos());
     }
 }

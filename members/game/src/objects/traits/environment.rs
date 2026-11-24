@@ -8,7 +8,16 @@ pub trait Environment: Visual + Debug {
     /// fires when one tries to walk on the tile
     /// returns false when entity cannot walk onto the tile
     /// flag walk_in provides distinction for cases when interaction is a result of moving the entity
-    fn on_interact(&mut self, entity_ref: &EntityRef, walk_in: bool, log: &mut Log) -> bool;
+    /// DUE TO BEING CALLED FROM INSIDE MAP, U CANNOT BORROW MAP INSIDE THIS METHOD
+    fn on_interact(
+        &mut self,
+        _entity_ref: &EntityRef,
+        _walk_in: bool,
+        _log: &mut Log,
+        _world: &mut WorldRef,
+    ) -> bool {
+        false
+    }
 }
 
 pub type EnvRef = Rc<RefCell<dyn Environment>>;

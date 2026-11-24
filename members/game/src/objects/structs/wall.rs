@@ -24,11 +24,7 @@ impl Wall {
         self
     }
 }
-impl Environment for Wall {
-    fn on_interact(&mut self, _entity: &EntityRef, _walk_in: bool, _log: &mut Log) -> bool {
-        false
-    }
-}
+impl Environment for Wall {}
 
 impl Visual for Wall {
     fn get_pos(&self) -> Vec2 {

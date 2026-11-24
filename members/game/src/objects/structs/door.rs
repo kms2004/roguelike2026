@@ -58,7 +58,13 @@ impl Visual for Door {
 }
 
 impl Environment for Door {
-    fn on_interact(&mut self, _entity: &EntityRef, walk_in: bool, log: &mut Log) -> bool {
+    fn on_interact(
+        &mut self,
+        _entity: &EntityRef,
+        walk_in: bool,
+        _log: &mut Log,
+        _world_ref: &mut WorldRef,
+    ) -> bool {
         let old_state = self.is_opened;
         if walk_in {
             if !self.is_opened {

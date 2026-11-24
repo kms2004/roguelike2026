@@ -31,6 +31,8 @@ impl PlayerControls {
         &self.player
     }
     pub fn player_action(&mut self, world_ref: &mut WorldRef, input: u8, log: &mut Log) {
+        // on moving away, close the inventory
+        world_ref.reset_invtab();
         if let Some(player) = &self.player {
             let direction = match input {
                 b'w' => Direction::North,

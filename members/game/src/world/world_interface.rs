@@ -9,23 +9,29 @@ pub trait WorldInterface: EntityInterface + EnvironmentInterface + ItemInterface
             None => None,
         }
     }
-    fn get_selector_pos(&self) -> Vec2;
-    fn get_selector_callback(&self) -> Option<SelectorCallbackRef>;
+    fn get_area_selector_pos(&self) -> Vec2;
+    fn get_area_selector_callback(&self) -> Option<SelectorCallbackRef>;
     fn set_callback(&mut self, pos: impl Into<Vec2>, callback: SelectorCallbackRef);
     // returns Err on nothing being there
     fn free_space(&mut self, pos: impl Into<Vec2>) -> Result<(), ()>;
     fn position_free(&mut self, pos: impl Into<Vec2>) -> Result<(), MapOccupier>;
+    fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, log: &mut Log);
+    fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, log: &mut Log);
+    fn get_invtab_inventory(&self) -> Option<InvRef>;
+    fn set_invtab_inventory(&mut self, name: String, inv_ref: InvRef);
+    fn reset_invtab(&mut self);
+    fn get_invtab_name(&self) -> String;
 }
 
 impl WorldInterface for WorldRef {
     fn set_player(&mut self, player: &EntityRef) {
         self.borrow_mut().player = Some(player.clone());
     }
-    fn get_selector_pos(&self) -> Vec2 {
+    fn get_area_selector_pos(&self) -> Vec2 {
         self.borrow().area_selector.pos
     }
 
-    fn get_selector_callback(&self) -> Option<SelectorCallbackRef> {
+    fn get_area_selector_callback(&self) -> Option<SelectorCallbackRef> {
         self.borrow().area_selector.callback()
     }
 
@@ -80,5 +86,38 @@ impl WorldInterface for WorldRef {
 
     fn get_player(&self) -> Option<EntityRef> {
         self.borrow().player.clone()
+    }
+    fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, log: &mut Log) {
+        let map_ref = self.borrow_mut().map.clone();
+        let mut map = map_ref.borrow_mut();
+        map.move_by(entity_ref, v, log, self.clone());
+    }
+
+    fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, log: &mut Log) {
+        let map_ref = self.borrow_mut().map.clone();
+        let mut map = map_ref.borrow_mut();
+        map.interact(entity_ref, dir, log, self.clone());
+    }
+
+    fn get_invtab_inventory(&self) -> Option<InvRef> {
+        if let InvTabSelector::Inventory(_, inv_ref) = &self.borrow().invtab_selector {
+            return Some(inv_ref.clone());
+        };
+
+        self.get_player_inventory()
+    }
+    fn set_invtab_inventory(&mut self, name: String, inv_ref: InvRef) {
+        self.borrow_mut().invtab_selector = InvTabSelector::Inventory(name, inv_ref)
+    }
+
+    fn reset_invtab(&mut self) {
+        self.borrow_mut().invtab_selector = InvTabSelector::Player;
+    }
+
+    fn get_invtab_name(&self) -> String {
+        match &self.borrow().invtab_selector {
+            InvTabSelector::Player => "Player".to_string(),
+            InvTabSelector::Inventory(name, _inv_ref) => name.to_string(),
+        }
     }
 }

@@ -16,13 +16,14 @@ pub trait InterfaceTab {
         flow: &mut (FocusTarget, InterruptCommand),
     ) -> bool;
     fn write_buffer(&self, ui_buffer: &mut Buffer);
+    fn update(&mut self) {}
 }
 
 pub type InterfaceRef = Rc<RefCell<dyn InterfaceTab>>;
 
 /// base for interfaces
 pub struct InterfaceScreen {
-    interfaces: Vec<InterfaceRef>,
+    interfaces: Vec<(InterfaceRef, &'static str)>,
     selection: usize,
     /// false in main menu, true in a tab
     is_inside: bool,
@@ -32,17 +33,27 @@ impl InterfaceScreen {
     pub fn new(world_ref: Rc<RefCell<World>>) -> Self {
         #[cfg(feature = "interactive")]
         let data_ref = world_ref.borrow().data.clone();
-        let interfaces: Vec<InterfaceRef> = vec![
+        let interfaces: Vec<(InterfaceRef, &'static str)> = vec![
             #[cfg(feature = "interactive")]
-            TabDebug::new(data_ref).into_ref(),
-            SkillsTab::new().into_ref(),
-            InventoryTab::new(world_ref).into_ref(),
-            QuitTab::new().into_ref(),
+            (TabDebug::new(data_ref).into_ref(), "debug"),
+            (SkillsTab::new().into_ref(), "skills"),
+            (InventoryTab::new(world_ref).into_ref(), "inventory"),
+            (QuitTab::new().into_ref(), "quit"),
         ];
         InterfaceScreen {
             interfaces,
             selection: 0,
             is_inside: false,
+        }
+    }
+    pub fn select_by_name(&mut self, name: &str) {
+        if let Some((number, (_, _))) = &self
+            .interfaces
+            .iter()
+            .enumerate()
+            .find(|(_, (_, nome))| *nome == name)
+        {
+            self.selection = *number;
         }
     }
     pub fn selection_up(&mut self) {
@@ -62,14 +73,18 @@ impl InterfaceScreen {
         self.is_inside = false;
     }
     pub fn current_interface(&self) -> &InterfaceRef {
-        self.interfaces
+        &self
+            .interfaces
             .get(self.selection)
             .expect("Guardrails were exceeded")
+            .0
     }
     pub fn current_interface_mut(&mut self) -> &mut InterfaceRef {
-        self.interfaces
+        &mut self
+            .interfaces
             .get_mut(self.selection)
             .expect("Guardrails were exceeded")
+            .0
     }
     // /// getting game data into the tab...
     // pub fn update(&mut self, world: &mut Window) {
@@ -77,6 +92,9 @@ impl InterfaceScreen {
     //         selected.borrow_mut().update(world);
     //     }
     // }
+    pub fn update(&mut self) {
+        self.current_interface_mut().borrow_mut().update();
+    }
     pub fn write_buffer(&self, ui_buffer: &mut Buffer) {
         if self.is_inside {
             self.current_interface()
@@ -87,7 +105,7 @@ impl InterfaceScreen {
         display_options(
             self.interfaces
                 .iter()
-                .map(|x| x.borrow().get_name())
+                .map(|x| x.0.borrow().get_name())
                 .collect::<Vec<&str>>()
                 .iter(),
             self.selection,

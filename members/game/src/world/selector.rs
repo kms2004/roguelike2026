@@ -65,14 +65,8 @@ pub trait SelectorCallback: std::fmt::Debug {
 pub enum InvTabSelector {
     #[default]
     Player,
-    Inventory(InvRef),
+    /// name, inv_ref
+    Inventory(String, InvRef),
 }
 
-impl InvTabSelector {
-    pub fn get_inventory<'a>(&self, world_ref: &WorldRef) -> Option<InvRef> {
-        Some(match &self {
-            InvTabSelector::Player => world_ref.get_player_inventory()?,
-            InvTabSelector::Inventory(inv_ref) => inv_ref.clone(),
-        })
-    }
-}
+// impl InvTabSelector {}

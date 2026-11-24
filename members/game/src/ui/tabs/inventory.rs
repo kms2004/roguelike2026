@@ -1,17 +1,28 @@
 use crate::{prelude::*, ui::scrollable_list};
 
-#[derive(Default)]
 pub struct InventoryTab {
     world_ref: WorldRef,
     selection: usize,
+    is_foreign: bool,
+}
+
+impl std::default::Default for InventoryTab {
+    fn default() -> Self {
+        Self {
+            world_ref: Default::default(),
+            selection: Default::default(),
+            is_foreign: true,
+        }
+    }
 }
 
 impl InventoryTab {
     pub fn get_inventory(&self) -> Option<InvRef> {
-        self.world_ref
-            .borrow()
-            .invtab_selector
-            .get_inventory(&self.world_ref)
+        if self.is_foreign {
+            self.world_ref.get_invtab_inventory()
+        } else {
+            self.world_ref.get_player_inventory()
+        }
     }
     pub fn new(world_ref: WorldRef) -> Self {
         Self {
@@ -54,8 +65,18 @@ impl InterfaceTab for InventoryTab {
         }
         false
     }
+    fn update(&mut self) {
+        if let Some(inv) = self.get_inventory() {
+            self.selection = self.selection.max(inv.borrow().len() - 1);
+        }
+    }
     fn write_buffer(&self, ui_buffer: &mut Buffer) {
-        ui_buffer.push_text((0, 0), "INVENTORY");
+        ui_buffer.push_text((0, 0), "INVENTORY/");
+        if self.is_foreign {
+            ui_buffer.push_text((10, 0), &self.world_ref.get_invtab_name());
+        } else {
+            ui_buffer.push_text((10, 0), "PLAYER");
+        };
         let inventory_ref = if let Some(inventory_ref) = self.get_inventory() {
             inventory_ref
         } else {

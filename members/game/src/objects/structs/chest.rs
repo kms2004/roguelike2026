@@ -2,6 +2,7 @@ use crate::prelude::*;
 
 #[derive(Debug)]
 pub struct Chest {
+    name: String,
     pos: Vec2,
     char: char,
     colour: ColourDouble,
@@ -10,8 +11,15 @@ pub struct Chest {
 }
 
 impl Chest {
-    pub fn new(pos: impl Into<Vec2>, char: char, colour: ColourDouble, inv_ref: InvRef) -> Chest {
+    pub fn new(
+        pos: impl Into<Vec2>,
+        name: String,
+        char: char,
+        colour: ColourDouble,
+        inv_ref: InvRef,
+    ) -> Chest {
         Chest {
+            name,
             pos: pos.into(),
             char,
             colour,
@@ -35,8 +43,16 @@ impl Visual for Chest {
 }
 
 impl Environment for Chest {
-    fn on_interact(&mut self, _entity: &EntityRef, _walk_in: bool, log: &mut Log) -> bool {
-        log.push_message(format!("Item count: {}", self.inv_ref.borrow().len()));
+    fn on_interact(
+        &mut self,
+        _entity: &EntityRef,
+        _walk_in: bool,
+        _log: &mut Log,
+        world_ref: &mut WorldRef,
+    ) -> bool {
+        world_ref.set_invtab_inventory(self.name.clone(), self.inv_ref.clone());
+        // world_ref.se w
+        // TODO: Open Inventory Tab
         false
     }
 }

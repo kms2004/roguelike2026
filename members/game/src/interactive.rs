@@ -16,9 +16,8 @@ fn main() {
     if let Err(err) = window.world_ref.load_file(DATA_PATH) {
         println!("{:?}", err)
     }
-    rect_room((-2, -2), (10, 5), 0, &mut window.world_ref);
-    let player = player_struct().into_ref();
-    player.borrow_mut().inventory_push(&0);
+    let mut player = player_struct().into_ref();
+    fill_example(&mut window.world_ref, &mut player);
     window
         .add_entity(player)
         .expect("Failed to add player in a predefined manner");

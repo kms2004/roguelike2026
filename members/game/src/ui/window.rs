@@ -207,6 +207,7 @@ impl Window {
             InterruptCommand::None => (),
         }
         // println!(">> {}", buffer[0]);
+        self.interface.update();
     }
     pub fn drop_data(&mut self) {
         // decide on the filename

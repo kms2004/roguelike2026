@@ -40,10 +40,10 @@ impl FocusTarget {
                     window.world_ref.borrow_mut().area_selector.pos += Direction::try_from(key)
                         .expect("Prior match shouldn't pass incompatible values")
                         .into();
-                    window.center_camera(window.world_ref.get_selector_pos());
+                    window.center_camera(window.world_ref.get_area_selector_pos());
                 }
                 b'e' => {
-                    if let Some(callback) = window.world_ref.get_selector_callback() {
+                    if let Some(callback) = window.world_ref.get_area_selector_callback() {
                         callback
                             .borrow_mut()
                             .call(&mut window.world_ref, window.player_controls.get_player());
