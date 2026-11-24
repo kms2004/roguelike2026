@@ -19,7 +19,7 @@ pub struct Window {
     pub camera: Camera,
     pub player_controls: PlayerControls,
     pub do_run: bool,
-    pub interrupt: InterruptCommand,
+    // pub interrupt: GameCommand,
 }
 
 impl Window {
@@ -41,7 +41,7 @@ impl Window {
             camera: Camera::new(),
             player_controls: PlayerControls::new(),
             do_run: false,
-            interrupt: InterruptCommand::None,
+            // interrupt: GameCommand::None,
         }
     }
     pub fn set_player(&mut self, ent_ref: &EntityRef) {
@@ -198,16 +198,17 @@ impl Window {
             // 9 => (),  // TAB
             // 27 => (), // ESC
             91 | 126 => (),
-            _ => (self.focus_target, self.interrupt) = self.focus_target.key_press(buffer[0], self), // _ => self.log.push_message(buffer[0]),
+            _ => self.focus_target = self.focus_target.key_press(buffer[0], self), // _ => self.log.push_message(buffer[0]),
         }
-        // handle possible interrupt
-        match self.interrupt {
-            InterruptCommand::DropData => self.drop_data(),
-            InterruptCommand::QuitGame => self.do_run = false,
-            InterruptCommand::None => (),
+        // handle possible commands
+        while let Some(command) = COMMAND_QUEUE.read() {
+            match command {
+                GameCommand::DropData => self.drop_data(),
+                GameCommand::QuitGame => self.do_run = false,
+                GameCommand::None => (),
+            }
         }
         // println!(">> {}", buffer[0]);
-        self.interface.update();
     }
     pub fn drop_data(&mut self) {
         // decide on the filename

@@ -12,6 +12,7 @@ mod world;
 
 fn main() {
     random_init();
+    COMMAND_QUEUE.init();
     let mut window = Window::new();
     if let Err(err) = window.world_ref.load_file(DATA_PATH) {
         println!("{:?}", err)

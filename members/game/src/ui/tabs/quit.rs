@@ -22,7 +22,7 @@ impl InterfaceTab for QuitTab {
         _world: &mut WorldRef,
         _log: &mut Log,
         _camera: &mut Camera,
-        flow: &mut (FocusTarget, InterruptCommand),
+        _flow: &mut FocusTarget,
     ) -> bool {
         match key {
             b'q' => return true,
@@ -30,7 +30,7 @@ impl InterfaceTab for QuitTab {
             b's' => self.confirm = true,
             b'e' => {
                 if self.confirm {
-                    flow.1 = InterruptCommand::QuitGame;
+                    COMMAND_QUEUE.write(GameCommand::QuitGame);
                 }
                 return true;
             }

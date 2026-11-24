@@ -1,15 +1,20 @@
 #![allow(unused_imports)]
+use std::cell::UnsafeCell;
 use std::rc::Rc;
 
 pub use crate::colors::*;
 pub use crate::game::*;
-pub use crate::interrupt::InterruptCommand;
+use crate::interrupt::CommandQueue;
+pub use crate::interrupt::*;
+pub use crate::interrupt::*;
 pub use crate::math::*;
 pub use crate::objects::*;
 pub use crate::player_controls::*;
 pub use crate::ui::*;
 pub use crate::world::*;
+
 pub use chelper::*;
+
 // width of the viewport
 pub(crate) const WIDTH: i32 = 48;
 // height of the viewport
@@ -34,6 +39,9 @@ pub(crate) const DEFAULT_BG: Colour = Colour::Black;
 // pub(crate) const ARROW_RIGHT: u8 = 67;
 pub(crate) const PAGE_UP: u8 = 53;
 pub(crate) const PAGE_DOWN: u8 = 54;
+
+// CommandQueue
+pub static COMMAND_QUEUE: CommandQueue = CommandQueue::empty();
 
 pub fn read_line() -> String {
     unsafe {

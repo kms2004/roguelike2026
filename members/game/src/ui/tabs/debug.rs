@@ -118,7 +118,7 @@ impl TabDebug {
         world_ref: &mut WorldRef,
         log: &mut Log,
         camera: &mut Camera,
-        flow: &mut (FocusTarget, InterruptCommand),
+        flow: &mut FocusTarget,
     ) {
         match self.selection.into() {
             TabDebugOptions::WriteMessage => {
@@ -126,7 +126,7 @@ impl TabDebug {
             }
             TabDebugOptions::Teleport => {
                 world_ref.set_callback(camera.pos() + HALF_CENTER, TeleportCallback {}.into_ref());
-                flow.0 = FocusTarget::MapSelection
+                *flow = FocusTarget::MapSelection
             }
             TabDebugOptions::ShowLoaded => self.is_inside = true,
             TabDebugOptions::PlaceObject => {
@@ -138,7 +138,7 @@ impl TabDebug {
                         }
                         .into_ref(),
                     );
-                    flow.0 = FocusTarget::MapSelection
+                    *flow = FocusTarget::MapSelection
                 } else {
                     self.is_inside = true;
                 }
@@ -152,7 +152,7 @@ impl TabDebug {
                         }
                         .into_ref(),
                     );
-                    flow.0 = FocusTarget::MapSelection
+                    *flow = FocusTarget::MapSelection
                 } else {
                     self.is_inside = true;
                 }
@@ -163,10 +163,12 @@ impl TabDebug {
                     log.push_message(format!("hot-load failed: {:?}", err).colour_fg(Colour::Red))
                 }
             },
-            TabDebugOptions::DropData => flow.1 = InterruptCommand::DropData,
+            TabDebugOptions::DropData => {
+                COMMAND_QUEUE.write(GameCommand::DropData);
+            }
             TabDebugOptions::RemoveAt => {
                 world_ref.set_callback(camera.pos() + HALF_CENTER, RemoveAtCallback {}.into_ref());
-                flow.0 = FocusTarget::MapSelection
+                *flow = FocusTarget::MapSelection
             }
             TabDebugOptions::GiveItem => {
                 if self.is_inside {
@@ -242,7 +244,7 @@ impl InterfaceTab for TabDebug {
         world: &mut WorldRef,
         log: &mut Log,
         camera: &mut Camera,
-        flow: &mut (FocusTarget, InterruptCommand),
+        flow: &mut FocusTarget,
     ) -> bool {
         match key {
             b'w' => self.selection_up(),

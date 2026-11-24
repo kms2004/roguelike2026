@@ -13,7 +13,7 @@ pub trait InterfaceTab {
         world: &mut WorldRef,
         log: &mut Log,
         camera: &mut Camera,
-        flow: &mut (FocusTarget, InterruptCommand),
+        flow: &mut FocusTarget,
     ) -> bool;
     fn write_buffer(&self, ui_buffer: &mut Buffer);
     fn update(&mut self) {}
@@ -119,9 +119,9 @@ impl InterfaceScreen {
         world: &mut WorldRef,
         log: &mut Log,
         camera: &mut Camera,
-    ) -> (FocusTarget, InterruptCommand) {
+    ) -> FocusTarget {
         // eprintln!("interface handling key:{}", key as i32);
-        let mut flow = (FocusTarget::Interface, InterruptCommand::None);
+        let mut flow = FocusTarget::Interface;
         if self.is_inside && key != 27 {
             if self
                 .current_interface_mut()
@@ -139,7 +139,7 @@ impl InterfaceScreen {
             27 => self.selection_back(), // ESC
             _ => (),
         }
-        (FocusTarget::Interface, InterruptCommand::None)
+        FocusTarget::Interface
     }
 }
 
