@@ -13,7 +13,6 @@ pub trait InterfaceTab {
         world: &mut WorldRef,
         log: &mut Log,
         camera: &mut Camera,
-        flow: &mut FocusTarget,
     ) -> bool;
     fn write_buffer(&self, ui_buffer: &mut Buffer);
     fn update(&mut self) {}
@@ -55,6 +54,7 @@ impl InterfaceScreen {
         {
             self.selection = *number;
         }
+        self.is_inside = true;
     }
     pub fn selection_up(&mut self) {
         self.selection = if self.selection == 0 {
@@ -126,7 +126,7 @@ impl InterfaceScreen {
             if self
                 .current_interface_mut()
                 .borrow_mut()
-                .key_press(key, world, log, camera, &mut flow)
+                .key_press(key, world, log, camera)
             {
                 self.is_inside = false;
             };

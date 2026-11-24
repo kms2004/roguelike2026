@@ -55,7 +55,6 @@ impl InterfaceTab for InventoryTab {
         _world: &mut WorldRef,
         _log: &mut Log,
         _camera: &mut Camera,
-        _flow: &mut FocusTarget,
     ) -> bool {
         match key {
             b'q' => return true,

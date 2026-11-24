@@ -61,3 +61,9 @@ impl FocusTarget {
         self
     }
 }
+
+impl From<FocusTarget> for GameCommand {
+    fn from(value: FocusTarget) -> Self {
+        GameCommand::ChangeFocus(value)
+    }
+}

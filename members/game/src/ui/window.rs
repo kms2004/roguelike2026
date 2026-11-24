@@ -205,7 +205,8 @@ impl Window {
             match command {
                 GameCommand::DropData => self.drop_data(),
                 GameCommand::QuitGame => self.do_run = false,
-                GameCommand::None => (),
+                GameCommand::ChangeFocus(focus_target) => self.focus_target = focus_target,
+                GameCommand::InterfaceMenu(menu_str) => self.interface.select_by_name(menu_str),
             }
         }
         // println!(">> {}", buffer[0]);

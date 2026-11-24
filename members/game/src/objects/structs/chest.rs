@@ -52,7 +52,8 @@ impl Environment for Chest {
     ) -> bool {
         world_ref.set_invtab_inventory(self.name.clone(), self.inv_ref.clone());
         // world_ref.se w
-        // TODO: Open Inventory Tab
+        _ = COMMAND_QUEUE.write(FocusTarget::Interface.into());
+        _ = COMMAND_QUEUE.write(GameCommand::InterfaceMenu("inventory"));
         false
     }
 }

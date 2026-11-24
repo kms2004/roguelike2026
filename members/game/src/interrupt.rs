@@ -1,12 +1,15 @@
 use std::{
-    cell::UnsafeCell,
+    cell::Cell,
     sync::mpsc::{Receiver, SendError, Sender},
 };
+
+use crate::ui::FocusTarget;
 
 pub static mut COMMAND_QUEUE: CommandQueue = CommandQueue::empty();
 
 pub struct CommandQueue {
-    internal: UnsafeCell<CommandQueueInternal>,
+    internal: Cell<CommandQueueInternal>,
+    internal_swp: CommandQueueInternal,
 }
 
 struct CommandQueueInternal {
@@ -17,49 +20,61 @@ struct CommandQueueInternal {
 unsafe impl Sync for CommandQueue {}
 
 impl CommandQueueInternal {
-    const fn empty() -> UnsafeCell<CommandQueueInternal> {
-        UnsafeCell::new(Self {
+    const fn empty_cell() -> Cell<CommandQueueInternal> {
+        Cell::new(Self::empty())
+    }
+    const fn empty() -> CommandQueueInternal {
+        Self {
             sender: None,
             receiver: None,
-        })
+        }
+    }
+}
+
+impl From<(Sender<GameCommand>, Receiver<GameCommand>)> for CommandQueueInternal {
+    fn from(value: (Sender<GameCommand>, Receiver<GameCommand>)) -> Self {
+        CommandQueueInternal {
+            sender: Some(value.0),
+            receiver: Some(value.1),
+        }
     }
 }
 
 impl CommandQueue {
     pub fn init(&self) {
-        let (sender, receiver) = std::sync::mpsc::channel();
-        unsafe {
-            let mut internal = self.internal.get().read();
-            internal.sender = Some(sender);
-            internal.receiver = Some(receiver)
-        }
+        let new = std::sync::mpsc::channel().into();
+        self.internal.replace(new);
     }
     pub const fn empty() -> CommandQueue {
         Self {
-            internal: CommandQueueInternal::empty(),
+            internal: CommandQueueInternal::empty_cell(),
+            internal_swp: CommandQueueInternal {
+                sender: None,
+                receiver: None,
+            },
         }
     }
     pub fn read(&self) -> Option<GameCommand> {
-        unsafe {
-            let internal = self.internal.get().read();
-            if let Some(recv) = internal.receiver
-                && let Ok(command) = recv.try_recv()
-            {
-                Some(command)
-            } else {
-                None
-            }
-        }
+        let value = self.internal.replace(CommandQueueInternal::empty());
+        let ret = if let Some(recv) = &value.receiver
+            && let Ok(command) = recv.try_recv()
+        {
+            Some(command)
+        } else {
+            None
+        };
+        self.internal.replace(value);
+        ret
     }
     pub fn write(&self, command: GameCommand) -> Result<(), CommandQueueError> {
-        unsafe {
-            let internal = self.internal.get().read();
-            if let Some(sndr) = internal.sender {
-                Ok(sndr.send(command)?)
-            } else {
-                Err(CommandQueueError::NoSender)
-            }
-        }
+        let value = self.internal.replace(CommandQueueInternal::empty());
+        let ret = if let Some(sndr) = &value.sender {
+            Ok(sndr.send(command)?)
+        } else {
+            Err(CommandQueueError::NoSender)
+        };
+        self.internal.replace(value);
+        ret
     }
 }
 
@@ -81,5 +96,6 @@ pub enum GameCommand {
     // drop **all** the game data, entities, classes, presets and more :)
     DropData,
     QuitGame,
-    None,
+    ChangeFocus(FocusTarget),
+    InterfaceMenu(&'static str),
 }

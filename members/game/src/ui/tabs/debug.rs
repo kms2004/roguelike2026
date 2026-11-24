@@ -113,20 +113,17 @@ impl TabDebug {
             self.selection = (self.options.len() - 1).min(self.selection + 1);
         }
     }
-    pub fn run_option(
-        &mut self,
-        world_ref: &mut WorldRef,
-        log: &mut Log,
-        camera: &mut Camera,
-        flow: &mut FocusTarget,
-    ) {
+    pub fn run_option(&mut self, world_ref: &mut WorldRef, log: &mut Log, camera: &mut Camera) {
         match self.selection.into() {
             TabDebugOptions::WriteMessage => {
                 log.push_message(read_line());
             }
             TabDebugOptions::Teleport => {
                 world_ref.set_callback(camera.pos() + HALF_CENTER, TeleportCallback {}.into_ref());
-                *flow = FocusTarget::MapSelection
+                log.push_message(format!(
+                    "{:?}",
+                    COMMAND_QUEUE.write(FocusTarget::MapSelection.into())
+                ));
             }
             TabDebugOptions::ShowLoaded => self.is_inside = true,
             TabDebugOptions::PlaceObject => {
@@ -138,7 +135,7 @@ impl TabDebug {
                         }
                         .into_ref(),
                     );
-                    *flow = FocusTarget::MapSelection
+                    _ = COMMAND_QUEUE.write(FocusTarget::MapSelection.into());
                 } else {
                     self.is_inside = true;
                 }
@@ -152,7 +149,7 @@ impl TabDebug {
                         }
                         .into_ref(),
                     );
-                    *flow = FocusTarget::MapSelection
+                    _ = COMMAND_QUEUE.write(FocusTarget::MapSelection.into());
                 } else {
                     self.is_inside = true;
                 }
@@ -164,11 +161,11 @@ impl TabDebug {
                 }
             },
             TabDebugOptions::DropData => {
-                COMMAND_QUEUE.write(GameCommand::DropData);
+                _ = COMMAND_QUEUE.write(GameCommand::DropData);
             }
             TabDebugOptions::RemoveAt => {
                 world_ref.set_callback(camera.pos() + HALF_CENTER, RemoveAtCallback {}.into_ref());
-                *flow = FocusTarget::MapSelection
+                _ = COMMAND_QUEUE.write(FocusTarget::MapSelection.into());
             }
             TabDebugOptions::GiveItem => {
                 if self.is_inside {
@@ -244,7 +241,6 @@ impl InterfaceTab for TabDebug {
         world: &mut WorldRef,
         log: &mut Log,
         camera: &mut Camera,
-        flow: &mut FocusTarget,
     ) -> bool {
         match key {
             b'w' => self.selection_up(),
@@ -258,7 +254,7 @@ impl InterfaceTab for TabDebug {
                 }
             }
             b'e' => {
-                self.run_option(world, log, camera, flow);
+                self.run_option(world, log, camera);
             }
             _ => (),
         }
