@@ -209,6 +209,7 @@ impl Window {
                 GameCommand::InterfaceMenu(menu_str) => self.interface.select_by_name(menu_str),
             }
         }
+        self.interface.update();
         // println!(">> {}", buffer[0]);
     }
     pub fn drop_data(&mut self) {

@@ -66,7 +66,7 @@ impl InterfaceTab for InventoryTab {
     }
     fn update(&mut self) {
         if let Some(inv) = self.get_inventory() {
-            self.selection = self.selection.max(inv.borrow().len() - 1);
+            self.selection = self.selection.min(inv.borrow().len() - 1);
         }
     }
     fn write_buffer(&self, ui_buffer: &mut Buffer) {
