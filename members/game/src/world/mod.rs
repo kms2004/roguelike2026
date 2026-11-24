@@ -1,7 +1,9 @@
 mod element_map;
+mod map;
 mod selector;
 mod world_interface;
 
+pub use map::*;
 pub use selector::*;
 pub use world_interface::*;
 
@@ -20,118 +22,14 @@ pub type WorldRef = Rc<RefCell<World>>;
 #[derive(Default, Debug)]
 pub struct World {
     pub player: Option<EntityRef>,
-    pub environment: Vec<EnvRef>,
-    pub entities: Vec<EntityRef>,
-    // pub items: Vec<ItemRef>,
+    pub map: MapRef,
+    // TODO: Can I remove it
     pub item_counter: usize,
     // pub log: GameDialogue,
     // pub descriptions: Vec<DescRef>,
-    pub selector: AreaSelector,
+    pub area_selector: AreaSelector,
+    pub invtab_selector: InvTabSelector,
     pub data: GameDataRef,
-}
-
-impl World {
-    pub fn entity_push(&mut self, entity: EntityRef) -> Result<(), PlaceingError> {
-        // cannot insert with entity or environment object already there
-        if self
-            .entities
-            .iter()
-            .any(|x| x.get_pos() == entity.get_pos())
-            || self
-                .environment
-                .iter()
-                .any(|x| x.get_pos() == entity.get_pos())
-        {
-            return Err(PlaceingError::PositionTaken);
-        }
-        self.entities.push(entity);
-        Ok(())
-    }
-    pub fn entity_remat(&mut self, pos: Vec2) -> Result<(), NotFound> {
-        match self
-            .entities
-            .iter()
-            .enumerate()
-            .find(|(_, entity)| entity.get_pos() == pos)
-        {
-            Some((index, _)) => {
-                self.entities.remove(index);
-                Ok(())
-            }
-            None => Err(NotFound),
-        }
-    }
-
-    pub fn env_remat(&mut self, pos: Vec2) -> Result<(), NotFound> {
-        match self
-            .environment
-            .iter()
-            .enumerate()
-            .find(|(_, object)| object.get_pos() == pos)
-        {
-            Some((index, _)) => {
-                self.environment.remove(index);
-                Ok(())
-            }
-            None => Err(NotFound),
-        }
-    }
-
-    pub fn find_entity_at(&self, pos: Vec2) -> Option<&EntityRef> {
-        self.entities
-            .iter()
-            .find(|entity| entity.borrow().get_pos() == pos)
-    }
-    pub fn find_env_at(&self, pos: Vec2) -> Option<&EnvRef> {
-        self.environment
-            .iter()
-            .find(|entity| entity.get_pos() == pos)
-    }
-    pub fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, log: &mut Log) {
-        let mut new_pos = entity_ref.borrow().get_pos();
-        new_pos.0 += v.0;
-        new_pos.1 += v.1;
-        if let Some(env_element) = self.find_env_at(new_pos)
-            && !env_element.borrow_mut().on_interact(entity_ref, true, log)
-        {
-            return;
-        }
-        // TODO: Entity Interaction
-        *entity_ref.borrow_mut().get_pos_mut() = new_pos;
-    }
-    /// assume normal vector for dir
-    pub fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, log: &mut Log) {
-        if let Some(object) = self.find_env_at(entity_ref.get_pos() + dir) {
-            object.borrow_mut().on_interact(entity_ref, false, log);
-        } else {
-            log.push_message("nothing to interact with");
-        }
-    }
-    pub fn push_into_buffer(
-        visuals: &[impl Visual],
-        buffer: &mut MutexGuard<'_, [(char, ColourDouble)]>,
-        processed: &mut u8,
-        updates: &mut u8,
-        camera: &mut Camera,
-        highlights: &[Vec2],
-    ) {
-        visuals.iter().for_each(|object| {
-            *processed += 1;
-            if let Some(index) = object.get_index(camera.pos())
-                && let Some(spot) = buffer.get_mut(index as usize)
-            {
-                *updates += 1;
-                *spot = (object.get_char(), object.get_colour());
-            }
-        });
-        highlights.iter().for_each(|pos| {
-            if let Some(index) = pos.get_index(camera.pos())
-                && let Some(spot) = buffer.get_mut(index as usize)
-            {
-                spot.1 = spot.1.with_bg(Colour::Green)
-            }
-        });
-    }
 }
 
 pub enum Direction {

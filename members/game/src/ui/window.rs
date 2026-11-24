@@ -3,6 +3,7 @@ use crate::{
 };
 use std::{
     io::{Read, Write},
+    sync::MutexGuard,
     thread::sleep,
     time::Duration,
 };
@@ -48,18 +49,17 @@ impl Window {
         self.world_ref.set_player(ent_ref);
     }
     pub fn nominate_player(&mut self, index: usize) {
-        let world = self.world_ref.borrow();
-        let player = if let Some(entity) = world.entities.get(index) {
+        // let world = self.world_ref.borrow();
+        let player = if let Some(entity) = self.world_ref.get_entity(index) {
             entity.clone()
         } else {
             return;
         };
         // explicitly drop to release self
-        drop(world);
         self.set_player(&player);
         self.camera.center(player.get_pos());
     }
-    pub fn add_entity(&mut self, entity: EntityRef) -> Result<(), PlaceingError> {
+    pub fn add_entity(&mut self, entity: EntityRef) -> Result<(), PlacingError> {
         self.world_ref.entity_push(entity)?;
         self.world_buffer.update();
         Ok(())
@@ -68,7 +68,7 @@ impl Window {
         &mut self,
         env_key: EnvKey,
         pos: impl Into<Vec2>,
-    ) -> Result<(), PlaceingError> {
+    ) -> Result<(), PlacingError> {
         self.world_ref.env_insert(env_key, pos, false)?;
         self.world_buffer.update();
         Ok(())
@@ -86,6 +86,32 @@ impl Window {
         self.camera.center(center);
         self.world_buffer.update();
     }
+
+    fn push_into_buffer(
+        visuals: &[impl Visual],
+        buffer: &mut MutexGuard<'_, [(char, ColourDouble)]>,
+        processed: &mut u8,
+        updates: &mut u8,
+        camera: &mut Camera,
+        highlights: &[Vec2],
+    ) {
+        visuals.iter().for_each(|object| {
+            *processed += 1;
+            if let Some(index) = object.get_index(camera.pos())
+                && let Some(spot) = buffer.get_mut(index as usize)
+            {
+                *updates += 1;
+                *spot = (object.get_char(), object.get_colour());
+            }
+        });
+        highlights.iter().for_each(|pos| {
+            if let Some(index) = pos.get_index(camera.pos())
+                && let Some(spot) = buffer.get_mut(index as usize)
+            {
+                spot.1 = spot.1.with_bg(Colour::Green)
+            }
+        });
+    }
     pub fn draw(&mut self) {
         let mut updates = 0;
         let mut processed = 0;
@@ -95,19 +121,19 @@ impl Window {
         self.ui_buffer.clear();
         let mut highlights = Vec::new();
         if self.focus_target == FocusTarget::MapSelection {
-            highlights.push(world.selector.pos)
+            highlights.push(world.area_selector.pos)
         }
         if let Ok(mut buffer) = self.world_buffer.lock() {
-            World::push_into_buffer(
-                &world.environment,
+            Window::push_into_buffer(
+                &world.map.borrow().environment,
                 &mut buffer,
                 &mut processed,
                 &mut updates,
                 &mut self.camera,
                 &highlights,
             );
-            World::push_into_buffer(
-                &world.entities,
+            Window::push_into_buffer(
+                &world.map.borrow().entities,
                 &mut buffer,
                 &mut processed,
                 &mut updates,

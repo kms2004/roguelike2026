@@ -18,7 +18,7 @@ pub struct EnvironmentPreset {
 }
 
 #[derive(Debug)]
-pub enum PlaceingError {
+pub enum PlacingError {
     PositionTaken,
     ParameterError,
     PresetNotFound,
@@ -123,14 +123,14 @@ impl IndexElement<EnvironmentPreset> {
         &self,
         pos: impl Into<Vec2>,
         world_ref: &WorldRef,
-    ) -> Result<EnvRef, PlaceingError> {
+    ) -> Result<EnvRef, PlacingError> {
         let pos = pos.into();
         Ok(match self.object.kind {
             EnvKind::Wall => {
                 if let Some(char) = self.object.chars.get(0) {
                     Wall::new(pos, *char, self.object.colour).into_ref()
                 } else {
-                    return Err(PlaceingError::ParameterError);
+                    return Err(PlacingError::ParameterError);
                 }
             }
             EnvKind::Door => {
@@ -139,7 +139,7 @@ impl IndexElement<EnvironmentPreset> {
                 {
                     Door::new(pos).set_chars([*char0, *char1]).into_ref()
                 } else {
-                    return Err(PlaceingError::ParameterError);
+                    return Err(PlacingError::ParameterError);
                 }
             }
             EnvKind::Chest => {
@@ -149,7 +149,7 @@ impl IndexElement<EnvironmentPreset> {
                 {
                     Chest::new(pos, *char, self.object.colour, inv_ref).into_ref()
                 } else {
-                    return Err(PlaceingError::ParameterError);
+                    return Err(PlacingError::ParameterError);
                 }
             }
         })

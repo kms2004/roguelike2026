@@ -3,6 +3,12 @@ use crate::prelude::*;
 pub trait WorldInterface: EntityInterface + EnvironmentInterface + ItemInterface {
     fn set_player(&mut self, player: &EntityRef);
     fn get_player(&self) -> Option<EntityRef>;
+    fn get_player_inventory(&self) -> Option<InvRef> {
+        match self.get_player() {
+            Some(player) => player.get_inventory(),
+            None => None,
+        }
+    }
     fn get_selector_pos(&self) -> Vec2;
     fn get_selector_callback(&self) -> Option<SelectorCallbackRef>;
     fn set_callback(&mut self, pos: impl Into<Vec2>, callback: SelectorCallbackRef);
@@ -16,16 +22,16 @@ impl WorldInterface for WorldRef {
         self.borrow_mut().player = Some(player.clone());
     }
     fn get_selector_pos(&self) -> Vec2 {
-        self.borrow().selector.pos
+        self.borrow().area_selector.pos
     }
 
     fn get_selector_callback(&self) -> Option<SelectorCallbackRef> {
-        self.borrow().selector.callback()
+        self.borrow().area_selector.callback()
     }
 
     fn set_callback(&mut self, pos: impl Into<Vec2>, callback: SelectorCallbackRef) {
         self.borrow_mut()
-            .selector
+            .area_selector
             .reset(pos.into())
             .set_callback(callback);
     }
@@ -36,10 +42,10 @@ impl WorldInterface for WorldRef {
             Err(err) => {
                 match err {
                     MapOccupier::EnvObject(index) => {
-                        self.borrow_mut().environment.remove(index);
+                        self.borrow_mut().map.borrow_mut().environment.remove(index);
                     }
                     MapOccupier::Entitiy(index) => {
-                        self.borrow_mut().entities.remove(index);
+                        self.borrow_mut().map.borrow_mut().entities.remove(index);
                     }
                 }
                 Ok(())
@@ -50,6 +56,8 @@ impl WorldInterface for WorldRef {
         let pos = pos.into();
         let world = self.borrow_mut();
         if let Some((k, _)) = world
+            .map
+            .borrow_mut()
             .entities
             .iter()
             .enumerate()
@@ -58,6 +66,8 @@ impl WorldInterface for WorldRef {
             return Err(MapOccupier::Entitiy(k));
         }
         if let Some((k, _)) = world
+            .map
+            .borrow_mut()
             .environment
             .iter()
             .enumerate()

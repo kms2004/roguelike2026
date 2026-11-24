@@ -1,27 +1,26 @@
 use crate::prelude::*;
 
 pub trait EnvironmentInterface {
-    fn env_push(&mut self, env_ref: EnvRef) -> Result<(), PlaceingError>;
+    fn env_push(&mut self, env_ref: EnvRef) -> Result<(), PlacingError>;
     fn env_len(&self) -> usize;
     fn env_insert(
         &mut self,
         preset_index: EnvKey,
         pos: impl Into<Vec2>,
         force: bool,
-    ) -> Result<(), PlaceingError>;
-    fn env_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound>;
+    ) -> Result<(), PlacingError>;
 }
 
 impl EnvironmentInterface for WorldRef {
     fn env_len(&self) -> usize {
-        self.borrow().environment.len()
+        self.borrow().map.borrow().environment.len()
     }
-    fn env_push(&mut self, env_ref: EnvRef) -> Result<(), PlaceingError> {
+    fn env_push(&mut self, env_ref: EnvRef) -> Result<(), PlacingError> {
         // cannot insert with entity or environment object already there
         if self.position_free(env_ref.get_pos()).is_err() {
-            return Err(PlaceingError::PositionTaken);
+            return Err(PlacingError::PositionTaken);
         }
-        self.borrow_mut().environment.push(env_ref);
+        self.borrow_mut().map.borrow_mut().environment.push(env_ref);
         Ok(())
     }
 
@@ -30,7 +29,7 @@ impl EnvironmentInterface for WorldRef {
         preset_index: EnvKey,
         pos: impl Into<Vec2>,
         force: bool,
-    ) -> Result<(), PlaceingError> {
+    ) -> Result<(), PlacingError> {
         let pos = pos.into();
         let data_ref = self.borrow_mut().data.clone();
         let data = data_ref.borrow();
@@ -39,14 +38,10 @@ impl EnvironmentInterface for WorldRef {
             if force {
                 _ = self.free_space(pos);
             }
-            self.borrow_mut().environment.push(object);
+            self.borrow_mut().map.borrow_mut().environment.push(object);
             Ok(())
         } else {
-            Err(PlaceingError::PresetNotFound)
+            Err(PlacingError::PresetNotFound)
         }
-    }
-
-    fn env_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound> {
-        self.borrow_mut().env_remat(pos.into())
     }
 }

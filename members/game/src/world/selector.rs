@@ -60,3 +60,19 @@ pub type SelectorCallbackRef = Rc<RefCell<dyn SelectorCallback>>;
 pub trait SelectorCallback: std::fmt::Debug {
     fn call(&self, world: &mut WorldRef, player: &PlayerRef);
 }
+
+#[derive(Debug, Default)]
+pub enum InvTabSelector {
+    #[default]
+    Player,
+    Inventory(InvRef),
+}
+
+impl InvTabSelector {
+    pub fn get_inventory<'a>(&self, world_ref: &WorldRef) -> Option<InvRef> {
+        Some(match &self {
+            InvTabSelector::Player => world_ref.get_player_inventory()?,
+            InvTabSelector::Inventory(inv_ref) => inv_ref.clone(),
+        })
+    }
+}

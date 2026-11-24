@@ -37,7 +37,7 @@ impl FocusTarget {
             },
             FocusTarget::MapSelection => match key {
                 b'w' | b's' | b'd' | b'a' => {
-                    window.world_ref.borrow_mut().selector.pos += Direction::try_from(key)
+                    window.world_ref.borrow_mut().area_selector.pos += Direction::try_from(key)
                         .expect("Prior match shouldn't pass incompatible values")
                         .into();
                     window.center_camera(window.world_ref.get_selector_pos());
