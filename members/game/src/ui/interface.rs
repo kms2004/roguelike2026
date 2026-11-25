@@ -166,9 +166,5 @@ pub fn highlight_option(
     text: impl std::fmt::Display,
 ) {
     let pos = pos.into();
-    ui_buffer.push_text_colour(
-        pos,
-        &format!(" {}", text),
-        ColourDouble::from_bg(Colour::Green),
-    );
+    ui_buffer.push_text_colour(pos, &format!(" {}", text), SELECTION_BG);
 }

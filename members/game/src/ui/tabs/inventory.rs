@@ -4,6 +4,7 @@ pub struct InventoryTab {
     world_ref: WorldRef,
     selection: usize,
     is_foreign: bool,
+    show_details: bool,
 }
 
 impl std::default::Default for InventoryTab {
@@ -12,6 +13,7 @@ impl std::default::Default for InventoryTab {
             world_ref: Default::default(),
             selection: Default::default(),
             is_foreign: true,
+            show_details: false,
         }
     }
 }
@@ -42,6 +44,48 @@ impl InventoryTab {
             self.selection = (inventory.borrow().len() - 1).min(self.selection + 1);
         }
     }
+    pub fn item_details(&self, ui_buffer: &mut Buffer) {
+        if let Some(inv_ref) = self.get_inventory()
+            && let Some(item) = inv_ref.borrow().get_item(&self.selection)
+        {
+            let data_ref = self.world_ref.borrow().data.clone();
+            let item = item.item(&data_ref);
+            ui_buffer.push_text_colour((1, 1), &item.name, HIGHLIGHT_FG);
+            ui_buffer.push_text_colour(
+                (1, 2),
+                &item.get_category_name(),
+                Colour::BrightBlack.into(),
+            );
+        }
+    }
+    pub fn item_list(&self, ui_buffer: &mut Buffer) {
+        let inventory_ref = if let Some(inventory_ref) = self.get_inventory() {
+            inventory_ref
+        } else {
+            ui_buffer.push_text((0, 1), "no player or inventory");
+            return;
+        };
+        let data_ref = self.world_ref.borrow().data.clone();
+        let item_collection = ItemCollection::new(data_ref, inventory_ref);
+        scrollable_list::draw_scrollable_list(
+            ui_buffer,
+            item_collection,
+            self.selection,
+            HEIGHT as usize,
+            (0, 1),
+        );
+    }
+    pub fn select_details(&mut self) {
+        if self.show_details {
+            self.show_details = false;
+        } else {
+            if let Some(inv_ref) = self.get_inventory()
+                && inv_ref.borrow().len() > 0
+            {
+                self.show_details = true;
+            }
+        }
+    }
 }
 
 impl InterfaceTab for InventoryTab {
@@ -58,6 +102,7 @@ impl InterfaceTab for InventoryTab {
     ) -> bool {
         match key {
             b'q' => return true,
+            b'i' => self.select_details(),
             b'w' => self.selection_up(),
             b's' => self.selection_down(),
             _ => (),
@@ -76,20 +121,10 @@ impl InterfaceTab for InventoryTab {
         } else {
             ui_buffer.push_text((10, 0), "PLAYER");
         };
-        let inventory_ref = if let Some(inventory_ref) = self.get_inventory() {
-            inventory_ref
+        if self.show_details {
+            self.item_details(ui_buffer);
         } else {
-            ui_buffer.push_text((0, 1), "no player or inventory");
-            return;
-        };
-        let data_ref = self.world_ref.borrow().data.clone();
-        let item_collection = ItemCollection::new(data_ref, inventory_ref);
-        scrollable_list::draw_scrollable_list(
-            ui_buffer,
-            item_collection,
-            self.selection,
-            HEIGHT as usize,
-            (0, 1),
-        );
+            self.item_list(ui_buffer);
+        }
     }
 }

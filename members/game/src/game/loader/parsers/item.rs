@@ -1,5 +1,8 @@
 use crate::prelude::*;
 
+pub struct ItemTag;
+pub struct ItemCategoryName;
+
 impl GameDataParsing for Item {
     fn parse(
         loader: &mut GameData,
@@ -15,6 +18,7 @@ impl GameDataParsing for Item {
         match *param {
             "name" => Name::parse(loader, loading_state, line, line_nr),
             "category" => ItemCategory::parse(loader, loading_state, line, line_nr),
+            "tags" => ItemTag::parse(loader, loading_state, line, line_nr),
             _ => Err(LoadingError::UnknownParameter(param.to_string(), line_nr)),
         }
     }
@@ -27,8 +31,18 @@ impl GameDataParsing for ItemCategory {
         line: &[&str],
         line_nr: usize,
     ) -> Result<(), LoadingError> {
-        if line.len() != 2 {
+        if line.len() < 2 {
             return Err(LoadingError::WrongArgumentCount("Item's category", line_nr));
+        }
+        // subcategory name
+        if line.len() > 2 {
+            let data = line
+                .iter()
+                .skip(2)
+                .copied()
+                .collect::<Vec<&str>>()
+                .join(" ");
+            loader.items.tmp.category_name = Some(data);
         }
         if let Ok(kind) = line.get(1).unwrap().to_lowercase().try_into() {
             loader.items.tmp.set_category(kind);
@@ -36,5 +50,29 @@ impl GameDataParsing for ItemCategory {
         } else {
             return Err(LoadingError::FailedParsing("Item's category", line_nr));
         }
+    }
+}
+
+impl GameDataParsing for ItemTag {
+    fn parse(
+        loader: &mut GameData,
+        _loading_state: &mut LoadingState,
+        line: &[&str],
+        line_nr: usize,
+    ) -> Result<(), LoadingError> {
+        if line.len() != 2 {
+            return Err(LoadingError::WrongArgumentCount("Item's tags", line_nr));
+        }
+        // keep stuff as first_tag:second_tag:third_tag
+        // if empty => (first_tag)
+        // else => first_tag(:second_tag)
+        let tag = line.get(1).unwrap();
+        if loader.items.tmp.tag.is_empty() {
+            loader.items.tmp.tag.push_str(tag);
+        } else {
+            loader.items.tmp.tag.push_str(":");
+            loader.items.tmp.tag.push_str(tag);
+        }
+        Ok(())
     }
 }

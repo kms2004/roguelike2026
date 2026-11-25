@@ -32,6 +32,9 @@ pub(crate) const HALF_CENTER: Vec2 = Vec2(WIDTH.strict_div(2), HEIGHT.strict_div
 pub(crate) const SLOW: bool = false;
 pub(crate) const DEFAULT_FG: Colour = Colour::White;
 pub(crate) const DEFAULT_BG: Colour = Colour::Black;
+pub(crate) const HIGHLIGHT: Colour = Colour::Green;
+pub(crate) const HIGHLIGHT_FG: ColourDouble = ColourDouble::new(HIGHLIGHT, DEFAULT_BG);
+pub(crate) const SELECTION_BG: ColourDouble = ColourDouble::from_bg(HIGHLIGHT);
 
 // pub(crate) const ARROW_UP: u8 = 65;
 // pub(crate) const ARROW_DOWN: u8 = 66;

@@ -5,6 +5,8 @@ use crate::prelude::*;
 pub struct Item {
     pub name: String,
     pub category: ItemCategory,
+    pub category_name: Option<String>,
+    pub tag: String,
 }
 
 impl Item {
@@ -25,6 +27,12 @@ impl Item {
     pub fn set_category(&mut self, category: ItemCategory) {
         self.category = category;
     }
+    pub fn get_category_name(&self) -> String {
+        match &self.category_name {
+            Some(string) => string.to_owned(),
+            None => self.category.to_string(),
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -37,6 +45,25 @@ pub enum ItemCategory {
     Consumable(Vec<StatEffect>),
     Equip(EquipTarget),
     Tool,
+}
+
+impl std::fmt::Display for ItemCategory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_fmt(core::format_args!(
+            "{}",
+            match &self {
+                ItemCategory::Consumable(_) => "consumable",
+                ItemCategory::Equip(equip_target) => match equip_target {
+                    EquipTarget::Head => "helmet",
+                    EquipTarget::Torso => "chestplate",
+                    EquipTarget::Legs => "leggings",
+                    EquipTarget::Feet => "boots",
+                    EquipTarget::Hands => "gloves",
+                },
+                ItemCategory::Tool => "Tool",
+            }
+        ))
+    }
 }
 
 #[derive(Debug, Clone)]

@@ -108,13 +108,13 @@ impl ColourDouble {
     pub const fn new(fg: Colour, bg: Colour) -> Self {
         ColourDouble { fg, bg }
     }
-    pub fn from_bg(colour: Colour) -> ColourDouble {
+    pub const fn from_bg(colour: Colour) -> ColourDouble {
         ColourDouble {
             fg: Colour::White,
             bg: colour,
         }
     }
-    pub fn with_bg(&self, bg: Colour) -> ColourDouble {
+    pub const fn with_bg(&self, bg: Colour) -> ColourDouble {
         let mut ret = *self;
         ret.bg = bg;
         ret
