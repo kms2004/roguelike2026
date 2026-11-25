@@ -27,6 +27,9 @@ impl PlayerControls {
     pub fn set_player(&mut self, player: &EntityRef) {
         self.player = Some(player.clone());
     }
+    pub fn get_player_mut(&mut self) -> &mut Option<EntityRef> {
+        &mut self.player
+    }
     pub fn get_player(&self) -> &Option<EntityRef> {
         &self.player
     }

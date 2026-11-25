@@ -10,18 +10,11 @@ mod prelude;
 mod ui;
 mod world;
 
-fn main() {
-    random_init();
-    COMMAND_QUEUE.init();
-    let mut window = Window::new();
-    if let Err(err) = window.world_ref.load_file(DATA_PATH) {
-        println!("{:?}", err)
+fn main() -> Result<(), ()> {
+    let mut window = init_game()?;
+    if let Some(player) = window.player_controls.get_player_mut() {
+        fill_example(&mut window.world_ref, player);
     }
-    let mut player = player_struct().into_ref();
-    fill_example(&mut window.world_ref, &mut player);
-    window
-        .add_entity(player)
-        .expect("Failed to add player in a predefined manner");
-    window.nominate_player(0);
     window.run();
+    Ok(())
 }

@@ -20,7 +20,7 @@ pub(crate) const WIDTH: i32 = 48;
 // height of the viewport
 pub(crate) const HEIGHT: i32 = 16;
 // height of the log section (below viewport) log due way it's limited in
-pub(crate) const LOG_HEIGHT: usize = 5;
+pub(crate) const LOG_HEIGHT: usize = 8;
 
 // loading
 pub(crate) const DATA_PATH: &str = "./data/base/modules.txt";
@@ -66,4 +66,20 @@ pub fn read_line() -> String {
     buf.strip_suffix("\n")
         .expect("newline without \n...")
         .to_owned()
+}
+
+pub fn init_game() -> Result<Window, ()> {
+    random_init();
+    COMMAND_QUEUE.init();
+    let mut window = Window::new();
+    if let Err(err) = window.world_ref.load_file(DATA_PATH) {
+        println!("{:?}", err);
+        return Err(());
+    }
+    let mut player = player_struct().into_ref();
+    window
+        .add_entity(player)
+        .expect("Failed to add player in a predefined manner");
+    window.nominate_player(0);
+    Ok(window)
 }

@@ -1,5 +1,7 @@
-.entity base/goblin
+.entity base/goblin_scout
 name eng Goblin
+//race base/goblin
+//equip tool 
 char G
 colour brightgreen :default
 

@@ -22,7 +22,7 @@ impl Buffer {
         Self::new_buffer::<N>()
     }
     pub fn ui_buffer() -> Buffer {
-        const N: usize = (WIDTH / 2 * HEIGHT) as usize;
+        const N: usize = (WIDTH * HEIGHT) as usize;
         Self::new_buffer::<N>()
     }
     pub fn update(&mut self) {
