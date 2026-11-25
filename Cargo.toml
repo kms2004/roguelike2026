@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["members/game","members/chelper"]
+members = ["members/game","members/chelper", "members/macros"]
 default-members = ["members/game"]
 
 [profile.release]

@@ -6,6 +6,7 @@ default-run = "main"
 
 [dependencies]
 chelper = {path="../chelper"}
+macros = {path="../macros"}
 
 # [[bin]]
 # name="build-rs"

@@ -13,8 +13,8 @@ pub struct Map {
 pub trait MapInterface {
     fn get_entity(&self, index: usize) -> Option<EntityRef>;
     fn entity_push(&mut self, entity: EntityRef) -> Result<(), PlacingError>;
-    fn entity_remat(&mut self, pos: Vec2) -> Result<(), NotFound>;
-    fn env_remat(&mut self, pos: Vec2) -> Result<(), NotFound>;
+    fn entity_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound>;
+    fn env_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound>;
     fn find_entity_at(&self, pos: Vec2) -> Option<EntityRef>;
     fn find_env_at(&self, pos: Vec2) -> Option<EnvRef>;
 }
@@ -75,7 +75,8 @@ impl MapInterface for Map {
         self.entities.push(entity);
         Ok(())
     }
-    fn entity_remat(&mut self, pos: Vec2) -> Result<(), NotFound> {
+    fn entity_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound> {
+        let pos = pos.into();
         match self
             .entities
             .iter()
@@ -90,7 +91,8 @@ impl MapInterface for Map {
         }
     }
 
-    fn env_remat(&mut self, pos: Vec2) -> Result<(), NotFound> {
+    fn env_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound> {
+        let pos = pos.into();
         match self
             .environment
             .iter()
@@ -131,11 +133,11 @@ impl MapInterface for WorldRef {
         self.borrow_mut().map.borrow_mut().entity_push(entity)
     }
 
-    fn entity_remat(&mut self, pos: Vec2) -> Result<(), NotFound> {
+    fn entity_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound> {
         self.borrow_mut().map.borrow_mut().entity_remat(pos)
     }
 
-    fn env_remat(&mut self, pos: Vec2) -> Result<(), NotFound> {
+    fn env_remat(&mut self, pos: impl Into<Vec2>) -> Result<(), NotFound> {
         self.borrow_mut().map.borrow_mut().env_remat(pos)
     }
 

@@ -13,6 +13,7 @@ pub struct Entity {
     char: char,
     colour: ColourDouble,
     inventory: Option<InvRef>,
+    statistics: GameStats,
 }
 
 impl std::default::Default for Entity {
@@ -24,6 +25,7 @@ impl std::default::Default for Entity {
             char: 'I',
             colour: Colour::White.into(),
             inventory: None,
+            statistics: GameStats::default(),
         }
     }
 }
