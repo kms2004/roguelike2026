@@ -56,15 +56,12 @@ impl GameDataParsing for Name {
         line: &[&str],
         line_nr: usize,
     ) -> Result<(), LoadingError> {
-        if line.len() < 3 {
+        if line.len() < 2 {
             return Err(LoadingError::WrongArgumentCount("Name", line_nr));
-        }
-        if loader.language != line.get(1).unwrap() {
-            return Ok(());
         }
         let data = line
             .iter()
-            .skip(2)
+            .skip(1)
             .copied()
             .collect::<Vec<&str>>()
             .join(" ");

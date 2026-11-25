@@ -1,7 +1,6 @@
 // advanced classes specific to given race
 
 .class base/dwarven_protector
-name pl Krasnoludzi Obrońca
 name eng Dwarven Protector
 req.class base/warrior
 req.race base/dwarf

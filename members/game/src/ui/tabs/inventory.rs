@@ -46,7 +46,7 @@ impl InventoryTab {
     }
     pub fn item_details(&self, ui_buffer: &mut Buffer) {
         if let Some(inv_ref) = self.get_inventory()
-            && let Some(item) = inv_ref.borrow().get_item(&self.selection)
+            && let Some(item) = inv_ref.borrow().get_item_ord(&self.selection)
         {
             let data_ref = self.world_ref.borrow().data.clone();
             let item = item.item(&data_ref);
@@ -56,6 +56,9 @@ impl InventoryTab {
                 &item.get_category_name(),
                 Colour::BrightBlack.into(),
             );
+        } else {
+            ui_buffer.push_text_colour((1, 1), "No data", HIGHLIGHT_ERR_BG);
+            ui_buffer.push_text((1, 2), &self.selection.to_string());
         }
     }
     pub fn item_list(&self, ui_buffer: &mut Buffer) {

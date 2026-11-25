@@ -1,17 +1,14 @@
 // base classes for the game
 
 .class base/warrior
-name pl Wojownik
 name eng Warrior
 skill 0 base/trained
 skill 1 base/steady_hand
 
 .skill base/trained
-name pl Trening
 name eng Trained
 
 .skill base/steady_hand
-name pl Pewna Ręka
 name eng Steady Hand
 
 

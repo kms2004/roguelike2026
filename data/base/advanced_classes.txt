@@ -2,17 +2,14 @@
 
 // advanced warrior
 .class base/swordmaster
-name pl Mistrz Miecza
-name eng Master Swordsman
+name Master Swordsman
 skill 0 base/efficient_footwork
 skill 0 base/heavy_cut
 req.class_max base/warrior
             
 .skill base/efficient_footwork
-name pl Uważny Krok
-name eng Efficient Footwork
+name Efficient Footwork
 
 .skill base/heavy_cut
-name pl Ciężkie Ostrze
-name eng Heavy Cut
+name Heavy Cut
  

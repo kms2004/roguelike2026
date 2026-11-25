@@ -1,5 +1,4 @@
 .entity base/goblin
-name pl Goblin
 name eng Goblin
 char G
 colour brightgreen :default

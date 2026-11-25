@@ -18,7 +18,7 @@ impl ItemCollection {
 
 impl super::OrderedNameCollection for ItemCollection {
     fn get_ordered(&mut self, key: &usize) -> Option<String> {
-        if let Some(item_stack) = self.inventory.borrow().get_ord(key) {
+        if let Some(item_stack) = self.inventory.borrow().get_item_ord(key) {
             Some(format!(
                 "{}x{}",
                 item_stack.amount(),

@@ -1,15 +1,19 @@
 .item base/lesser_health_potion
-name eng Lesser Health Potion
+name Lesser Health Potion
 category consumable Small Potion
 
 .item base/bread
-name eng Bread
+name Bread
 category consumable Simple Food
 
 .item base/mushroom
-name eng Mushroom
+name Mushroom
 category consumable Schoom
 
 .item base/iron_sword
-name eng Iron Sword
+name Iron Sword
 category tool Short Sword
+
+.item base/rusty_sword
+name Rusty Sword
+category tool Neglected Weapon

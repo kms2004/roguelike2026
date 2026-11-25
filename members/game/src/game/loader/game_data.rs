@@ -4,7 +4,7 @@ use crate::prelude::*;
 
 #[derive(Debug)]
 pub struct GameData {
-    pub language: GameLanguage,
+    // pub language: GameLanguage,
     pub classes: DataIndex<ClassKey, Class>,
     pub skills: DataIndex<SkillKey, Skill>,
     pub races: DataIndex<RaceKey, Race>,
@@ -22,7 +22,7 @@ impl std::default::Default for GameData {
         inventory.tmp = InventoryPreset::Empty;
         inventory.register("base/empty", 0);
         Self {
-            language: Default::default(),
+            // language: Default::default(),
             classes: Default::default(),
             skills: Default::default(),
             races: Default::default(),
@@ -103,12 +103,6 @@ impl GameData {
             }
             if line.starts_with(".") {
                 self.register(line_nr, &mode.1, &tmp_name);
-                if line.starts_with(".lang") {
-                    self.language = match line.strip_prefix(".lang").unwrap() {
-                        "pl" => GameLanguage::Polish,
-                        _ => GameLanguage::English,
-                    }
-                }
                 mode.1 = LoadingMode::set_mode(line, &mut tmp_name);
                 // println!("SET MODE={}", mode.1);
                 // reset tmp

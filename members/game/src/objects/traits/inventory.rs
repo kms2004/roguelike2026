@@ -47,8 +47,11 @@ impl InventoryStore {
     pub fn new() -> InventoryStore {
         InventoryStore { store: Vec::new() }
     }
-    pub fn get_ord(&self, index: &usize) -> Option<&ItemStack> {
+    pub fn get_item_ord(&self, index: &usize) -> Option<&ItemStack> {
         self.store.get(*index)
+    }
+    pub fn get_item_ord_mut(&mut self, index: &usize) -> Option<&mut ItemStack> {
+        self.store.get_mut(*index)
     }
     pub fn get_item(&self, item_key: &ItemKey) -> Option<&ItemStack> {
         self.store
