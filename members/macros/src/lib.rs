@@ -1,23 +1,8 @@
-use proc_macro::{Group, Ident, Literal, Punct, Span, TokenStream};
+use proc_macro::TokenStream;
 
 extern crate proc_macro;
 
-/*
-    Using struct name and first argument derive an add fo
-
-    impl std::ops::Add for T {
-        type Output = T;
-
-        fn add(self,rhs: Self) -> Self::Output {
-            T(self.0+rhs.0)
-        }
-
-    }
-
-*/
-#[proc_macro_derive(AutoOps_Ord)]
-pub fn auto_ops_ord(input: TokenStream) -> TokenStream {
-    let mut name = input.to_string();
+fn extract_name(mut name: String) -> String {
     if name.starts_with("pub") {
         name = name.strip_prefix("pub").unwrap().trim().to_string();
     }
@@ -31,7 +16,12 @@ pub fn auto_ops_ord(input: TokenStream) -> TokenStream {
         .trim()
         .to_string();
     let rem_from = name.find("(").unwrap();
-    name = name.split_at(rem_from).0.to_owned();
+    name.split_at(rem_from).0.to_owned()
+}
+
+#[proc_macro_derive(AddSub)]
+pub fn auto_add_sub(input: TokenStream) -> TokenStream {
+    let name = extract_name(input.to_string());
     "
 impl std::ops::Add for <Type> {
     type Output = <Type>;
@@ -55,6 +45,16 @@ impl std::ops::SubAssign for <Type> {
         self.0 -= rhs.0;
     }
 }
+"
+    .replace("<Type>", &name)
+    .parse()
+    .unwrap()
+}
+
+#[proc_macro_derive(OrdEq)]
+pub fn auto_ord_eq(input: TokenStream) -> TokenStream {
+    let name = extract_name(input.to_string());
+    "
 impl std::cmp::PartialEq for <Type> {
     fn eq(&self, other: &Self) -> bool {
         self.0 == other.0
@@ -70,7 +70,58 @@ impl std::cmp::Ord for <Type> {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.0.cmp(&other.0)
     }
+}
+"
+    .replace("<Type>", &name)
+    .parse()
+    .unwrap()
+}
+
+#[proc_macro_derive(MulDivi8)]
+pub fn auto_mul_div_i8(input: TokenStream) -> TokenStream {
+    let name = extract_name(input.to_string());
+    "
+impl std::ops::Mul<i8> for <Type> {
+    type Output = <Type>;
+
+    fn mul(self, rhs: i8) -> Self::Output {
+        <Type>(self.0 * rhs)
+    }
+}
+
+impl std::ops::MulAssign<i8> for <Type> {
+    fn mul_assign(&mut self, rhs: i8) {
+        self.0 *= rhs;
+    }
+}
+
+impl std::ops::Div<i8> for <Type> {
+    type Output = <Type>;
+
+    fn div(self, rhs: i8) -> Self::Output {
+        <Type>(self.0 / rhs)
+    }
+}
+
+impl std::ops::DivAssign<i8> for <Type> {
+    fn div_assign(&mut self, rhs: i8) {
+        self.0 /= rhs;
+    }
 }"
+    .replace("<Type>", &name)
+    .parse()
+    .unwrap()
+}
+
+#[proc_macro_derive(MinMaxi8)]
+pub fn auto_min_max(stream: TokenStream) -> TokenStream {
+    let name = extract_name(stream.to_string());
+    "
+    impl <Type> {
+        pub const MAX: <Type> = <Type>(i8::MAX);
+        pub const MIN: <Type> = <Type>(i8::MIN);
+    }
+    "
     .replace("<Type>", &name)
     .parse()
     .unwrap()

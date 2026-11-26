@@ -7,17 +7,17 @@
 
 use macros::*;
 
-#[derive(Debug, Clone, Copy, Default, AutoOps_Ord)]
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
 pub struct Health(pub i8);
-#[derive(Debug, Clone, Copy, Default, AutoOps_Ord)]
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
 pub struct Mana(pub i8);
-#[derive(Debug, Clone, Copy, Default, AutoOps_Ord)]
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
 pub struct Strength(pub i8);
-#[derive(Debug, Clone, Copy, Default, AutoOps_Ord)]
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
 pub struct Inteligence(pub i8);
-#[derive(Debug, Clone, Copy, Default, AutoOps_Ord)]
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
 pub struct Dexterity(pub i8);
-#[derive(Debug, Clone, Copy, Default, AutoOps_Ord)]
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
 pub struct Constitution(pub i8);
 
 #[derive(Clone, Debug, Default)]
@@ -47,9 +47,11 @@ pub enum StatEffect {
     /// health scaling + effects resistance
     Constitution(Constitution),
 }
+
 #[test]
 pub fn test_macros() {
-    let a = Health(1);
+    let a = Health(11);
     let b = Health(2);
     println!("{:?}+{:?}={:?}", a, b, a + b);
+    println!("{:?}/{:?}={:?}", a, 4, a / 4);
 }
