@@ -1,5 +1,6 @@
 #![allow(unused_imports)]
 use std::cell::UnsafeCell;
+use std::io::Write;
 use std::rc::Rc;
 
 pub use crate::colors::*;
@@ -69,6 +70,13 @@ pub fn read_line() -> String {
 }
 
 pub fn init_game() -> Result<Window, ()> {
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    unsafe {
+        handle_sigkill();
+    }
+    print!("\x1B[?1049h");
+    _ = std::io::stdout().lock().flush();
+
     random_init();
     COMMAND_QUEUE.init();
     let mut window = Window::new();
@@ -76,7 +84,7 @@ pub fn init_game() -> Result<Window, ()> {
         println!("{:?}", err);
         return Err(());
     }
-    let mut player = player_struct().into_ref();
+    let player = player_struct().into_ref();
     window
         .add_entity(player)
         .expect("Failed to add player in a predefined manner");

@@ -80,6 +80,7 @@ impl Window {
             self.draw();
             self.process();
         }
+        print!("\x1B[?1049l");
         unsafe { enable_canonical_mode() }
     }
     pub fn center_camera(&mut self, center: Vec2) {
@@ -140,7 +141,8 @@ impl Window {
                 &mut self.camera,
                 &highlights,
             );
-            print!("{esc}c", esc = 27 as char);
+            // print!("{esc}c", esc = 27 as char);
+            print!("\x1b[2J\x1b[0;0H");
             self.interface.write_buffer(&mut self.ui_buffer);
             if SLOW {
                 sleep(Duration::from_secs(1));
