@@ -77,34 +77,34 @@ impl std::cmp::Ord for <Type> {
     .unwrap()
 }
 
-#[proc_macro_derive(MulDivi8)]
-pub fn auto_mul_div_i8(input: TokenStream) -> TokenStream {
+#[proc_macro_derive(MulDivi16)]
+pub fn auto_mul_div_i16(input: TokenStream) -> TokenStream {
     let name = extract_name(input.to_string());
     "
-impl std::ops::Mul<i8> for <Type> {
+impl std::ops::Mul<i16> for <Type> {
     type Output = <Type>;
 
-    fn mul(self, rhs: i8) -> Self::Output {
+    fn mul(self, rhs: i16) -> Self::Output {
         <Type>(self.0 * rhs)
     }
 }
 
-impl std::ops::MulAssign<i8> for <Type> {
-    fn mul_assign(&mut self, rhs: i8) {
+impl std::ops::MulAssign<i16> for <Type> {
+    fn mul_assign(&mut self, rhs: i16) {
         self.0 *= rhs;
     }
 }
 
-impl std::ops::Div<i8> for <Type> {
+impl std::ops::Div<i16> for <Type> {
     type Output = <Type>;
 
-    fn div(self, rhs: i8) -> Self::Output {
+    fn div(self, rhs: i16) -> Self::Output {
         <Type>(self.0 / rhs)
     }
 }
 
-impl std::ops::DivAssign<i8> for <Type> {
-    fn div_assign(&mut self, rhs: i8) {
+impl std::ops::DivAssign<i16> for <Type> {
+    fn div_assign(&mut self, rhs: i16) {
         self.0 /= rhs;
     }
 }"
@@ -113,13 +113,13 @@ impl std::ops::DivAssign<i8> for <Type> {
     .unwrap()
 }
 
-#[proc_macro_derive(MinMaxi8)]
+#[proc_macro_derive(MinMaxi16)]
 pub fn auto_min_max(stream: TokenStream) -> TokenStream {
     let name = extract_name(stream.to_string());
     "
     impl <Type> {
-        pub const MAX: <Type> = <Type>(i8::MAX);
-        pub const MIN: <Type> = <Type>(i8::MIN);
+        pub const MAX: <Type> = <Type>(i16::MAX);
+        pub const MIN: <Type> = <Type>(i16::MIN);
     }
     "
     .replace("<Type>", &name)

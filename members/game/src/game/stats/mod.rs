@@ -7,21 +7,27 @@
 
 use macros::*;
 
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
-pub struct Health(pub i8);
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
-pub struct Mana(pub i8);
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
-pub struct Strength(pub i8);
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
-pub struct Inteligence(pub i8);
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
-pub struct Dexterity(pub i8);
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi8, OrdEq, MinMaxi8)]
-pub struct Constitution(pub i8);
+mod health;
+mod mana;
+
+use health::*;
+use mana::*;
+
+/// value assumed to be usually the maximum reached
+/// currently inspired directly by DnD's one
+const PROFILE_STAT_MAX: i16 = 20;
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Level(pub i16);
+
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi16, OrdEq, MinMaxi16)]
+pub struct Strength(pub i16);
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi16, OrdEq, MinMaxi16)]
+pub struct Dexterity(pub i16);
 
 #[derive(Clone, Debug, Default)]
 pub struct GameStats {
+    pub level: Level,
     pub health: Health,
     pub max_health: Health,
     pub mana: Mana,
