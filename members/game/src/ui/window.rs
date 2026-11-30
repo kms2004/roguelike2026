@@ -80,6 +80,7 @@ impl Window {
             self.draw();
             self.process();
         }
+        #[cfg(feature = "alternative_screen")]
         print!("\x1B[?1049l");
         unsafe { enable_canonical_mode() }
     }

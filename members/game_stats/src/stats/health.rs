@@ -3,17 +3,19 @@
    Health values scale with Constitution;
 */
 
-use crate::prelude::PROFILE_STAT_MAX;
+use crate::prelude::*;
 
 use super::*;
 
 pub const HEALTH_BASE: Health = Health(5);
 
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi16, OrdEq, MinMaxi16)]
-pub struct Health(pub i16);
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDiv, OrdEq, MinMax)]
+#[operation_type(StatValue)]
+pub struct Health(pub StatValue);
 
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi16, OrdEq, MinMaxi16)]
-pub struct Constitution(pub i16);
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDiv, OrdEq, MinMax)]
+#[operation_type(StatValue)]
+pub struct Constitution(pub StatValue);
 
 impl From<(Level, Constitution)> for Health {
     fn from(value: (Level, Constitution)) -> Self {

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::DiceSet;
+use crate::{DiceSet, DiceSetParseError};
 
 #[test]
 fn test_dice_add() {
@@ -56,4 +56,19 @@ fn test_dice_roll_2() {
     // if failure {
     //     panic!("not a linear distribution")
     // }
+}
+
+#[test]
+fn test_dice_from_str() -> Result<(), DiceSetParseError> {
+    let dice: DiceSet = "1".try_into()?;
+    println!("{:?}", dice);
+    let dice: DiceSet = "1d20".try_into()?;
+    println!("{:?}", dice);
+    let dice: DiceSet = "1+1d20".try_into()?;
+    println!("{:?}", dice);
+    let dice: DiceSet = "1+1d20+1d20".try_into()?;
+    println!("{:?}", dice);
+    let dice: DiceSet = "8+1d20+1d20+1d8+5d12+1d100".try_into()?;
+    println!("{:?}", dice);
+    Ok(())
 }

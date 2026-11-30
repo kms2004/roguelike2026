@@ -2,21 +2,31 @@ use proc_macro::TokenStream;
 
 extern crate proc_macro;
 
-fn extract_name(mut name: String) -> String {
-    if name.starts_with("pub") {
-        name = name.strip_prefix("pub").unwrap().trim().to_string();
-    }
-    if name.starts_with("(crate)") {
-        name = name.strip_prefix("(crate)").unwrap().trim().to_string();
-    }
-    name = name
-        .strip_prefix("struct")
-        .unwrap()
-        .to_owned()
-        .trim()
-        .to_string();
-    let rem_from = name.find("(").unwrap();
-    name.split_at(rem_from).0.to_owned()
+fn extract_name(text: String) -> String {
+    // panic!("{}", text);
+    let mut op_at = text.find("struct").expect("no struct");
+    let op = text.split_at(op_at).1.strip_prefix("struct").unwrap();
+    op_at = op.find("(").expect("definition doesn't have ( after name");
+    let op = op.split_at(op_at).0;
+    op.to_string()
+}
+
+fn extract_op(text: String) -> String {
+    // panic!("{}", name);
+    let mut op_at = text.find("#[operation_type(").expect("no operation_type");
+    let op = text
+        .split_at(op_at)
+        .1
+        .strip_prefix("#[operation_type(")
+        .unwrap();
+    op_at = op.find(")]").expect("operation type doesn't end correctly");
+    let op = op.split_at(op_at).0;
+    op.to_string()
+}
+
+#[proc_macro_attribute]
+pub fn operation_type(_attr: TokenStream, item: TokenStream) -> TokenStream {
+    item
 }
 
 #[proc_macro_derive(AddSub)]
@@ -77,52 +87,57 @@ impl std::cmp::Ord for <Type> {
     .unwrap()
 }
 
-#[proc_macro_derive(MulDivi16)]
-pub fn auto_mul_div_i16(input: TokenStream) -> TokenStream {
+#[proc_macro_derive(MulDiv, attributes(operation_type))]
+pub fn auto_mul_div(input: TokenStream) -> TokenStream {
+    let optype = extract_op(input.to_string());
     let name = extract_name(input.to_string());
     "
-impl std::ops::Mul<i16> for <Type> {
+impl std::ops::Mul<<OpType>> for <Type> {
     type Output = <Type>;
 
-    fn mul(self, rhs: i16) -> Self::Output {
+    fn mul(self, rhs: <OpType>) -> Self::Output {
         <Type>(self.0 * rhs)
     }
 }
 
-impl std::ops::MulAssign<i16> for <Type> {
-    fn mul_assign(&mut self, rhs: i16) {
+impl std::ops::MulAssign<<OpType>> for <Type> {
+    fn mul_assign(&mut self, rhs: <OpType>) {
         self.0 *= rhs;
     }
 }
 
-impl std::ops::Div<i16> for <Type> {
+impl std::ops::Div<<OpType>> for <Type> {
     type Output = <Type>;
 
-    fn div(self, rhs: i16) -> Self::Output {
+    fn div(self, rhs: <OpType>) -> Self::Output {
         <Type>(self.0 / rhs)
     }
 }
 
-impl std::ops::DivAssign<i16> for <Type> {
-    fn div_assign(&mut self, rhs: i16) {
+impl std::ops::DivAssign<<OpType>> for <Type> {
+    fn div_assign(&mut self, rhs: <OpType>) {
         self.0 /= rhs;
     }
 }"
     .replace("<Type>", &name)
+    .replace("<OpType>", &optype)
     .parse()
     .unwrap()
 }
 
-#[proc_macro_derive(MinMaxi16)]
+#[proc_macro_derive(MinMax, attributes(operation_type))]
 pub fn auto_min_max(stream: TokenStream) -> TokenStream {
+    let optype = extract_op(stream.to_string());
     let name = extract_name(stream.to_string());
+
     "
     impl <Type> {
-        pub const MAX: <Type> = <Type>(i16::MAX);
-        pub const MIN: <Type> = <Type>(i16::MIN);
+        pub const MAX: <Type> = <Type>(<OpType>::MAX);
+        pub const MIN: <Type> = <Type>(<OpType>::MIN);
     }
     "
     .replace("<Type>", &name)
+    .replace("<OpType>", &optype)
     .parse()
     .unwrap()
 }

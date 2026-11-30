@@ -76,6 +76,7 @@ pub fn init_game() -> Result<Window, ()> {
     unsafe {
         handle_sigint();
     }
+    #[cfg(feature = "alternative_screen")]
     print!("\x1B[?1049h");
     _ = std::io::stdout().lock().flush();
 

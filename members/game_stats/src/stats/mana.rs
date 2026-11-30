@@ -4,9 +4,12 @@
 
 */
 
-use super::*;
+use crate::prelude::*;
+use macros::*;
 
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi16, OrdEq, MinMaxi16)]
-pub struct Mana(pub i16);
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi16, OrdEq, MinMaxi16)]
-pub struct Inteligence(pub i16);
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDiv, OrdEq, MinMax)]
+#[operation_type(StatValue)]
+pub struct Mana(pub StatValue);
+#[derive(Debug, Clone, Copy, Default, AddSub, MulDiv, OrdEq, MinMax)]
+#[operation_type(StatValue)]
+pub struct Inteligence(pub StatValue);

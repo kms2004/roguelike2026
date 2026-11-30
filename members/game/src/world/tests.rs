@@ -24,7 +24,7 @@ pub fn test_world_manipulate_entity() {
 #[test]
 pub fn test_world_manipulate_environment() {
     let mut world = World::default().into_ref();
-    let env = Wall::new((1, 2), '#', ColourDouble::default()).into_ref();
+    let env = Wall::new((1, 1), '#', ColourDouble::default()).into_ref();
     assert!(world.env_push(env.clone()).is_ok());
     // cannot insert environment object with one already at given position
     assert!(world.env_push(env.clone()).is_err());

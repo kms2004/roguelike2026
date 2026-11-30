@@ -5,3 +5,6 @@ mako_log.out
 data_drop*
 members/*/.helix
 data/.helix
+*.log
+windows/*
+*.exe

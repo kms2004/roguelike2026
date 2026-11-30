@@ -1,41 +1,68 @@
 #[cfg(test)]
 mod test;
 
-use std::collections::HashMap;
+use std::{collections::HashMap, num::ParseIntError};
 
+use crate::prelude::*;
 use chelper::prelude::*;
 
 #[derive(Debug, Default, PartialEq)]
 pub struct DiceSet {
-    dice: HashMap<usize, usize>,
+    base: StatValue,
+    dice: HashMap<usize, StatValue>,
 }
 
 impl std::cmp::Eq for DiceSet {}
 
 impl DiceSet {
-    pub fn roll(&self) -> usize {
-        self.dice
-            .iter()
-            .map(|(dice_kind, dice_count)| {
-                dice_count
-                    + (0..*dice_count)
-                        .map(|_| random_usize() % dice_kind)
-                        .sum::<usize>()
-            })
-            .sum::<usize>()
+    pub fn roll(&self) -> StatValue {
+        self.base
+            + self
+                .dice
+                .iter()
+                .map(|(dice_kind, dice_count)| {
+                    dice_count
+                        + (0..*dice_count)
+                            .map(|_| (random() as StatValue) % (*dice_kind as StatValue))
+                            .sum::<StatValue>()
+                })
+                .sum::<StatValue>()
+    }
+    pub fn min(&self) -> StatValue {
+        self.base + self.dice.iter().map(|(_, v)| v).sum::<StatValue>()
+    }
+    pub fn max(&self) -> StatValue {
+        self.base
+            + self
+                .dice
+                .iter()
+                .map(|(k, v)| v * (*k as StatValue))
+                .sum::<StatValue>()
     }
 }
 
 impl std::ops::AddAssign for DiceSet {
     fn add_assign(&mut self, rhs: Self) {
+        self.base += rhs.base;
         self.dice.extend(rhs.dice);
     }
 }
 
-impl std::ops::Add<(usize, usize)> for DiceSet {
+impl std::ops::Add<StatValue> for DiceSet {
     type Output = DiceSet;
 
-    fn add(mut self, rhs: (usize, usize)) -> Self::Output {
+    fn add(mut self, rhs: StatValue) -> Self::Output {
+        self.base += rhs;
+        self
+    }
+}
+
+pub type DicePair = (usize, StatValue);
+
+impl std::ops::Add<DicePair> for DiceSet {
+    type Output = DiceSet;
+
+    fn add(mut self, rhs: DicePair) -> Self::Output {
         match self.dice.get_mut(&rhs.0) {
             Some(v) => *v += rhs.1,
             None => _ = self.dice.insert(rhs.0, rhs.1),
@@ -44,8 +71,64 @@ impl std::ops::Add<(usize, usize)> for DiceSet {
     }
 }
 
-impl From<(usize, usize)> for DiceSet {
-    fn from(value: (usize, usize)) -> Self {
+impl std::ops::AddAssign<DicePair> for DiceSet {
+    fn add_assign(&mut self, rhs: DicePair) {
+        match self.dice.get_mut(&rhs.0) {
+            Some(v) => *v += rhs.1,
+            None => _ = self.dice.insert(rhs.0, rhs.1),
+        };
+    }
+}
+
+impl From<DicePair> for DiceSet {
+    fn from(value: DicePair) -> Self {
         DiceSet::default() + value
+    }
+}
+
+#[derive(Debug)]
+pub enum DiceSetParseError {
+    BaseInWrongPos,
+    ParseIntError(ParseIntError),
+    NonNumberAtPos(usize),
+}
+
+impl From<ParseIntError> for DiceSetParseError {
+    fn from(value: ParseIntError) -> Self {
+        DiceSetParseError::ParseIntError(value)
+    }
+}
+
+impl TryFrom<&str> for DiceSet {
+    type Error = DiceSetParseError;
+
+    /// (A| ) (+ BdC)*
+    /// where (A| ) is either some number A or nothing
+    /// (+ BdC)* is some amount of
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        // trim white spaces
+        let trimmed = value.replace(" ", "");
+        let mut diceset = DiceSet::default();
+        trimmed.split("+").enumerate().try_for_each(|(i, x)| {
+            if x.contains("d") {
+                // parse a dice
+                let mut a = x.split("d");
+                if let Some(amount_str) = a.next()
+                    && let Some(value_str) = a.next()
+                    && let Ok(amount) = amount_str.parse::<StatValue>()
+                    && let Ok(value) = value_str.parse::<usize>()
+                {
+                    diceset += (value, amount);
+                }
+                Ok(())
+            } else if i == 0 {
+                // parse a constant
+                diceset.base = x.parse::<StatValue>()?;
+                Ok(())
+            } else {
+                Err(DiceSetParseError::BaseInWrongPos)
+            }
+        })?;
+        Ok(diceset)
     }
 }
