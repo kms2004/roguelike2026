@@ -3,6 +3,8 @@
    Health values scale with Constitution;
 */
 
+use crate::game::PROFILE_STAT_MAX;
+
 use super::*;
 
 pub const HEALTH_BASE: Health = Health(5);

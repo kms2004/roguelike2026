@@ -7,23 +7,16 @@
 
 use macros::*;
 
+mod combat;
 mod health;
 mod mana;
 
+use combat::*;
 use health::*;
 use mana::*;
 
-/// value assumed to be usually the maximum reached
-/// currently inspired directly by DnD's one
-const PROFILE_STAT_MAX: i16 = 20;
-
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Level(pub i16);
-
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi16, OrdEq, MinMaxi16)]
-pub struct Strength(pub i16);
-#[derive(Debug, Clone, Copy, Default, AddSub, MulDivi16, OrdEq, MinMaxi16)]
-pub struct Dexterity(pub i16);
 
 #[derive(Clone, Debug, Default)]
 pub struct GameStats {
