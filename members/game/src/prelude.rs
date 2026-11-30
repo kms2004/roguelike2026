@@ -3,6 +3,8 @@ use std::cell::UnsafeCell;
 use std::io::Write;
 use std::rc::Rc;
 
+pub use game_stats::prelude::*;
+
 pub use crate::colors::*;
 pub use crate::game::*;
 use crate::interrupt::CommandQueue;
@@ -41,10 +43,6 @@ pub(crate) const HIGHLIGHT_BG: ColourDouble = ColourDouble::from_bg(HIGHLIGHT);
 pub(crate) const HIGHLIGHT_ERR: Colour = Colour::Red;
 pub(crate) const HIGHLIGHT_ERR_FG: ColourDouble = ColourDouble::new(HIGHLIGHT_ERR, DEFAULT_BG);
 pub(crate) const HIGHLIGHT_ERR_BG: ColourDouble = ColourDouble::from_bg(HIGHLIGHT_ERR);
-
-/// value assumed to be usually the maximum reached
-/// currently inspired directly by DnD's one
-pub(crate) const PROFILE_STAT_MAX: i16 = 20;
 
 // pub(crate) const ARROW_UP: u8 = 65;
 // pub(crate) const ARROW_DOWN: u8 = 66;

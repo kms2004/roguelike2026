@@ -1,4 +1,4 @@
-use crate::random_chance;
+use crate::prelude::*;
 
 #[test]
 pub fn test_random_chance() {

@@ -3,7 +3,7 @@
    Health values scale with Constitution;
 */
 
-use crate::game::PROFILE_STAT_MAX;
+use crate::prelude::PROFILE_STAT_MAX;
 
 use super::*;
 

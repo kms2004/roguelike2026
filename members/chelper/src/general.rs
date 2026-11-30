@@ -16,6 +16,10 @@ pub fn random() -> i16 {
     unsafe { ext_random() }
 }
 
+pub fn random_usize() -> usize {
+    unsafe { ext_random() as usize }
+}
+
 pub fn random_chance(chance: f32) -> bool {
     unsafe { ext_random_chance(chance) == 0 }
 }
