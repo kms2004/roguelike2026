@@ -74,9 +74,9 @@ pub fn read_line() -> String {
 }
 
 pub fn init_game() -> Result<Window, ()> {
-    #[cfg(any(target_os = "linux", target_os = "android"))]
+    // #[cfg(any(target_os = "linux", target_os = "android"))]
     unsafe {
-        handle_sigkill();
+        handle_sigint();
     }
     print!("\x1B[?1049h");
     _ = std::io::stdout().lock().flush();

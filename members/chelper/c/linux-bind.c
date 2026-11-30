@@ -24,6 +24,6 @@ void signalHandler(int signr) {
   exit(signr);
 }
 
-void handle_sigkill() {
+void handle_sigint() {
   signal(SIGINT,signalHandler);
 }
