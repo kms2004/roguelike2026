@@ -13,7 +13,6 @@ pub trait Environment: Visual + Debug {
         &mut self,
         _entity_ref: &EntityRef,
         _walk_in: bool,
-        _log: &mut Log,
         _world: &mut WorldRef,
     ) -> bool {
         false

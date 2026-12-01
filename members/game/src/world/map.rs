@@ -20,40 +20,35 @@ pub trait MapInterface {
 }
 
 impl Map {
-    pub fn move_by(
-        &mut self,
-        entity_ref: &EntityRef,
-        v: Vec2,
-        log: &mut Log,
-        mut world_ref: WorldRef,
-    ) {
+    pub fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, mut world_ref: WorldRef) {
         let mut new_pos = entity_ref.borrow().get_pos();
         new_pos.0 += v.0;
         new_pos.1 += v.1;
         if let Some(env_element) = self.find_env_at(new_pos)
             && !env_element
                 .borrow_mut()
-                .on_interact(entity_ref, true, log, &mut world_ref)
+                .on_interact(entity_ref, true, &mut world_ref)
         {
             return;
         }
         // TODO: Entity Interaction
+        if let Some(target_entitiy) = self.find_entity_at(new_pos)
+            && !target_entitiy
+                .borrow_mut()
+                .on_interact(entity_ref, true, &mut world_ref)
+        {
+            return;
+        }
         *entity_ref.borrow_mut().get_pos_mut() = new_pos;
     }
     /// assume normal vector for dir
-    pub fn interact(
-        &mut self,
-        entity_ref: &EntityRef,
-        dir: Vec2,
-        log: &mut Log,
-        mut world_ref: WorldRef,
-    ) {
+    pub fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, mut world_ref: WorldRef) {
         if let Some(object) = self.find_env_at(entity_ref.get_pos() + dir) {
             object
                 .borrow_mut()
-                .on_interact(entity_ref, false, log, &mut world_ref);
+                .on_interact(entity_ref, false, &mut world_ref);
         } else {
-            log.push_message("nothing to interact with");
+            GAME_LOG.push_message("nothing to interact with");
         }
     }
 }

@@ -5,11 +5,11 @@ use std::{
 
 use crate::ui::FocusTarget;
 
-pub static mut COMMAND_QUEUE: CommandQueue = CommandQueue::empty();
+// pub static COMMAND_QUEUE: CommandQueue = CommandQueue::empty();
 
 pub struct CommandQueue {
     internal: Cell<CommandQueueInternal>,
-    internal_swp: CommandQueueInternal,
+    // internal_swp: CommandQueueInternal,
 }
 
 struct CommandQueueInternal {
@@ -48,10 +48,10 @@ impl CommandQueue {
     pub const fn empty() -> CommandQueue {
         Self {
             internal: CommandQueueInternal::empty_cell(),
-            internal_swp: CommandQueueInternal {
-                sender: None,
-                receiver: None,
-            },
+            // internal_swp: CommandQueueInternal {
+            //     sender: None,
+            //     receiver: None,
+            // },
         }
     }
     pub fn read(&self) -> Option<GameCommand> {

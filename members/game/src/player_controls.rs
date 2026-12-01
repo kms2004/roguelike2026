@@ -33,7 +33,7 @@ impl PlayerControls {
     pub fn get_player(&self) -> &Option<EntityRef> {
         &self.player
     }
-    pub fn player_action(&mut self, world_ref: &mut WorldRef, input: u8, log: &mut Log) {
+    pub fn player_action(&mut self, world_ref: &mut WorldRef, input: u8) {
         // on moving away, close the inventory
         world_ref.reset_invtab();
         if let Some(player) = &self.player {
@@ -49,10 +49,10 @@ impl PlayerControls {
             }
             .into();
             if self.do_interact {
-                world_ref.interact(player, direction, log);
+                world_ref.interact(player, direction);
                 self.flip_interact();
             } else {
-                world_ref.move_by(player, direction, log);
+                world_ref.move_by(player, direction);
             }
         }
     }

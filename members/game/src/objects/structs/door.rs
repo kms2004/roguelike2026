@@ -62,7 +62,6 @@ impl Environment for Door {
         &mut self,
         _entity: &EntityRef,
         walk_in: bool,
-        _log: &mut Log,
         _world_ref: &mut WorldRef,
     ) -> bool {
         let old_state = self.is_opened;

@@ -13,11 +13,9 @@ impl FocusTarget {
             FocusTarget::Player => match key {
                 b'e' => window.player_controls.flip_interact(),
                 b'w' | b'd' | b'a' | b's' => {
-                    window.player_controls.player_action(
-                        &mut window.world_ref,
-                        key,
-                        &mut window.log,
-                    );
+                    window
+                        .player_controls
+                        .player_action(&mut window.world_ref, key);
                     window.player_controls.center_player(&mut window.camera);
                     window.world_buffer.update();
                 }
@@ -30,7 +28,6 @@ impl FocusTarget {
                     return window.interface.key_press(
                         key,
                         &mut window.world_ref,
-                        &mut window.log,
                         &mut window.camera,
                     );
                 }

@@ -113,14 +113,14 @@ impl TabDebug {
             self.selection = (self.options.len() - 1).min(self.selection + 1);
         }
     }
-    pub fn run_option(&mut self, world_ref: &mut WorldRef, log: &mut Log, camera: &mut Camera) {
+    pub fn run_option(&mut self, world_ref: &mut WorldRef, camera: &mut Camera) {
         match self.selection.into() {
             TabDebugOptions::WriteMessage => {
-                log.push_message(read_line());
+                GAME_LOG.push_message(read_line());
             }
             TabDebugOptions::Teleport => {
                 world_ref.set_callback(camera.pos() + HALF_CENTER, TeleportCallback {}.into_ref());
-                log.push_message(format!(
+                GAME_LOG.push_message(format!(
                     "{:?}",
                     COMMAND_QUEUE.write(FocusTarget::MapSelection.into())
                 ));
@@ -155,10 +155,9 @@ impl TabDebug {
                 }
             }
             TabDebugOptions::HotLoad => match self.data_ref.borrow_mut().load_file(DATA_PATH) {
-                Ok(_) => log.push_message("hot-load successfull".colour_fg(Colour::Green)),
-                Err(err) => {
-                    log.push_message(format!("hot-load failed: {:?}", err).colour_fg(Colour::Red))
-                }
+                Ok(_) => GAME_LOG.push_message("hot-load successfull".colour_fg(Colour::Green)),
+                Err(err) => GAME_LOG
+                    .push_message(format!("hot-load failed: {:?}", err).colour_fg(Colour::Red)),
             },
             TabDebugOptions::DropData => {
                 _ = COMMAND_QUEUE.write(GameCommand::DropData);
@@ -235,13 +234,7 @@ impl InterfaceTab for TabDebug {
         "DEBUG"
     }
     // returns whether
-    fn key_press(
-        &mut self,
-        key: u8,
-        world: &mut WorldRef,
-        log: &mut Log,
-        camera: &mut Camera,
-    ) -> bool {
+    fn key_press(&mut self, key: u8, world: &mut WorldRef, camera: &mut Camera) -> bool {
         match key {
             b'w' => self.selection_up(),
             b's' => self.selection_down(),
@@ -254,7 +247,7 @@ impl InterfaceTab for TabDebug {
                 }
             }
             b'e' => {
-                self.run_option(world, log, camera);
+                self.run_option(world, camera);
             }
             _ => (),
         }

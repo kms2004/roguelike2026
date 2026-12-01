@@ -10,8 +10,9 @@ pub struct Strength(pub StatValue);
 pub struct Dexterity(pub StatValue);
 
 impl Dexterity {
-    pub fn contest(&self, attacker_mod: i16, other: &Dexterity, target_mod: i16) -> i16 {
-        let m = (self.0 + attacker_mod) - (other.0 + target_mod);
-        todo!()
+    pub fn contest(&self, attacker_mod: i16, other: &Dexterity, defender_mod: i16) -> bool {
+        let of_dice = DiceSet::default() + (20, 1) + self.0 + attacker_mod;
+        let df_dice = DiceSet::default() + (20, 1) + other.0 + defender_mod;
+        of_dice.roll() >= df_dice.roll()
     }
 }

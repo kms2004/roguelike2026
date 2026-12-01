@@ -47,6 +47,26 @@ impl Entity {
         self.name = name.to_string();
         self
     }
+    pub fn on_interact(
+        &mut self,
+        entity_ref: &EntityRef,
+        _walk_in: bool,
+        _world: &mut WorldRef,
+    ) -> bool {
+        let mut interactor = entity_ref.borrow_mut();
+        // assume is an enemy
+        interactor.contest(self);
+        return false;
+    }
+    pub fn contest(&mut self, other: &mut Entity) {
+        if !self
+            .statistics
+            .dexterity
+            .contest(0, &other.statistics.dexterity, 0)
+        {
+            return;
+        }
+    }
 }
 
 impl Visual for Entity {

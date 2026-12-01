@@ -15,8 +15,8 @@ pub trait WorldInterface: EntityInterface + EnvironmentInterface + ItemInterface
     // returns Err on nothing being there
     fn free_space(&mut self, pos: impl Into<Vec2>) -> Result<(), ()>;
     fn position_free(&mut self, pos: impl Into<Vec2>) -> Result<(), MapOccupier>;
-    fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, log: &mut Log);
-    fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, log: &mut Log);
+    fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2);
+    fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2);
     fn get_invtab_inventory(&self) -> Option<InvRef>;
     fn set_invtab_inventory(&mut self, name: String, inv_ref: InvRef);
     fn reset_invtab(&mut self);
@@ -87,16 +87,16 @@ impl WorldInterface for WorldRef {
     fn get_player(&self) -> Option<EntityRef> {
         self.borrow().player.clone()
     }
-    fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2, log: &mut Log) {
+    fn move_by(&mut self, entity_ref: &EntityRef, v: Vec2) {
         let map_ref = self.borrow_mut().map.clone();
         let mut map = map_ref.borrow_mut();
-        map.move_by(entity_ref, v, log, self.clone());
+        map.move_by(entity_ref, v, self.clone());
     }
 
-    fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2, log: &mut Log) {
+    fn interact(&mut self, entity_ref: &EntityRef, dir: Vec2) {
         let map_ref = self.borrow_mut().map.clone();
         let mut map = map_ref.borrow_mut();
-        map.interact(entity_ref, dir, log, self.clone());
+        map.interact(entity_ref, dir, self.clone());
     }
 
     fn get_invtab_inventory(&self) -> Option<InvRef> {

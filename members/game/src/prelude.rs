@@ -53,6 +53,7 @@ pub(crate) const PAGE_DOWN: u8 = 54;
 
 // CommandQueue
 pub static COMMAND_QUEUE: CommandQueue = CommandQueue::empty();
+pub static GAME_LOG: Log = Log::empty();
 
 pub fn read_line() -> String {
     unsafe {

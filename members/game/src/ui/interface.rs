@@ -7,13 +7,7 @@ pub trait InterfaceTab {
     fn get_name(&self) -> &'static str;
     // fn update(&mut self, world: &mut World);
     /// returns whether to return to the tab list
-    fn key_press(
-        &mut self,
-        key: u8,
-        world: &mut WorldRef,
-        log: &mut Log,
-        camera: &mut Camera,
-    ) -> bool;
+    fn key_press(&mut self, key: u8, world: &mut WorldRef, camera: &mut Camera) -> bool;
     fn write_buffer(&self, ui_buffer: &mut Buffer);
     fn update(&mut self) {}
 }
@@ -113,20 +107,14 @@ impl InterfaceScreen {
             ui_buffer,
         );
     }
-    pub fn key_press(
-        &mut self,
-        key: u8,
-        world: &mut WorldRef,
-        log: &mut Log,
-        camera: &mut Camera,
-    ) -> FocusTarget {
+    pub fn key_press(&mut self, key: u8, world: &mut WorldRef, camera: &mut Camera) -> FocusTarget {
         // eprintln!("interface handling key:{}", key as i32);
         let mut flow = FocusTarget::Interface;
         if self.is_inside && key != 27 {
             if self
                 .current_interface_mut()
                 .borrow_mut()
-                .key_press(key, world, log, camera)
+                .key_press(key, world, camera)
             {
                 self.is_inside = false;
             };

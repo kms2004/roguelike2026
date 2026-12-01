@@ -47,7 +47,6 @@ impl Environment for Chest {
         &mut self,
         _entity: &EntityRef,
         _walk_in: bool,
-        _log: &mut Log,
         world_ref: &mut WorldRef,
     ) -> bool {
         world_ref.set_invtab_inventory(self.name.clone(), self.inv_ref.clone());

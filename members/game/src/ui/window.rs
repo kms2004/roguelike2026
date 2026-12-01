@@ -12,7 +12,6 @@ pub struct Window {
     pub world_ref: WorldRef,
     pub world_buffer: Buffer,
     pub ui_buffer: Buffer,
-    pub log: Log,
     pub interface: InterfaceScreen,
     pub focus_target: FocusTarget,
     reader: std::io::Stdin,
@@ -34,7 +33,6 @@ impl Window {
             world_ref: world_ref.clone(),
             world_buffer: Buffer::game_buffer(),
             ui_buffer: Buffer::ui_buffer(),
-            log: Log::new(),
             interface: InterfaceScreen::new(world_ref),
             focus_target: FocusTarget::Player,
             reader: std::io::stdin(),
@@ -173,9 +171,9 @@ impl Window {
                     println!();
                 }
             }
-            self.log
-                .get_messages()
-                .for_each(|(n, msg)| println!("{n}.{msg}"));
+            if let Some(messages) = GAME_LOG.get_messages() {
+                messages.for_each(|(n, msg)| println!("{n}.{msg}"));
+            }
         }
     }
     pub fn process(&mut self) {
@@ -196,8 +194,8 @@ impl Window {
         // }
         match buffer[0] {
             // b'q' => self.do_run = false,
-            PAGE_UP => self.log.inc_offset(self.log.length()),
-            PAGE_DOWN => self.log.dec_offset(self.log.length()),
+            PAGE_UP => GAME_LOG.inc_offset(),
+            PAGE_DOWN => GAME_LOG.dec_offset(),
             // 9 => (),  // TAB
             // 27 => (), // ESC
             91 | 126 => (),
@@ -231,11 +229,10 @@ impl Window {
             }
         }
         match writer.write_all(&format!("{:#?}", self.world_ref).into_bytes()) {
-            Ok(_) => self
-                .log
+            Ok(_) => GAME_LOG
                 .push_message(format!("dropped data to {filename}").colour_fg(Colour::Green)),
 
-            Err(err) => self.log.push_messages([
+            Err(err) => GAME_LOG.push_messages([
                 format!("error {:?}", err).colour_fg(Colour::Red),
                 format!("failed to drop data to {filename}").colour_fg(Colour::Red),
             ]),
