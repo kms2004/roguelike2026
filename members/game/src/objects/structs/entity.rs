@@ -13,6 +13,7 @@ pub struct Entity {
     char: char,
     colour: ColourDouble,
     inventory: Option<InvRef>,
+    equipment: Equipment,
     statistics: GameStats,
 }
 
@@ -25,6 +26,7 @@ impl std::default::Default for Entity {
             char: 'I',
             colour: Colour::White.into(),
             inventory: None,
+            equipment: Equipment::default(),
             statistics: GameStats::default(),
         }
     }
@@ -58,14 +60,19 @@ impl Entity {
         interactor.contest(self);
         return false;
     }
-    pub fn contest(&mut self, other: &mut Entity) {
-        if !self
-            .statistics
-            .dexterity
-            .contest(0, &other.statistics.dexterity, 0)
+    pub fn get_tool_stats(&self, data_ref: &GameDataRef) -> WeaponStats {
+        if let Some(tool) = self.equipment.get_tool()
+            && let ItemCategory::Tool(stats) = tool.item(data_ref).get_category()
         {
-            return;
+            stats
+        } else {
+            WeaponStats::calculate_fist(&self.statistics, false)
         }
+    }
+    /// include stat bonuses here
+    pub fn contest(&mut self, other: &mut Entity) {
+        // self.statistics
+        // .contest(self.get_tool(), (0, 0), &mut other.statistics);
     }
 }
 

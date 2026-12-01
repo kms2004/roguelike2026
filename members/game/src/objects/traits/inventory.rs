@@ -35,6 +35,20 @@ impl ItemStack {
     pub fn amount(&self) -> usize {
         self.amount
     }
+    pub fn try_dec(&mut self, rhs: usize) -> Result<(), ()> {
+        if self.amount > rhs {
+            self.amount -= rhs;
+            Ok(())
+        } else {
+            Err(())
+        }
+    }
+}
+
+impl std::ops::AddAssign<usize> for ItemStack {
+    fn add_assign(&mut self, rhs: usize) {
+        self.amount += rhs;
+    }
 }
 
 // impl std::fmt::Display for ItemStack {

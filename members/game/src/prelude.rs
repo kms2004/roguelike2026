@@ -4,6 +4,7 @@ use std::io::Write;
 use std::rc::Rc;
 
 pub use game_stats::prelude::*;
+pub use macros::*;
 
 pub use crate::colors::*;
 pub use crate::game::*;

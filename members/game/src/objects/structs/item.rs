@@ -44,7 +44,7 @@ impl Item {
 pub enum ItemCategory {
     Consumable(Vec<StatEffect>),
     Equip(EquipTarget),
-    Tool,
+    Tool(WeaponStats),
 }
 
 impl std::fmt::Display for ItemCategory {
@@ -52,15 +52,16 @@ impl std::fmt::Display for ItemCategory {
         f.write_fmt(core::format_args!(
             "{}",
             match &self {
-                ItemCategory::Consumable(_) => "consumable",
+                ItemCategory::Consumable(_) => "consumable".to_string(),
                 ItemCategory::Equip(equip_target) => match equip_target {
                     EquipTarget::Head => "helmet",
                     EquipTarget::Torso => "chestplate",
                     EquipTarget::Legs => "leggings",
                     EquipTarget::Feet => "boots",
                     EquipTarget::Hands => "gloves",
-                },
-                ItemCategory::Tool => "Tool",
+                }
+                .to_string(),
+                ItemCategory::Tool(weapon_stats) => format!("tool({})", weapon_stats),
             }
         ))
     }
@@ -80,7 +81,7 @@ impl ItemCategory {
         match self {
             ItemCategory::Consumable(stat_effects) => todo!(),
             ItemCategory::Equip(equip_target) => todo!(),
-            ItemCategory::Tool => todo!(),
+            ItemCategory::Tool(weapon_stats) => todo!(),
         }
     }
 }
@@ -108,7 +109,7 @@ impl TryFrom<String> for ItemCategory {
             "equip/legs" => ItemCategory::Equip(EquipTarget::Legs),
             "equip/boots" => ItemCategory::Equip(EquipTarget::Feet),
             "equip/hands" => ItemCategory::Equip(EquipTarget::Hands),
-            "tool" => ItemCategory::Tool,
+            "tool" => ItemCategory::Tool(WeaponStats::default()),
             _ => return Err(()),
         })
     }

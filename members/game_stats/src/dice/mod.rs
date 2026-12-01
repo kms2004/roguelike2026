@@ -6,7 +6,7 @@ use std::{collections::HashMap, num::ParseIntError};
 use crate::prelude::*;
 use chelper::prelude::*;
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Debug, Default, Clone, PartialEq)]
 pub struct DiceSet {
     base: StatValue,
     dice: HashMap<usize, StatValue>,
@@ -130,5 +130,33 @@ impl TryFrom<&str> for DiceSet {
             }
         })?;
         Ok(diceset)
+    }
+}
+
+impl std::fmt::Display for DiceSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{}{}{}",
+            if self.base != 0 { self.base } else { 0 },
+            if self.base != 0 && self.dice.len() > 0 {
+                "+"
+            } else {
+                ""
+            },
+            self.dice
+                .iter()
+                .enumerate()
+                .map(|(i, (d, a))| format!(
+                    "{}d{}{}",
+                    d,
+                    a,
+                    if i < self.dice.len() - 1 { "+" } else { "" }
+                ))
+                .fold(String::new(), |mut x, n| {
+                    x.push_str(&n);
+                    x
+                })
+        )
     }
 }

@@ -11,6 +11,7 @@ mod combat;
 mod health;
 mod mana;
 
+use crate::prelude::*;
 use combat::*;
 use health::*;
 use mana::*;
@@ -29,6 +30,34 @@ pub struct GameStats {
     pub inteligence: Inteligence,
     pub dexterity: Dexterity,
     pub constitution: Constitution,
+}
+
+impl GameStats {
+    /// inventory_bonuses = (attacker,defender)
+    /// weapon requires it's dice and type to process dmg properly
+    /// inventory_bonuses refer to special bonuses from worn items, not base weapon effectiveness
+    /// weapon special effects should be counted into inventory_bonuses
+    pub fn contest(
+        &mut self,
+        weapon: WeaponStats,
+        inventory_bonuses: (StatValue, StatValue),
+        other: &mut GameStats,
+    ) -> Option<Health> {
+        if !self
+            .dexterity
+            .contest(inventory_bonuses.0, &other.dexterity, inventory_bonuses.1)
+        {
+            // attacker failed the dexterity check
+            return None;
+        }
+        // roll dmg
+        let dmg = Health(
+            weapon.dice.roll() + weapon.get_stat_bonus(self) + inventory_bonuses.0
+                - inventory_bonuses.1,
+        );
+        other.health -= dmg;
+        Some(dmg)
+    }
 }
 
 #[derive(Debug, Clone)]

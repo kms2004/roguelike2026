@@ -13,3 +13,9 @@ pub struct Mana(pub StatValue);
 #[derive(Debug, Clone, Copy, Default, AddSub, MulDiv, OrdEq, MinMax)]
 #[operation_type(StatValue)]
 pub struct Inteligence(pub StatValue);
+
+impl Inteligence {
+    pub fn get_mod(&self) -> StatValue {
+        (self.0 - PROFILE_STAT_MAX / 2) / 4
+    }
+}

@@ -5,3 +5,4 @@ pub type StatValue = i16;
 
 pub use crate::dice::*;
 pub use crate::stats::*;
+pub use crate::weapon_stats::*;
