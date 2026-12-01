@@ -18,8 +18,8 @@
   
 
 ### Troubleshooting
-### Windows displays ANSI codes ([40m...) en masse
-Run following line to enable proper codes parsing and more.
+### Windows displays ANSI codes ([40m...) en masse instead of a game.
+Run following line to enable proper codes parsing.
 ```
 reg add HKCU\Console /v VirtualTerminalLevel /t REG_DWORD /d 1 /f-
 ```
