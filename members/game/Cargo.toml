@@ -24,6 +24,6 @@ path = "src/interactive.rs"
 required-features = ["interactive"]
 
 [features]
-defaults = ["alternative_screen"]
+default = ["alternative_screen"]
 interactive = []
 alternative_screen = []
