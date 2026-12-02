@@ -2,11 +2,11 @@ use std::cell::Ref;
 
 use crate::prelude::*;
 
-mod impls;
-mod item_collection;
+pub mod impls;
+pub mod item_collection;
 
-pub use impls::*;
-pub use item_collection::*;
+// pub use impls::*;
+// pub use item_collection::*;
 
 trait OrderedNameCollection {
     fn get_ordered(&mut self, key: &usize) -> Option<String>;
@@ -49,6 +49,7 @@ where
     V: ValueTrait,
 {
     fn get_ordered(&mut self, key: &usize) -> Option<String> {
+        #[allow(clippy::manual_map)]
         if let Some(value) = (self.func)(&self.data.borrow()).get(&K::from(*key)) {
             Some(value.element_id.clone())
         } else {

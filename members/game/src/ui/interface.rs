@@ -15,7 +15,7 @@ pub trait InterfaceTab {
 pub type InterfaceTabRef = Rc<RefCell<dyn InterfaceTab>>;
 
 #[derive(Clone)]
-pub struct InterfaceScreen(pub InterfaceRef<InterfaceScreenInner>);
+pub struct InterfaceScreen(InterfaceRef<InterfaceScreenInner>);
 
 /// base for interfaces
 struct InterfaceScreenInner {
@@ -135,7 +135,6 @@ impl InterfaceScreenTrait for InterfaceScreen {
     fn key_press(&mut self, key: u8, world_ref: &mut WorldRef, camera: &mut Camera) -> FocusTarget {
         // eprintln!("interface handling key:{}", key as i32);
         // let mut inner = self.borrow_mut();
-        let mut flow = FocusTarget::Interface;
         if self.0.borrow().is_inside && key != 27 {
             if self
                 .current_interface()
@@ -144,7 +143,7 @@ impl InterfaceScreenTrait for InterfaceScreen {
             {
                 self.0.borrow_mut().is_inside = false;
             };
-            return flow;
+            return FocusTarget::Interface;
         }
         match key {
             b'w' => self.selection_up(),

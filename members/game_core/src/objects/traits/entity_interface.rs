@@ -22,8 +22,7 @@ impl EntityInterface for WorldRef {
             if force {
                 _ = self.free_space(pos);
             }
-            self.entity_push(object);
-            Ok(())
+            self.entity_push(object)
         } else {
             Err(PlacingError::PresetNotFound)
         }

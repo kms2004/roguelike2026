@@ -1,3 +1,5 @@
+#![allow(type_alias_bounds)]
+
 use std::{cell::RefCell, rc::Rc};
 
 use crate::prelude::*;

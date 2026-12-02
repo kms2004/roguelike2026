@@ -23,7 +23,7 @@ impl InterfaceTab for QuitTab {
             b's' => self.confirm = true,
             b'e' => {
                 if self.confirm {
-                    COMMAND_QUEUE.write(GameCommand::QuitGame);
+                    _ = COMMAND_QUEUE.write(GameCommand::QuitGame);
                 }
                 return true;
             }
