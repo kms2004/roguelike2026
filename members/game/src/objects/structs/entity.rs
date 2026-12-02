@@ -53,11 +53,12 @@ impl Entity {
         &mut self,
         entity_ref: &EntityRef,
         _walk_in: bool,
-        _world: &mut WorldRef,
+        world_ref: &mut WorldRef,
     ) -> bool {
         let mut interactor = entity_ref.borrow_mut();
         // assume is an enemy
-        interactor.contest(self);
+        let data_ref = world_ref.borrow().data.clone();
+        interactor.contest(self, &data_ref);
         return false;
     }
     pub fn get_tool_stats(&self, data_ref: &GameDataRef) -> WeaponStats {
@@ -70,9 +71,12 @@ impl Entity {
         }
     }
     /// include stat bonuses here
-    pub fn contest(&mut self, other: &mut Entity) {
-        // self.statistics
-        // .contest(self.get_tool(), (0, 0), &mut other.statistics);
+    pub fn contest(&mut self, other: &mut Entity, data_ref: &GameDataRef) {
+        self.statistics.contest(
+            &self.get_tool_stats(data_ref),
+            (0, 0),
+            &mut other.statistics,
+        );
     }
 }
 

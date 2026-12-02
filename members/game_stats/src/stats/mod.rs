@@ -39,7 +39,7 @@ impl GameStats {
     /// weapon special effects should be counted into inventory_bonuses
     pub fn contest(
         &mut self,
-        weapon: WeaponStats,
+        weapon: &WeaponStats,
         inventory_bonuses: (StatValue, StatValue),
         other: &mut GameStats,
     ) -> Option<Health> {
