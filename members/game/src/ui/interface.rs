@@ -12,11 +12,14 @@ pub trait InterfaceTab {
     fn update(&mut self) {}
 }
 
-pub type InterfaceRef = Rc<RefCell<dyn InterfaceTab>>;
+pub type InterfaceTabRef = Rc<RefCell<dyn InterfaceTab>>;
+
+#[derive(Clone)]
+pub struct InterfaceScreen(pub InterfaceRef<InterfaceScreenInner>);
 
 /// base for interfaces
-pub struct InterfaceScreen {
-    interfaces: Vec<(InterfaceRef, &'static str)>,
+struct InterfaceScreenInner {
+    interfaces: Vec<(InterfaceTabRef, &'static str)>,
     selection: usize,
     /// false in main menu, true in a tab
     is_inside: bool,
@@ -26,97 +29,120 @@ impl InterfaceScreen {
     pub fn new(world_ref: Rc<RefCell<World>>) -> Self {
         #[cfg(feature = "interactive")]
         let data_ref = world_ref.borrow().data.clone();
-        let interfaces: Vec<(InterfaceRef, &'static str)> = vec![
+        let interfaces: Vec<(InterfaceTabRef, &'static str)> = vec![
             #[cfg(feature = "interactive")]
             (TabDebug::new(data_ref).into_ref(), "debug"),
             (SkillsTab::new().into_ref(), "skills"),
             (InventoryTab::new(world_ref).into_ref(), "inventory"),
             (QuitTab::new().into_ref(), "quit"),
         ];
-        InterfaceScreen {
+        InterfaceScreen(Rc::new(RefCell::new(InterfaceScreenInner {
             interfaces,
             selection: 0,
             is_inside: false,
-        }
+        })))
     }
-    pub fn select_by_name(&mut self, name: &str) {
-        if let Some((number, (_, _))) = &self
+}
+
+pub trait InterfaceScreenTrait {
+    fn select_by_name(&mut self, name: &str);
+    fn selection_up(&mut self);
+    fn selection_down(&mut self);
+    fn selection_enter(&mut self);
+    fn selection_back(&mut self);
+    fn current_interface(&self) -> InterfaceTabRef;
+    fn update(&mut self);
+    fn write_buffer(&self, ui_buffer: &mut Buffer);
+    fn key_press(&mut self, key: u8, world: &mut WorldRef, camera: &mut Camera) -> FocusTarget;
+}
+
+impl InterfaceScreenTrait for InterfaceScreen {
+    fn select_by_name(&mut self, name: &str) {
+        let mut inner = self.0.borrow_mut();
+        if let Some((number, (_, _))) = inner
             .interfaces
             .iter()
             .enumerate()
             .find(|(_, (_, nome))| *nome == name)
         {
-            self.selection = *number;
+            inner.selection = number;
         }
-        self.is_inside = true;
+        inner.is_inside = true;
     }
-    pub fn selection_up(&mut self) {
-        self.selection = if self.selection == 0 {
+    fn selection_up(&mut self) {
+        let mut inner = self.0.borrow_mut();
+        inner.selection = if inner.selection == 0 {
             0
         } else {
-            self.selection - 1
+            inner.selection - 1
         };
     }
-    pub fn selection_down(&mut self) {
-        self.selection = (self.interfaces.len() - 1).min(self.selection + 1);
+    fn selection_down(&mut self) {
+        let mut inner = self.0.borrow_mut();
+        inner.selection = (inner.interfaces.len() - 1).min(inner.selection + 1);
     }
-    pub fn selection_enter(&mut self) {
-        self.is_inside = true;
+    fn selection_enter(&mut self) {
+        self.0.borrow_mut().is_inside = true;
     }
-    pub fn selection_back(&mut self) {
-        self.is_inside = false;
+    fn selection_back(&mut self) {
+        self.0.borrow_mut().is_inside = false;
     }
-    pub fn current_interface(&self) -> &InterfaceRef {
-        &self
+    fn current_interface(&self) -> InterfaceTabRef {
+        let inner = self.0.borrow();
+        inner
             .interfaces
-            .get(self.selection)
+            .get(inner.selection)
             .expect("Guardrails were exceeded")
             .0
+            .clone()
     }
-    pub fn current_interface_mut(&mut self) -> &mut InterfaceRef {
-        &mut self
-            .interfaces
-            .get_mut(self.selection)
-            .expect("Guardrails were exceeded")
-            .0
-    }
+    // fn current_interface_mut(&mut self) -> &mut InterfaceTabRef {
+    //     &mut self
+    //         .interfaces
+    //         .get_mut(self.selection)
+    //         .expect("Guardrails were exceeded")
+    //         .0
+    // }
     // /// getting game data into the tab...
     // pub fn update(&mut self, world: &mut Window) {
     //     if let Some(selected) = self.interfaces.get_mut(self.selection) {
     //         selected.borrow_mut().update(world);
     //     }
     // }
-    pub fn update(&mut self) {
-        self.current_interface_mut().borrow_mut().update();
+    fn update(&mut self) {
+        self.current_interface().borrow_mut().update();
     }
-    pub fn write_buffer(&self, ui_buffer: &mut Buffer) {
-        if self.is_inside {
+    fn write_buffer(&self, ui_buffer: &mut Buffer) {
+        let inner = self.0.borrow();
+        if inner.is_inside {
             self.current_interface()
                 .borrow_mut()
                 .write_buffer(ui_buffer);
             return;
         }
         display_options(
-            self.interfaces
+            inner
+                .interfaces
                 .iter()
                 .map(|x| x.0.borrow().get_name())
                 .collect::<Vec<&str>>()
                 .iter(),
-            self.selection,
+            inner.selection,
             (0, 0),
             ui_buffer,
         );
     }
-    pub fn key_press(&mut self, key: u8, world: &mut WorldRef, camera: &mut Camera) -> FocusTarget {
+    fn key_press(&mut self, key: u8, world_ref: &mut WorldRef, camera: &mut Camera) -> FocusTarget {
         // eprintln!("interface handling key:{}", key as i32);
+        // let mut inner = self.borrow_mut();
         let mut flow = FocusTarget::Interface;
-        if self.is_inside && key != 27 {
+        if self.0.borrow().is_inside && key != 27 {
             if self
-                .current_interface_mut()
+                .current_interface()
                 .borrow_mut()
-                .key_press(key, world, camera)
+                .key_press(key, world_ref, camera)
             {
-                self.is_inside = false;
+                self.0.borrow_mut().is_inside = false;
             };
             return flow;
         }
@@ -147,6 +173,16 @@ pub fn display_options(
     }
 }
 
+impl game_core::prelude::InterfaceTrait for InterfaceScreen {
+    fn handle_key_press(
+        &mut self,
+        key: u8,
+        mut world_ref: WorldRef,
+        camera: &mut Camera,
+    ) -> FocusTarget {
+        self.key_press(key, &mut world_ref, camera)
+    }
+}
 #[inline]
 pub fn highlight_option(
     ui_buffer: &mut Buffer,

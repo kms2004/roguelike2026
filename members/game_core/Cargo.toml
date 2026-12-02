@@ -1,0 +1,9 @@
+[package]
+name = "game_core"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+game_stats = {path="../game_stats"}
+macros = {path="../macros"}
+chelper = {path="../chelper"}

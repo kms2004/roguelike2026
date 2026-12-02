@@ -119,7 +119,11 @@ impl TabDebug {
                 GAME_LOG.push_message(read_line());
             }
             TabDebugOptions::Teleport => {
-                world_ref.set_callback(camera.pos() + HALF_CENTER, TeleportCallback {}.into_ref());
+                GAME_LOG.push_message(format!("{}", camera.pos()));
+                world_ref.set_callback(
+                    camera.get_center(camera.pos()),
+                    TeleportCallback {}.into_ref(),
+                );
                 GAME_LOG.push_message(format!(
                     "{:?}",
                     COMMAND_QUEUE.write(FocusTarget::MapSelection.into())
@@ -129,7 +133,7 @@ impl TabDebug {
             TabDebugOptions::PlaceObject => {
                 if self.is_inside {
                     world_ref.set_callback(
-                        camera.pos() + HALF_CENTER,
+                        camera.get_center(camera.pos()),
                         PlacementCallback {
                             preset: self.deep_selection,
                         }
@@ -143,7 +147,7 @@ impl TabDebug {
             TabDebugOptions::PlaceEntity => {
                 if self.is_inside {
                     world_ref.set_callback(
-                        camera.pos() + HALF_CENTER,
+                        camera.get_center(camera.pos()),
                         EntityPlacementCallback {
                             preset: self.deep_selection,
                         }
@@ -163,7 +167,10 @@ impl TabDebug {
                 _ = COMMAND_QUEUE.write(GameCommand::DropData);
             }
             TabDebugOptions::RemoveAt => {
-                world_ref.set_callback(camera.pos() + HALF_CENTER, RemoveAtCallback {}.into_ref());
+                world_ref.set_callback(
+                    camera.get_center(camera.pos()),
+                    RemoveAtCallback {}.into_ref(),
+                );
                 _ = COMMAND_QUEUE.write(FocusTarget::MapSelection.into());
             }
             TabDebugOptions::GiveItem => {

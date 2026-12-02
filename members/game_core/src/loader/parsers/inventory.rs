@@ -1,4 +1,4 @@
-use crate::{game::loader::parsers::LoaderLogPrint, prelude::*};
+use crate::{loader::parsers::LoaderLogPrint, prelude::*};
 
 pub struct InvParam;
 

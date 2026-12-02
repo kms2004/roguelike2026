@@ -3,7 +3,7 @@ use std::{
     sync::mpsc::{Receiver, SendError, Sender},
 };
 
-use crate::ui::FocusTarget;
+use crate::prelude::*;
 
 // pub static COMMAND_QUEUE: CommandQueue = CommandQueue::empty();
 

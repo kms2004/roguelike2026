@@ -1,6 +1,4 @@
-use crate::{
-    colors::MONO_TEXT, player_controls::PlayerControls, prelude::*, ui::focus_target::FocusTarget,
-};
+use crate::prelude::*;
 use std::{
     io::{Read, Write},
     sync::MutexGuard,
@@ -36,10 +34,9 @@ impl Window {
             interface: InterfaceScreen::new(world_ref),
             focus_target: FocusTarget::Player,
             reader: std::io::stdin(),
-            camera: Camera::new(),
+            camera: Camera::new(Vec2(WIDTH, HEIGHT)),
             player_controls: PlayerControls::new(),
-            do_run: false,
-            // interrupt: GameCommand::None,
+            do_run: false, // interrupt: GameCommand::None,
         }
     }
     pub fn set_player(&mut self, ent_ref: &EntityRef) {
@@ -97,7 +94,7 @@ impl Window {
     ) {
         visuals.iter().for_each(|object| {
             *processed += 1;
-            if let Some(index) = object.get_index(camera.pos())
+            if let Some(index) = object.get_index(camera.pos(), camera.viewport())
                 && let Some(spot) = buffer.get_mut(index as usize)
             {
                 *updates += 1;
@@ -105,7 +102,7 @@ impl Window {
             }
         });
         highlights.iter().for_each(|pos| {
-            if let Some(index) = pos.get_index(camera.pos())
+            if let Some(index) = pos.get_index(camera.pos(), camera.viewport())
                 && let Some(spot) = buffer.get_mut(index as usize)
             {
                 spot.1 = spot.1.with_bg(Colour::Green)
@@ -199,7 +196,13 @@ impl Window {
             // 9 => (),  // TAB
             // 27 => (), // ESC
             91 | 126 => (),
-            _ => self.focus_target = self.focus_target.key_press(buffer[0], self), // _ => self.log.push_message(buffer[0]),
+            _ => {
+                self.focus_target = FocusTarget::key_press::<Self, InterfaceScreen>(
+                    self.focus_target,
+                    buffer[0],
+                    self,
+                )
+            } // _ => self.log.push_message(buffer[0]),
         }
         // handle possible commands
         while let Some(command) = COMMAND_QUEUE.read() {
@@ -237,5 +240,35 @@ impl Window {
                 format!("failed to drop data to {filename}").colour_fg(Colour::Red),
             ]),
         };
+    }
+}
+
+impl WindowInterface<InterfaceScreen> for Window {
+    fn get_mut_player_controls(&mut self) -> &mut PlayerControls {
+        &mut self.player_controls
+    }
+
+    fn get_player_controls(&self) -> &PlayerControls {
+        &self.player_controls
+    }
+
+    fn get_world_ref(&self) -> WorldRef {
+        self.world_ref.clone()
+    }
+
+    fn update_world_buffer(&mut self) {
+        self.world_buffer.update();
+    }
+
+    fn get_mut_camera(&mut self) -> &mut Camera {
+        &mut self.camera
+    }
+
+    fn get_camera(&self) -> &Camera {
+        &self.camera
+    }
+
+    fn get_interface(&self) -> InterfaceScreen {
+        self.interface.clone()
     }
 }

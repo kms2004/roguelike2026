@@ -1,4 +1,4 @@
-use crate::{game::loader::parsers::LoaderLogPrint as _, prelude::*};
+use crate::{loader::parsers::LoaderLogPrint as _, prelude::*};
 
 pub struct ClassSkill;
 pub struct ReqClassMax;

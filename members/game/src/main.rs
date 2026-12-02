@@ -1,15 +1,8 @@
 #![allow(dead_code)]
 #![allow(linker_messages)]
-
-mod colors;
 mod game;
-mod interrupt;
-mod math;
-mod objects;
-mod player_controls;
 mod prelude;
 mod ui;
-mod world;
 
 use crate::prelude::*;
 

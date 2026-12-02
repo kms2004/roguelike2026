@@ -8,7 +8,7 @@ default-run = "main"
 chelper = {path="../chelper"}
 macros = {path="../macros"}
 game_stats = {path="../game_stats"}
-
+game_core = {path="../game_core"}
 # [[bin]]
 # name="build-rs"
 # path="build.rs"
