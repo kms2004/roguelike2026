@@ -52,8 +52,8 @@ pub fn init_game() -> Result<Window, ()> {
     #[cfg(feature = "alternative_screen")]
     print!("\x1B[?1049h");
     _ = std::io::stdout().lock().flush();
-
-    random_init();
+    // using own randomness
+    DiceSet::random_init();
     COMMAND_QUEUE.init();
     let mut window = Window::new();
     if let Err(err) = window.world_ref.load_file(DATA_PATH) {

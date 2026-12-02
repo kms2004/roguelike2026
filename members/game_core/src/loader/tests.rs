@@ -1,4 +1,4 @@
-use crate::game::GameData;
+use crate::loader::GameData;
 
 #[test]
 /// load actual game data from data/base

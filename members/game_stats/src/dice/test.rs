@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 
+use chelper::random_init;
+
 use crate::{DiceSet, DiceSetParseError};
 
 #[test]
@@ -16,10 +18,10 @@ fn roll_tester(dice: DiceSet) -> HashMap<usize, isize> {
     let mut results: HashMap<usize, isize> = HashMap::new();
     (0..TEST_TRIES).for_each(|_| {
         let roll = dice.roll();
-        match results.get_mut(&roll) {
+        match results.get_mut(&(roll as usize)) {
             Some(v) => *v += 1,
             None => {
-                results.insert(roll, 1);
+                results.insert(roll as usize, 1);
             }
         };
     });
@@ -48,11 +50,38 @@ fn test_dice_roll() {
 }
 
 #[test]
+fn test_dice_roll_3() {
+    let dice: DiceSet = (100, 1).into();
+    let results = roll_tester(dice);
+    let mut failure = false;
+    for x in 1..101 {
+        for y in 1..101 {
+            if x == y {
+                continue;
+            }
+            if (results.get(&x).unwrap() - results.get(&y).unwrap()).abs() / 100 > ERROR_MARGIN {
+                failure = true;
+            }
+        }
+    }
+    (1..101).for_each(|x| println!("{x}:{:?}", results.get(&x).unwrap()));
+    if failure {
+        panic!("not a linear distribution")
+    }
+}
+
+#[test]
+fn test_dice_roll_sample() {
+    let dice: DiceSet = (20, 1).into();
+    (0..100).for_each(|x| println!("{x}:{}", dice.roll()));
+}
+
+#[test]
 fn test_dice_roll_2() {
     let dice: DiceSet = (20, 5).into();
     let results = roll_tester(dice);
     // let mut failure = false;
-    (1..101).for_each(|x| println!("{x}:{:?}", results.get(&x).unwrap_or(&0)));
+    (5..101).for_each(|x| println!("{x}:{:?}", results.get(&x).unwrap_or(&0)));
     // if failure {
     //     panic!("not a linear distribution")
     // }

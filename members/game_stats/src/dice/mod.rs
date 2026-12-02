@@ -1,7 +1,7 @@
 #[cfg(test)]
 mod test;
 
-use std::{collections::HashMap, num::ParseIntError};
+use std::{cell::Cell, collections::HashMap, num::ParseIntError, sync::RwLock};
 
 use crate::prelude::*;
 use chelper::prelude::*;
@@ -14,7 +14,34 @@ pub struct DiceSet {
 
 impl std::cmp::Eq for DiceSet {}
 
+pub static RANDOM_STATE: RwLock<usize> = RwLock::new(1);
+pub const RAND_A: usize = 653276;
+pub const RAND_M: usize = 8388593;
 impl DiceSet {
+    /*
+    MLCG implementation
+    values for a and m from [https://www.ams.org/journals/mcom/1999-68-225/S0025-5718-99-00996-5/S0025-5718-99-00996-5.pdf]
+    */
+    pub fn random_init() {
+        if let Ok(mut state) = RANDOM_STATE.write() {
+            *state = std::time::SystemTime::elapsed(&std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_secs() as usize
+                % RAND_M;
+        }
+    }
+    pub fn random() -> usize {
+        let mut state = if let Ok(state) = RANDOM_STATE.read() {
+            state.to_owned()
+        } else {
+            panic!("RANDOM_STATE became locked");
+        };
+        state = (RAND_A * state) % RAND_M;
+        if let Ok(mut state_mut) = RANDOM_STATE.write() {
+            *state_mut = state;
+        }
+        state
+    }
     pub fn roll(&self) -> StatValue {
         self.base
             + self
@@ -23,7 +50,7 @@ impl DiceSet {
                 .map(|(dice_kind, dice_count)| {
                     dice_count
                         + (0..*dice_count)
-                            .map(|_| (random() as StatValue) % (*dice_kind as StatValue))
+                            .map(|_| (Self::random() % dice_kind) as StatValue)
                             .sum::<StatValue>()
                 })
                 .sum::<StatValue>()

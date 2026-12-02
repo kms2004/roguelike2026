@@ -1,4 +1,4 @@
-use crate::game::InventoryGenerator;
+use crate::loader::InventoryGenerator;
 
 #[test]
 pub fn test_autosuccess_check_loot() {
