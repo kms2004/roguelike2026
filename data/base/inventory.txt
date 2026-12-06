@@ -9,3 +9,6 @@
 + 0.5  base/bread 2
 + 0.5  base/mushroom 1
 + 0.25 base/mushroom 1
+
+.inventory base/enemy_simple
++ base/coin 1

@@ -165,7 +165,11 @@ impl std::fmt::Display for DiceSet {
         write!(
             f,
             "{}{}{}",
-            if self.base != 0 { self.base } else { 0 },
+            if self.base != 0 {
+                self.base.to_string()
+            } else {
+                String::new()
+            },
             if self.base != 0 && self.dice.len() > 0 {
                 "+"
             } else {

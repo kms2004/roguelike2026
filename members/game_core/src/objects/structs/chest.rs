@@ -66,4 +66,8 @@ impl Inventory for Chest {
         // on creation inventory is also created
         Err(InventoryExistsError {})
     }
+
+    fn set_inventory(&mut self, inv_ref: InvRef) {
+        self.inv_ref = inv_ref
+    }
 }

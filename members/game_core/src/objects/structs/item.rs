@@ -45,6 +45,7 @@ pub enum ItemCategory {
     Consumable(Vec<StatEffect>),
     Equip(EquipTarget),
     Tool(WeaponStats),
+    Miscellaneous,
 }
 
 impl std::fmt::Display for ItemCategory {
@@ -62,6 +63,7 @@ impl std::fmt::Display for ItemCategory {
                 }
                 .to_string(),
                 ItemCategory::Tool(weapon_stats) => format!("tool({})", weapon_stats),
+                ItemCategory::Miscellaneous => "miscellaneous".to_string(),
             }
         ))
     }
@@ -82,6 +84,7 @@ impl ItemCategory {
             ItemCategory::Consumable(stat_effects) => todo!(),
             ItemCategory::Equip(equip_target) => todo!(),
             ItemCategory::Tool(weapon_stats) => todo!(),
+            ItemCategory::Miscellaneous => (),
         }
     }
 }
@@ -110,6 +113,7 @@ impl TryFrom<String> for ItemCategory {
             "equip/boots" => ItemCategory::Equip(EquipTarget::Feet),
             "equip/hands" => ItemCategory::Equip(EquipTarget::Hands),
             "tool" => ItemCategory::Tool(WeaponStats::default()),
+            "miscellaneous" | "misc" => ItemCategory::Miscellaneous,
             _ => return Err(()),
         })
     }

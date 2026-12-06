@@ -56,6 +56,15 @@ impl InventoryTab {
                 &item.get_category_name(),
                 Colour::BrightBlack.into(),
             );
+            match item.category {
+                ItemCategory::Consumable(_) => (),
+                ItemCategory::Equip(_) => (),
+                ItemCategory::Tool(weapon_stats) => {
+                    ui_buffer.push_text((1, 3), &weapon_stats.weapon_type.to_string());
+                    ui_buffer.push_text((1, 4), &weapon_stats.dice.to_string());
+                }
+                ItemCategory::Miscellaneous => (),
+            }
         } else {
             ui_buffer.push_text_colour((1, 1), "No data", HIGHLIGHT_ERR_BG);
             ui_buffer.push_text((1, 2), &self.selection.to_string());

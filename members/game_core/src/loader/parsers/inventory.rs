@@ -65,6 +65,7 @@ impl GameDataParsing for InvParam {
         }
         match loading_state.1 {
             LoadingMode::Object => loader.environment.tmp.set_inv(invp_id),
+            LoadingMode::Entity => loader.entities.tmp.inv = invp_id,
             _ => {
                 return Err(LoadingError::UnknownParameter(
                     "This type doesn't take an inventory".to_string(),

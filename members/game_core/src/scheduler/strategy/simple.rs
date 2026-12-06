@@ -1,0 +1,44 @@
+use crate::prelude::*;
+
+/// Check the four sides and attack if no target -> target one of them
+pub struct StrategySimple {
+    target: Option<EntityRef>,
+}
+
+impl StrategyTrait for StrategySimple {
+    fn process(&mut self, entity_ref: &EntityRef, world_ref: &WorldRef) -> Option<ActionHandler> {
+        // break concentration on target no longer next by
+        if let Some(target) = &self.target {
+            if (target.get_pos() - entity_ref.get_pos()).len() > 1 {
+                self.target = None;
+            }
+        }
+        // find a target
+        if self.target.is_none() {
+            let candidates = world_ref.entities_around(entity_ref.get_pos(), 1);
+            if candidates.len() > 0 {
+                self.target = Some(
+                    candidates
+                        .first()
+                        .expect("No first element in a vec with len>0")
+                        .clone(),
+                );
+            }
+        }
+        // if found target, or there was a target, schedule an attack
+        if let Some(target) = &self.target {
+            Some(ActionHandler::SimpleAttack(
+                (entity_ref.get_pos() - target.get_pos()).try_into().expect("Target should always be of distance 1 (thus direction should map) for this strategy"),
+            ))
+        } else {
+            None
+        }
+    }
+}
+
+#[test]
+pub fn strategy_simple_test_01() -> Result<(), ()> {
+    let mut scheduler = Scheduler::default();
+
+    Ok(())
+}

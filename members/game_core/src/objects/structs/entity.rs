@@ -49,6 +49,9 @@ impl Entity {
         self.name = name.to_string();
         self
     }
+    pub fn get_name(&self) -> &str {
+        &self.name
+    }
     pub fn on_interact(
         &mut self,
         entity_ref: &EntityRef,
@@ -58,7 +61,7 @@ impl Entity {
         let mut interactor = entity_ref.borrow_mut();
         // assume is an enemy
         let data_ref = world_ref.borrow().data.clone();
-        interactor.contest(self, &data_ref);
+        interactor.contest(self, &data_ref, false);
         return false;
     }
     pub fn get_tool_stats(&self, data_ref: &GameDataRef) -> WeaponStats {
@@ -71,12 +74,29 @@ impl Entity {
         }
     }
     /// include stat bonuses here
-    pub fn contest(&mut self, other: &mut Entity, data_ref: &GameDataRef) {
+    /// sure strike ignores DODGE, all other aspects are unchanged
+    /// healing through this contest is not possible due value constraints
+    pub fn contest(&mut self, other: &mut Entity, data_ref: &GameDataRef, sure_strike: bool) {
         self.statistics.contest(
             &self.get_tool_stats(data_ref),
             (0, 0),
             &mut other.statistics,
+            sure_strike,
         );
+    }
+    /// tries to heal the entity
+    /// returns false if no healing was done
+    pub fn heal(&mut self, value: Health) -> bool {
+        if self.statistics.health == self.statistics.max_health {
+            return false;
+        } else {
+            self.statistics.health =
+                (self.statistics.health + value).min(self.statistics.max_health);
+            true
+        }
+    }
+    pub fn is_alive(&self) -> bool {
+        self.statistics.health > Health(0)
     }
 }
 
@@ -114,6 +134,10 @@ impl Inventory for Entity {
             }
         }
     }
+
+    fn set_inventory(&mut self, inv_ref: InvRef) {
+        self.inventory = Some(inv_ref)
+    }
 }
 
 impl Visual for EntityRef {
@@ -146,3 +170,61 @@ impl Visual for EntityRef {
 //         }
 //     }
 // }
+
+#[test]
+pub fn test_entity_heal() -> Result<(), ()> {
+    let mut entity = Entity::default();
+    // init statistics with less health than max_health
+    entity.statistics.health = Health(15);
+    entity.statistics.max_health = Health(20);
+    // heal the difference
+    entity.heal(Health(5));
+    // check if health was brought to the max value
+    assert!(entity.statistics.health == entity.statistics.max_health);
+    Ok(())
+}
+
+#[test]
+pub fn test_entity_overheal_guard() -> Result<(), ()> {
+    let mut entity = Entity::default();
+    // init statistics with less health than max_health
+    entity.statistics.health = Health(15);
+    entity.statistics.max_health = Health(20);
+    // heal the difference and more
+    entity.heal(Health(10));
+    // check if more health wasn't healed (if lower, test test_entity_heal will fail as well)
+    assert!(entity.statistics.health == entity.statistics.max_health);
+    Ok(())
+}
+
+#[test]
+pub fn test_entity_contest_sure_strike() -> Result<(), ()> {
+    let mut data = GameData::default();
+    data.load(
+        "
+            .race base/human
+            name eng Human
+
+            .race base/goblin
+            name eng Goblin
+
+            .class base/warrior
+            name eng Warrior
+
+            .item base/iron_sword
+            name Iron Sword
+            category tool Short Sword
+            weapon_type simple
+            dice 2+4d4
+
+            .item base/wooden_club
+            name Wooden Club
+            category tool Nature's Gift
+            weapon_type simple
+            dice 1+4d2
+        ",
+    )
+    .expect("Failed data loading, check test data or state of data loading tests");
+
+    Ok(())
+}

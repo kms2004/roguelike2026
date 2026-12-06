@@ -16,6 +16,7 @@ impl GameDataParsing for EntityPreset {
             "name" => Name::parse(loader, loading_state, line, line_nr),
             "char" => Char::parse(loader, loading_state, line, line_nr),
             "colour" => Colour::parse(loader, loading_state, line, line_nr),
+            "inventory" => InvParam::parse(loader, loading_state, line, line_nr),
             _ => Err(LoadingError::UnknownParameter(param.to_string(), line_nr)),
         }
     }

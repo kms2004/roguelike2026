@@ -14,6 +14,7 @@ mod world;
 mod colors;
 mod loader;
 mod math;
+mod scheduler;
 
 // game-oriented classes
 mod classes;

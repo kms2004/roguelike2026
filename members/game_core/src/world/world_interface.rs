@@ -21,6 +21,7 @@ pub trait WorldInterface: EntityInterface + EnvironmentInterface + ItemInterface
     fn set_invtab_inventory(&mut self, name: String, inv_ref: InvRef);
     fn reset_invtab(&mut self);
     fn get_invtab_name(&self) -> String;
+    fn entities_around(&self, pos: impl Into<Vec2>, distance: i32) -> Vec<EntityRef>;
 }
 
 impl WorldInterface for WorldRef {
@@ -119,5 +120,18 @@ impl WorldInterface for WorldRef {
             InvTabSelector::Player => "Player".to_string(),
             InvTabSelector::Inventory(name, _inv_ref) => name.to_string(),
         }
+    }
+
+    fn entities_around(&self, pos: impl Into<Vec2>, distance: i32) -> Vec<EntityRef> {
+        let world = self.borrow();
+        let pos = pos.into();
+        world
+            .map
+            .borrow()
+            .entities
+            .iter()
+            .filter(|entity| (pos - entity.borrow().get_pos()).len() <= distance)
+            .map(|x| x.to_owned())
+            .collect()
     }
 }

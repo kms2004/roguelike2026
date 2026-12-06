@@ -12,9 +12,9 @@ mod health;
 mod mana;
 
 use crate::prelude::*;
-use combat::*;
-use health::*;
-use mana::*;
+pub use combat::*;
+pub use health::*;
+pub use mana::*;
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Level(pub i16);
@@ -37,25 +37,36 @@ impl GameStats {
     /// weapon requires it's dice and type to process dmg properly
     /// inventory_bonuses refer to special bonuses from worn items, not base weapon effectiveness
     /// weapon special effects should be counted into inventory_bonuses
+    /// deals damage and returns how much was dealt if any
     pub fn contest(
         &mut self,
         weapon: &WeaponStats,
         inventory_bonuses: (StatValue, StatValue),
         other: &mut GameStats,
+        sure_strike: bool,
     ) -> Option<Health> {
+        // roll to dodge, sure_strike causes an automatic failure
         if !self
             .dexterity
             .contest(inventory_bonuses.0, &other.dexterity, inventory_bonuses.1)
+            && !sure_strike
         {
             // attacker failed the dexterity check
             return None;
         }
         // roll dmg
-        let dmg = Health(
-            weapon.dice.roll() + weapon.get_stat_bonus(self) + inventory_bonuses.0
-                - inventory_bonuses.1,
-        );
-        other.health -= dmg;
+        let mut roll = weapon.dice.roll() + weapon.get_stat_bonus(self) + inventory_bonuses.0;
+        if roll < inventory_bonuses.1 {
+            roll = 0;
+        } else {
+            roll -= inventory_bonuses.1;
+        }
+        let dmg = Health(roll);
+        if other.health < dmg {
+            other.health = Health(0);
+        } else {
+            other.health -= dmg;
+        }
         Some(dmg)
     }
 }

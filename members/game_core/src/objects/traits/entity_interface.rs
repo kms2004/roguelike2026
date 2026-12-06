@@ -18,7 +18,7 @@ impl EntityInterface for WorldRef {
     ) -> Result<(), PlacingError> {
         let pos = pos.into();
         if let Some(preset) = self.entity_preset_get(&preset_index) {
-            let object = preset.build(pos);
+            let object = preset.build(pos, self);
             if force {
                 _ = self.free_space(pos);
             }

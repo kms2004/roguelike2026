@@ -13,7 +13,21 @@ category consumable Schoom
 .item base/iron_sword
 name Iron Sword
 category tool Short Sword
+weapon_type simple
+dice 1+4d2
 
 .item base/rusty_sword
 name Rusty Sword
 category tool Neglected Weapon
+weapon_type simple
+dice 0+2d2
+
+.item base/rapier
+name Rapier
+category tool Fine armament
+weapon_type light
+dice 2+2d8
+
+.item base/coin
+name Coin
+category miscellaneous

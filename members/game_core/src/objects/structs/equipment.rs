@@ -36,6 +36,7 @@ impl Equipment {
                 EquipTarget::Hands => &mut self.hands,
             },
             ItemCategory::Tool(_) => &mut self.tool,
+            ItemCategory::Miscellaneous => return Err(()),
         };
         if item_stack.try_dec(1).is_err() {
             return Err(());

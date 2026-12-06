@@ -153,6 +153,7 @@ pub trait Inventory {
                 .collect(),
         )
     }
+    fn set_inventory(&mut self, inv_ref: InvRef);
 }
 
 pub trait WithInventory: Inventory + Sized {
@@ -190,6 +191,10 @@ impl<T: Inventory> Inventory for Rc<RefCell<T>> {
 
     fn init_inventory(&mut self) -> Result<(), InventoryExistsError> {
         self.borrow_mut().init_inventory()
+    }
+
+    fn set_inventory(&mut self, inv_ref: InvRef) {
+        self.borrow_mut().set_inventory(inv_ref);
     }
 }
 
