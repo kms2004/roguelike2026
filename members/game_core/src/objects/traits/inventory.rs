@@ -36,7 +36,7 @@ impl ItemStack {
         self.amount
     }
     pub fn try_dec(&mut self, rhs: usize) -> Result<(), ()> {
-        if self.amount > rhs {
+        if self.amount >= rhs {
             self.amount -= rhs;
             Ok(())
         } else {
@@ -101,6 +101,9 @@ impl InventoryStore {
     }
     pub fn get_stacks(&self) -> &Vec<ItemStack> {
         &self.store
+    }
+    pub fn get_stacks_mut(&mut self) -> &mut Vec<ItemStack> {
+        &mut self.store
     }
     pub fn len(&self) -> usize {
         self.store.len()

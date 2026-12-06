@@ -55,7 +55,8 @@ impl GameStats {
             return None;
         }
         // roll dmg
-        let mut roll = weapon.dice.roll() + weapon.get_stat_bonus(self) + inventory_bonuses.0;
+        let mut roll = weapon.dice.roll();
+        roll += weapon.get_stat_bonus(self) + inventory_bonuses.0;
         if roll < inventory_bonuses.1 {
             roll = 0;
         } else {

@@ -62,6 +62,13 @@ impl<K: KeyTrait, V: ValueTrait> DataIndex<K, V> {
     pub fn get(&self, key: &K) -> Option<&IndexElement<V>> {
         self.data.get(key)
     }
+    pub fn get_by_name(&self, name: &str) -> Option<&IndexElement<V>> {
+        if let Some(element) = self.data.iter().find(|x| x.1.element_id.eq(name)) {
+            Some(element.1)
+        } else {
+            None
+        }
+    }
     pub fn len(&self) -> usize {
         self.data.len()
     }

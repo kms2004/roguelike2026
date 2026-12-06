@@ -178,7 +178,7 @@ impl GameDataParsing for Race {
     #[inline(always)]
     fn parse<'a>(
         loader: &mut GameData,
-        mode: &mut LoadingState,
+        loading_state: &mut LoadingState,
         line: &[&str],
         line_nr: usize,
     ) -> Result<(), LoadingError> {
@@ -188,7 +188,14 @@ impl GameDataParsing for Race {
             return Ok(());
         };
         match *param {
-            "name" => Name::parse(loader, mode, line, line_nr),
+            "name" => Name::parse(loader, loading_state, line, line_nr),
+            "health" => Health::parse(loader, loading_state, line, line_nr),
+            "mana" => Mana::parse(loader, loading_state, line, line_nr),
+            "strength" | "str" => Strength::parse(loader, loading_state, line, line_nr),
+            "inteligence" | "int" => Inteligence::parse(loader, loading_state, line, line_nr),
+            "dexterity" | "dex" => Dexterity::parse(loader, loading_state, line, line_nr),
+            "constitution" | "con" => Constitution::parse(loader, loading_state, line, line_nr),
+            "inventory" | "inv" => InvParam::parse(loader, loading_state, line, line_nr),
             _ => Err(LoadingError::UnknownParameter(param.to_string(), line_nr)),
         }
     }
@@ -211,5 +218,33 @@ impl GameDataParsing for Skill {
             "name" => Name::parse(loader, mode, line, line_nr),
             _ => Err(LoadingError::UnknownParameter(param.to_string(), line_nr)),
         }
+    }
+}
+
+impl GameDataParsing for RaceKey {
+    fn parse(
+        loader: &mut GameData,
+        loading_state: &mut LoadingState,
+        line: &[&str],
+        line_nr: usize,
+    ) -> Result<(), LoadingError> {
+        if line.len() != 2 {
+            return Err(LoadingError::WrongArgumentCount("Race Key", line_nr));
+        }
+        let req_name = line.get(1).unwrap();
+        let (race_key, registered) = loader.races.register_name(req_name);
+        if registered {
+            InventoryPreset::print_registered_name(line_nr, req_name);
+        };
+        match loading_state.1 {
+            LoadingMode::Entity => loader.entities.tmp.race = race_key,
+            _ => {
+                return Err(LoadingError::UnknownParameter(
+                    "This type doesn't take a race".to_string(),
+                    line_nr,
+                ));
+            }
+        }
+        Ok(())
     }
 }

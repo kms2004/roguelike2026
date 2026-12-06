@@ -1,4 +1,7 @@
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Ref, RefCell},
+    rc::Rc,
+};
 
 use crate::prelude::*;
 // pub trait Entity: Visual + MutVisual + Inventory {}
@@ -13,8 +16,9 @@ pub struct Entity {
     char: char,
     colour: ColourDouble,
     inventory: Option<InvRef>,
-    equipment: Equipment,
+    pub equipment: Equipment,
     statistics: GameStats,
+    race: RaceKey,
 }
 
 impl std::default::Default for Entity {
@@ -28,6 +32,7 @@ impl std::default::Default for Entity {
             inventory: None,
             equipment: Equipment::default(),
             statistics: GameStats::default(),
+            race: 0,
         }
     }
 }
@@ -51,6 +56,17 @@ impl Entity {
     }
     pub fn get_name(&self) -> &str {
         &self.name
+    }
+    pub fn race(mut self, race_key: RaceKey) -> Entity {
+        self.race = race_key;
+        self
+    }
+    pub fn get_race<'a>(&self, data_ref: Ref<'a, GameData>) -> Option<Race> {
+        if let Some(element) = data_ref.races.get(&self.race) {
+            Some(element.object.clone())
+        } else {
+            None
+        }
     }
     pub fn on_interact(
         &mut self,
@@ -76,13 +92,18 @@ impl Entity {
     /// include stat bonuses here
     /// sure strike ignores DODGE, all other aspects are unchanged
     /// healing through this contest is not possible due value constraints
-    pub fn contest(&mut self, other: &mut Entity, data_ref: &GameDataRef, sure_strike: bool) {
+    pub fn contest(
+        &mut self,
+        other: &mut Entity,
+        data_ref: &GameDataRef,
+        sure_strike: bool,
+    ) -> Option<Health> {
         self.statistics.contest(
             &self.get_tool_stats(data_ref),
             (0, 0),
             &mut other.statistics,
             sure_strike,
-        );
+        )
     }
     /// tries to heal the entity
     /// returns false if no healing was done
@@ -199,17 +220,36 @@ pub fn test_entity_overheal_guard() -> Result<(), ()> {
 
 #[test]
 pub fn test_entity_contest_sure_strike() -> Result<(), ()> {
-    let mut data = GameData::default();
-    data.load(
-        "
+    let mut data_ref = GameData::default().into_ref();
+    data_ref
+        .borrow_mut()
+        .load(
+            "
             .race base/human
             name eng Human
+            health 15
+            str 10
+            int 10
+            dex 10
+            con 10
 
             .race base/goblin
             name eng Goblin
-
+            health 10
+            mana 0
+            str 8
+            int 5
+            dex 8
+            con 6
+    
             .class base/warrior
             name eng Warrior
+
+            .inventory base/goblin
+            + base/wooden_club 1
+            
+            .inventory base/human
+            + base/iron_sword 1
 
             .item base/iron_sword
             name Iron Sword
@@ -222,9 +262,45 @@ pub fn test_entity_contest_sure_strike() -> Result<(), ()> {
             category tool Nature's Gift
             weapon_type simple
             dice 1+4d2
-        ",
-    )
-    .expect("Failed data loading, check test data or state of data loading tests");
 
+            .entity base/goblin_scout
+            name eng Goblin Scout
+            race base/goblin
+            inv base/goblin
+            char G
+            colour brightgreen :default
+
+           .entity base/human_adventurer
+            name eng Human Adventurer
+            race base/human
+            inv base/human
+            char H
+            colour white :default
+        ",
+        )
+        .expect("Failed data loading, check test data or state of data loading tests");
+    _ = data_ref.borrow_mut().consume();
+    let goblin_base = data_ref
+        .borrow()
+        .entities
+        .get_by_name("base/goblin_scout")
+        .expect("Loaded base/goblin_scout doesn't exist")
+        .clone();
+    let human_base = data_ref
+        .borrow()
+        .entities
+        .get_by_name("base/human_adventurer")
+        .expect("Loaded base/human_adventurerdoesn't exist")
+        .clone();
+    let goblin = goblin_base.build((0, 0), &data_ref);
+    let human = human_base.build((0, 0), &data_ref);
+    let results: Vec<Option<Health>> = (0..10)
+        .map(|_| {
+            goblin
+                .borrow_mut()
+                .contest(&mut human.borrow_mut(), &data_ref, true)
+        })
+        .collect();
+    println!("{:?}", results);
     Ok(())
 }

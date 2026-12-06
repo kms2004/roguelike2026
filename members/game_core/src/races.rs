@@ -9,14 +9,15 @@ pub struct Race {
     /// health of 10 gives +1 health each level (1 levels*10/10)
     /// constitution of 5 gives +1 constitution each 2 levels (2 levels*5/10)
     pub scaling: GameStats,
+    pub base_stats: GameStats,
 }
 
 impl std::fmt::Display for Race {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "Race {}\nTree:{:?}\nScaling\n{:?}",
-            self.name, self.tree, self.scaling
+            "Race {}\nTree:{:?}\nBase\n{:?}Scaling\n{:?}",
+            self.name, self.tree, self.base_stats, self.scaling
         )
     }
 }
