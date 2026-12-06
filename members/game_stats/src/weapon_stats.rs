@@ -24,28 +24,10 @@ impl std::fmt::Display for WeaponStats {
 impl WeaponStats {
     pub fn calculate_fist(base_stats: &GameStats, magic: bool) -> WeaponStats {
         let mut acc = Vec::new();
-        acc.push((
-            base_stats.strength.0,
-            WeaponStats {
-                weapon_type: WeaponType::Simple,
-                dice: (3, base_stats.strength.get_mod()).into(),
-            },
-        ));
-        acc.push((
-            base_stats.dexterity.0,
-            WeaponStats {
-                weapon_type: WeaponType::Light,
-                dice: (1, 3 * base_stats.dexterity.get_mod()).into(),
-            },
-        ));
+        acc.push((base_stats.strength.0, base_stats.strength.get_fist()));
+        acc.push((base_stats.dexterity.0, base_stats.dexterity.get_fist()));
         if magic {
-            acc.push((
-                base_stats.inteligence.0,
-                WeaponStats {
-                    weapon_type: WeaponType::Magic,
-                    dice: (2, 2 * base_stats.inteligence.get_mod()).into(),
-                },
-            ));
+            acc.push((base_stats.inteligence.0, base_stats.inteligence.get_fist()));
         };
         acc.iter().max_by(|a, b| a.0.cmp(&b.0)).unwrap().1.clone()
     }

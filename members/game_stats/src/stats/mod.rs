@@ -95,3 +95,32 @@ pub fn test_macros() {
     println!("{:?}+{:?}={:?}", a, b, a + b);
     println!("{:?}/{:?}={:?}", a, 4, a / 4);
 }
+
+#[test]
+pub fn test_show_modifiers() {
+    println!("VALUE\tStr\tInt\tDex\tCon");
+    (1..21).for_each(|x| {
+        println!(
+            "{}\t{}\t{}\t{}\t{}",
+            x,
+            Strength(x).get_mod(),
+            Inteligence(x).get_mod(),
+            Dexterity(x).get_mod(),
+            Constitution(x).health_mod(),
+        )
+    });
+}
+
+#[test]
+pub fn test_get_fist() {
+    println!("VALUE\tStr\tInt\tDex");
+    (1..21).for_each(|x| {
+        println!(
+            "{}\t{}\t{}\t{}",
+            x,
+            Strength(x).get_fist().dice,
+            Inteligence(x).get_fist().dice,
+            Dexterity(x).get_fist().dice,
+        )
+    });
+}

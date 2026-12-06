@@ -20,10 +20,22 @@ impl Dexterity {
     pub fn get_mod(&self) -> StatValue {
         (self.0 - PROFILE_STAT_MAX / 2) / 4
     }
+    pub fn get_fist(&self) -> WeaponStats {
+        WeaponStats {
+            weapon_type: WeaponType::Light,
+            dice: DiceSet::from((1, 3 * (3 + self.get_mod()))) + (-2),
+        }
+    }
 }
 
 impl Strength {
     pub fn get_mod(&self) -> StatValue {
         (self.0 - PROFILE_STAT_MAX / 2) / 4
+    }
+    pub fn get_fist(&self) -> WeaponStats {
+        WeaponStats {
+            weapon_type: WeaponType::Simple,
+            dice: DiceSet::from((3, (3 + self.get_mod()))) + (-2),
+        }
     }
 }

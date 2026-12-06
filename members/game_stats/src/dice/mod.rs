@@ -43,7 +43,7 @@ impl DiceSet {
         state
     }
     pub fn roll(&self) -> StatValue {
-        self.base
+        (self.base
             + self
                 .dice
                 .iter()
@@ -53,7 +53,8 @@ impl DiceSet {
                             .map(|_| (Self::random() % dice_kind) as StatValue)
                             .sum::<StatValue>()
                 })
-                .sum::<StatValue>()
+                .sum::<StatValue>())
+        .max(0)
     }
     pub fn min(&self) -> StatValue {
         self.base + self.dice.iter().map(|(_, v)| v).sum::<StatValue>()
