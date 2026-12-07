@@ -28,13 +28,12 @@ impl LoaderLogError for &str {}
 trait LoaderLogPrint: Reflection {
     #[inline(always)]
     fn print_registered_name(line_nr: usize, name: &str) {
-        println!(
-            "{}",
+        log_loading(
             format!(
                 "{line_nr:03}\tfound  {0:<CAT_LEN$}\t {name}",
                 Self::reflect()
             )
-            .colour(NOTIF_COLOUR)
+            .colour(NOTIF_COLOUR),
         )
     }
 }

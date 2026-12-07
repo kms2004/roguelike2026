@@ -1,4 +1,4 @@
-use std::{cell::RefCell, path::Path, rc::Rc};
+use std::{cell::RefCell, fmt::Display, path::Path, rc::Rc};
 
 use crate::prelude::*;
 
@@ -12,6 +12,7 @@ pub struct GameData {
     pub environment: DataIndex<EnvKey, EnvironmentPreset>,
     pub entities: DataIndex<EntPKey, EntityPreset>,
     pub inventory: DataIndex<InvPKey, InventoryPreset>,
+    pub log_loading: bool,
 }
 
 impl std::default::Default for GameData {
@@ -30,6 +31,7 @@ impl std::default::Default for GameData {
             environment: Default::default(),
             entities: Default::default(),
             inventory,
+            log_loading: false,
         }
     }
 }
@@ -55,6 +57,10 @@ impl From<std::io::Error> for LoadingError {
     }
 }
 
+pub fn log_loading(msg: impl Display) {
+    GAME_LOG.push_message(msg);
+}
+
 impl GameData {
     /// load given file and either include all new data or none
     /// refusal results from any amount of mentioned objects not being loaded in the end
@@ -63,7 +69,7 @@ impl GameData {
         // load modules from given file
         let modules = std::fs::read_to_string(path)?;
         for module in modules.lines() {
-            println!("loading {}", module);
+            log_loading(format!("loading {}", module));
             if let Err(err) = self.load(&std::fs::read_to_string(
                 path.with_file_name(format!("{}.txt", module)),
             )?) {

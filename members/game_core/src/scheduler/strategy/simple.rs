@@ -21,10 +21,12 @@ impl StrategyTrait for StrategySimple {
         // find a target
         if self.target.is_none() {
             let candidates = world_ref.entities_around(entity_ref.get_pos(), 1);
-            if candidates.len() > 0 {
+            if candidates.len() > 1 {
+                // ignore SELF
                 self.target = Some(
                     candidates
-                        .first()
+                        .iter()
+                        .find(|x| x.as_ptr() != entity_ref.as_ptr())
                         .expect("No first element in a vec with len>0")
                         .clone(),
                 );

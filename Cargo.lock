@@ -24,6 +24,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "game_tester"
+version = "0.1.0"
+dependencies = [
+ "game_core",
+ "game_stats",
+]
+
+[[package]]
 name = "macros"
 version = "0.1.0"
 

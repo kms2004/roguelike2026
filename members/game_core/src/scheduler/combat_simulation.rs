@@ -1,17 +1,16 @@
-use std::thread::scope;
-
 use crate::prelude::*;
 
 pub struct SimpleCombatSimulation {
     entity_1: EntPKey,
     entity_2: EntPKey,
     scheduler: Scheduler,
-    run_count: usize,
+    pub run_count: usize,
     overtime: usize,
     world_ref: WorldRef,
+    pub print_log: bool,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum BattleResolution {
     /// second entity died first
     Won1,
@@ -37,6 +36,7 @@ impl SimpleCombatSimulation {
             run_count,
             overtime: 1_000,
             world_ref,
+            print_log: false,
         }
     }
     pub fn begin(&mut self) -> Vec<BattleResolution> {
@@ -53,10 +53,18 @@ impl SimpleCombatSimulation {
             .get(&self.entity_2)
             .expect("SimpleCombatSimulation: Failed to get entity2 by key")
             .clone();
+        let mut resolved_round;
         drop(data);
         for _round in 0..self.run_count {
+            resolved_round = false;
             let entity1_ref = entity1_preset.build((0, 0), &data_ref);
             let entity2_ref = entity2_preset.build((1, 0), &data_ref);
+            self.world_ref
+                .entity_push(entity1_ref.clone())
+                .expect("Cannot add entity1");
+            self.world_ref
+                .entity_push(entity2_ref.clone())
+                .expect("Cannot add entity2");
             self.scheduler.clear();
             self.scheduler.current_time;
             self.scheduler
@@ -78,62 +86,137 @@ impl SimpleCombatSimulation {
             'TURN: for _turn in 0..self.overtime {
                 self.scheduler.proceed(&mut self.world_ref);
                 let entity1 = entity1_ref.borrow();
-                let entity2 = entity1_ref.borrow();
-                println!(
-                    "ENTITY1: {}/{}\nENTITY2: {}/{}",
+                let entity2 = entity2_ref.borrow();
+                GAME_LOG.push_message(format!(
+                    "{}: {}/{} vs {}: {}/{}",
+                    entity1.get_name(),
                     entity1.get_stats().health.0,
                     entity1.get_stats().max_health.0,
+                    entity2.get_name(),
                     entity2.get_stats().health.0,
                     entity2.get_stats().max_health.0
-                );
+                ));
                 if !entity1_ref.borrow().is_alive() {
                     if entity2_ref.borrow().is_alive() {
+                        resolved_round = true;
                         results.push(BattleResolution::Won2);
                         break 'TURN;
                     } else {
+                        resolved_round = true;
                         results.push(BattleResolution::Stalemate);
                         break 'TURN;
                     };
                 } else {
                     if !entity2_ref.borrow().is_alive() {
+                        resolved_round = true;
                         results.push(BattleResolution::Won1);
                         break 'TURN;
                     }
                 }
             }
-            results.push(BattleResolution::Overtime);
+            if !resolved_round {
+                results.push(BattleResolution::Overtime);
+            }
+            self.world_ref
+                .entity_remat((1, 0))
+                .expect("Failed to remove entity at the end of a test");
+            self.world_ref
+                .entity_remat((0, 0))
+                .expect("Failed to remove entity at the end of a test");
+        }
+        if self.print_log {
+            for message in GAME_LOG.get_all_messages().expect("FAILED TO GET MESSAGES") {
+                println!("{}", message);
+            }
         }
         results
+    }
+    pub fn print_results(
+        results: Vec<BattleResolution>,
+        entity_1: EntPKey,
+        entity_2: EntPKey,
+        runs: usize,
+        data_ref: &GameDataRef,
+    ) {
+        let win1_count = results
+            .iter()
+            .filter(|x| **x == BattleResolution::Won1)
+            .count();
+        let win2_count = results
+            .iter()
+            .filter(|x| **x == BattleResolution::Won2)
+            .count();
+        let stalemate_count = results
+            .iter()
+            .filter(|x| **x == BattleResolution::Stalemate)
+            .count();
+        let overtime_count = results
+            .iter()
+            .filter(|x| **x == BattleResolution::Overtime)
+            .count();
+        println!(
+            "{}: {} ({:.02}%)",
+            data_ref
+                .borrow()
+                .entities
+                .get(&entity_1)
+                .expect("...")
+                .object
+                .name,
+            win1_count,
+            100.0 * (win1_count as f64) / (runs as f64)
+        );
+        println!(
+            "{}: {} ({:.02}%)",
+            data_ref
+                .borrow()
+                .entities
+                .get(&entity_2)
+                .expect("...")
+                .object
+                .name,
+            win2_count,
+            100.0 * (win2_count as f64) / (runs as f64)
+        );
+        println!(
+            "Stalemate: {} ({:.02}%)",
+            stalemate_count,
+            100.0 * (stalemate_count as f64) / (runs as f64)
+        );
+        println!(
+            "Overtime: {} ({:.02}%)",
+            overtime_count,
+            100.0 * (overtime_count as f64) / (runs as f64)
+        );
     }
 }
 
 #[test]
 pub fn test_scs_01() -> Result<(), ()> {
-    let mut world_ref = World::default().into_ref();
-    let mut data_ref = world_ref.borrow().data.clone();
+    let world_ref = World::default().into_ref();
+    let data_ref = world_ref.borrow().data.clone();
     data_ref
         .borrow_mut()
         .load(
             "
             .race base/human
-            name eng Human
-            health 15
+            name Human
+            health 50
             str 10
             int 10
             dex 10
             con 10
 
             .race base/goblin
-            name eng Goblin
-            health 10
-            mana 0
-            str 8
+            name Goblin
+            health 40
+            str 11
             int 5
-            dex 8
+            dex 11
             con 6
     
             .class base/warrior
-            name eng Warrior
+            name Warrior
 
             .inventory base/goblin
             + base/wooden_club 1
@@ -151,17 +234,17 @@ pub fn test_scs_01() -> Result<(), ()> {
             name Wooden Club
             category tool Nature's Gift
             weapon_type simple
-            dice 1+4d2
+            dice 2+3d4
 
             .entity base/goblin_scout
-            name eng Goblin Scout
+            name Goblin Scout
             race base/goblin
             inv base/goblin
             char G
             colour brightgreen :default
 
            .entity base/human_adventurer
-            name eng Human Adventurer
+            name Human Adventurer
             race base/human
             inv base/human
             char H
@@ -170,8 +253,8 @@ pub fn test_scs_01() -> Result<(), ()> {
         )
         .expect("Failed data loading, check test data or state of data loading tests");
     _ = data_ref.borrow_mut().consume();
-    let mut simulation = SimpleCombatSimulation::new(0, 1, 10, world_ref);
+    let mut simulation = SimpleCombatSimulation::new(0, 1, 100, world_ref);
     let results = simulation.begin();
-    println!("{:?}", results);
+    SimpleCombatSimulation::print_results(results, 0, 1, &data_ref);
     Ok(())
 }

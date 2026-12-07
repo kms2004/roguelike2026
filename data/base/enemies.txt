@@ -1,10 +1,15 @@
 .entity base/goblin_scout
-name eng Goblin
-//race base/goblin
-//equip tool 
+name Goblin Scout
+race base/goblin
 char G
 colour brightgreen :default
 
 .entity base/skeleton
-name eng Skeleton
+name Skeleton
 char S
+race base/skeleton
+
+.entity base/zombie
+name Zombie
+char S
+race base/zombie

@@ -6,6 +6,7 @@ mod entity_time_share;
 mod handler;
 mod strategy;
 
+pub use combat_simulation::*;
 pub use entity_time_share::*;
 pub use handler::*;
 pub use strategy::*;
@@ -49,28 +50,30 @@ impl Scheduler {
         Ok(())
     }
     pub fn proceed(&mut self, world_ref: &mut WorldRef) {
-        self.current_time += 1;
         while !self.data.is_empty() {
             // check top if current top element exists and is of current time
             if let Some(share) = self.data.peek()
-                && share.finish_time != self.current_time
+                && share.finish_time > self.current_time
             {
+                // println!("{}?={}", share.finish_time, self.current_time);
                 break;
             }
             let mut share = self
                 .data
                 .pop()
                 .expect("After checking (.peek) element's parameters, it didn't exist (.pop)");
+            // println!("{}\n", share.entity_ref.borrow().get_name());
             if let Some(action) = &share.action {
+                // println!("HANDLING ACTION");
                 action.handle(&share.entity_ref, self.current_time, world_ref);
             }
-
             if let Some((time, new_action)) = share.strategy.process(&share.entity_ref, world_ref) {
                 share.action = Some(new_action);
                 share.finish_time += time;
                 _ = self.push_time_share(share);
             }
         }
+        self.current_time += 1;
     }
     pub fn clear(&mut self) {
         self.data.clear();

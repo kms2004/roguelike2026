@@ -1,13 +1,38 @@
 // base races for the game
 
 .race base/goblin
-name eng Goblin
+name Goblin
+health 40
+mana 5
+str 12
+int 8
+dex 11
+con 10
 
 .race base/elf
-name eng Elf
+name Elf
+health 45
+mana 20
+str 10
+int 12
+dex 12
+con 9
+
 
 .race base/dwarf
-name eng Dwarf
+name Dwarf
+health 60
+mana 10
+str 12
+int 10
+dex 8
+con 12
 
 .race base/human
-name eng Human
+name Human
+health 50
+mana 10
+str 10
+int 10
+dex 10
+con 10

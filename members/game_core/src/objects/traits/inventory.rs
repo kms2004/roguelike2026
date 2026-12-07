@@ -108,6 +108,18 @@ impl InventoryStore {
     pub fn len(&self) -> usize {
         self.store.len()
     }
+    pub fn get_consumable(&self, data_ref: &GameDataRef) -> Vec<&ItemStack> {
+        self.store
+            .iter()
+            .filter(|x| {
+                if let ItemCategory::Consumable(_) = x.item(data_ref).get_category() {
+                    true
+                } else {
+                    false
+                }
+            })
+            .collect::<Vec<&ItemStack>>()
+    }
 }
 
 #[derive(Debug)]

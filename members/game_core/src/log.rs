@@ -1,8 +1,8 @@
 /// struct responsible for holding and providing messages
 pub struct LogInternal {
-    messages: Vec<String>,
-    offset: usize,
-    length: usize,
+    pub messages: Vec<String>,
+    pub offset: usize,
+    pub length: usize,
 }
 
 unsafe impl Sync for Log {}
@@ -39,6 +39,15 @@ impl Log {
         unsafe {
             if let Some(obj_ref) = self.internal.as_ptr().as_ref() {
                 Some(obj_ref.get_messages())
+            } else {
+                None
+            }
+        }
+    }
+    pub fn get_all_messages<'a>(&'a self) -> Option<&'a Vec<String>> {
+        unsafe {
+            if let Some(obj_ref) = self.internal.as_ptr().as_ref() {
+                Some(&obj_ref.messages)
             } else {
                 None
             }

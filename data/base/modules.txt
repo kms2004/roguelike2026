@@ -6,3 +6,4 @@ enemies
 rooms
 inventory
 items
+minor_races

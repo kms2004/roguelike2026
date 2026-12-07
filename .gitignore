@@ -8,3 +8,4 @@ data/.helix
 *.log
 windows/*
 *.exe
+game_tester

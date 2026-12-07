@@ -28,6 +28,7 @@ impl IndexElement<EntityPreset> {
             .name(self.object.name.clone())
             .race(self.object.race)
             .into_ref();
+        ent.borrow_mut().update_stats(data_ref);
         if let Some(invp_key) = self.object.inv
             && let Some(inv_ref) = data_ref.generate_inventory(invp_key)
         {

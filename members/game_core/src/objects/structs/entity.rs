@@ -122,6 +122,16 @@ impl Entity {
     pub fn get_stats(&self) -> &GameStats {
         &self.statistics
     }
+    pub fn update_stats(&mut self, data_ref: &GameDataRef) {
+        // overwrite stats with base stats of the race
+        let data = data_ref.borrow();
+        let race = &data
+            .races
+            .get(&self.race)
+            .expect("Entity had an unexistant race")
+            .object;
+        self.statistics = race.base_stats.clone();
+    }
 }
 
 impl Visual for Entity {

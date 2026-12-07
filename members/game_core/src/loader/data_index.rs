@@ -44,10 +44,10 @@ pub struct DataIndex<K: KeyTrait, V: Clone + Debug> {
 }
 
 pub fn eprint_duplicate_registration(line_nr: usize, name: &str) {
-    eprintln!(
+    log_loading(format!(
         "{}",
         format!("{line_nr} duplicate registration attempted for {}", name).colour_fg(Colour::Red)
-    );
+    ));
 }
 
 pub trait KeyTrait: PartialEq + Eq + std::hash::Hash + From<usize> + Into<usize> + Clone {}
@@ -65,6 +65,13 @@ impl<K: KeyTrait, V: ValueTrait> DataIndex<K, V> {
     pub fn get_by_name(&self, name: &str) -> Option<&IndexElement<V>> {
         if let Some(element) = self.data.iter().find(|x| x.1.element_id.eq(name)) {
             Some(element.1)
+        } else {
+            None
+        }
+    }
+    pub fn get_key_by_name(&self, name: &str) -> Option<&K> {
+        if let Some(element) = self.data.iter().find(|x| x.1.element_id.eq(name)) {
+            Some(element.0)
         } else {
             None
         }
@@ -102,12 +109,7 @@ impl<K: KeyTrait, V: ValueTrait> DataIndex<K, V> {
     #[inline(always)]
     /// registers the inner object with given name
     pub fn register(&mut self, name: &str, line_nr: usize) {
-        if let Some((k, _)) = self
-            .data
-            .iter()
-            .filter(|(_, v)| v.element_id == name)
-            .last()
-        {
+        if self.data.iter().any(|(_, v)| v.element_id == name) {
             eprint_duplicate_registration(line_nr, name);
             return;
         }
@@ -130,10 +132,9 @@ impl<K: KeyTrait, V: ValueTrait> DataIndex<K, V> {
                 self.counter += 1;
             }
         }
-        println!(
-            "{}",
+        log_loading(
             format!("{line_nr:03}\tloaded {:<CAT_LEN$}\t {}", V::reflect(), name)
-                .colour(SUCCESS_COLOUR)
+                .colour(SUCCESS_COLOUR),
         );
     }
     pub fn validate(&mut self) -> Result<(), LoadingError> {

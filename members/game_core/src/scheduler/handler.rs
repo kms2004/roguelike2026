@@ -18,14 +18,25 @@ impl ActionHandler {
             ActionHandler::Wait => (),
             ActionHandler::Move(direction) => world_ref.move_by(source, direction.into()),
             ActionHandler::SimpleAttack(direction) => {
+                let source_name = source.borrow().get_name().to_owned();
                 if let Some(target) =
-                    world_ref.find_entity_at(source.get_pos() + Vec2::from(direction))
+                    world_ref.find_entity_at(source.get_pos() - Vec2::from(direction))
                 {
-                    source.borrow_mut().contest(
+                    let target_name = target.borrow().get_name().to_owned();
+                    if let Some(dmg) = source.borrow_mut().contest(
                         &mut target.borrow_mut(),
                         &world_ref.borrow().data,
                         false,
-                    );
+                    ) {
+                        GAME_LOG.push_message(format!(
+                            ">{} hit {} with {}",
+                            source_name, target_name, dmg.0
+                        ));
+                    } else {
+                        GAME_LOG.push_message(format!("{} missed {}", source_name, target_name,));
+                    }
+                } else {
+                    GAME_LOG.push_message(format!("{} swung at air!!!", source_name));
                 }
             }
             ActionHandler::Report(callback) => {

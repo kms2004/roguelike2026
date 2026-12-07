@@ -15,6 +15,7 @@ pub use entity::EntityRef;
 pub use entity_preset::*;
 pub use environment_preset::*;
 pub use equipment::*;
+pub use item::ItemCategory;
 pub use item::*;
 pub use player::*;
 pub use wall::Wall;

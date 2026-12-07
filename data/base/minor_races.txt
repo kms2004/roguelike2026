@@ -1,0 +1,18 @@
+.race base/skeleton
+name Skeleton
+health 20
+mana 25
+str 8
+int 10
+dex 10
+con 8
+
+.race base/zombie
+name Zombie
+health 30
+mana 10
+str 12
+int 8
+dex 8
+con 10
+
