@@ -1,6 +1,6 @@
 use crate::prelude::*;
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Default, Debug, Clone, PartialEq, Eq)]
 pub enum WeaponType {
     #[default]
     Simple,
@@ -9,10 +9,21 @@ pub enum WeaponType {
     Magic,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct WeaponStats {
     pub weapon_type: WeaponType,
     pub dice: DiceSet,
+    pub timeout: DiceSet,
+}
+
+impl std::default::Default for WeaponStats {
+    fn default() -> Self {
+        Self {
+            weapon_type: WeaponType::Simple,
+            dice: Default::default(),
+            timeout: DiceSet::default() + 1,
+        }
+    }
 }
 
 impl std::fmt::Display for WeaponStats {
@@ -34,8 +45,7 @@ impl WeaponStats {
     pub fn get_stat_bonus(&self, stats: &GameStats) -> StatValue {
         match &self.weapon_type {
             WeaponType::Simple => stats.strength.get_mod(),
-            WeaponType::Light => stats.dexterity.get_mod(),
-            WeaponType::Ranged => stats.dexterity.get_mod(),
+            WeaponType::Light | WeaponType::Ranged => stats.dexterity.get_mod(),
             WeaponType::Magic => stats.inteligence.get_mod(),
         }
     }

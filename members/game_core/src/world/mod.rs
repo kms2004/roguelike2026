@@ -63,6 +63,17 @@ impl From<Direction> for Vec2 {
     }
 }
 
+impl From<&Direction> for Vec2 {
+    fn from(val: &Direction) -> Self {
+        match val {
+            Direction::North => NORTH,
+            Direction::South => SOUTH,
+            Direction::East => EAST,
+            Direction::West => WEST,
+        }
+    }
+}
+
 impl TryFrom<Vec2> for Direction {
     type Error = ();
 

@@ -119,6 +119,9 @@ impl Entity {
     pub fn is_alive(&self) -> bool {
         self.statistics.health > Health(0)
     }
+    pub fn get_stats(&self) -> &GameStats {
+        &self.statistics
+    }
 }
 
 impl Visual for Entity {

@@ -22,6 +22,7 @@ impl Inteligence {
         WeaponStats {
             weapon_type: WeaponType::Magic,
             dice: DiceSet::from((2, 2 * (3 + self.get_mod()))) + (-2),
+            timeout: DiceSet::default() + 1 + (1, 1),
         }
     }
 }

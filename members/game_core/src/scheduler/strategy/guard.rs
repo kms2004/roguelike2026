@@ -7,7 +7,11 @@ pub struct StrategyGuard {
 }
 
 impl StrategyTrait for StrategyGuard {
-    fn process(&mut self, entity_ref: &EntityRef, world_ref: &WorldRef) -> Option<ActionHandler> {
+    fn process(
+        &mut self,
+        entity_ref: &EntityRef,
+        world_ref: &WorldRef,
+    ) -> Option<(u64, ActionHandler)> {
         todo!()
     }
 }

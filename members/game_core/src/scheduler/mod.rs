@@ -1,6 +1,7 @@
 use crate::prelude::*;
 use std::{cell::RefCell, collections::BinaryHeap, rc::Rc};
 
+mod combat_simulation;
 mod entity_time_share;
 mod handler;
 mod strategy;
@@ -21,13 +22,24 @@ pub struct Scheduler {
 }
 
 impl Scheduler {
-    pub fn register_entity(&mut self, entity_ref: EntityRef) {
-        self.data
-            .push(EntityTimeShare::new(entity_ref, self.current_time))
+    pub fn register_entity(&mut self, entity_ref: EntityRef, strategy: Box<dyn StrategyTrait>) {
+        self.data.push(EntityTimeShare::new(
+            entity_ref,
+            self.current_time,
+            strategy,
+        ))
     }
-    pub fn register_entity_postpone(&mut self, entity_ref: EntityRef, offset: u64) {
-        self.data
-            .push(EntityTimeShare::new(entity_ref, self.current_time + offset))
+    pub fn register_entity_postpone(
+        &mut self,
+        entity_ref: EntityRef,
+        strategy: Box<dyn StrategyTrait>,
+        offset: u64,
+    ) {
+        self.data.push(EntityTimeShare::new(
+            entity_ref,
+            self.current_time + offset,
+            strategy,
+        ))
     }
     pub fn push_time_share(&mut self, entity_time_share: EntityTimeShare) -> Result<(), ()> {
         if self.current_time > entity_time_share.finish_time {
@@ -36,7 +48,7 @@ impl Scheduler {
         self.data.push(entity_time_share);
         Ok(())
     }
-    pub fn proceed(&mut self) {
+    pub fn proceed(&mut self, world_ref: &mut WorldRef) {
         self.current_time += 1;
         while !self.data.is_empty() {
             // check top if current top element exists and is of current time
@@ -45,28 +57,39 @@ impl Scheduler {
             {
                 break;
             }
-            let share = self
+            let mut share = self
                 .data
                 .pop()
                 .expect("After checking (.peek) element's parameters, it didn't exist (.pop)");
-            if let Some(action) = share.action {
-                if let Some(new_share) = action.handle(share.entity_ref, self.current_time) {
-                    _ = self.push_time_share(new_share);
-                }
+            if let Some(action) = &share.action {
+                action.handle(&share.entity_ref, self.current_time, world_ref);
+            }
+
+            if let Some((time, new_action)) = share.strategy.process(&share.entity_ref, world_ref) {
+                share.action = Some(new_action);
+                share.finish_time += time;
+                _ = self.push_time_share(share);
             }
         }
+    }
+    pub fn clear(&mut self) {
+        self.data.clear();
+    }
+    pub fn reset_time(&mut self) {
+        self.current_time = 0;
     }
 }
 
 #[test]
 pub fn test_scheduler_1() -> Result<(), ()> {
     let mut scheduler = Scheduler::default();
+    let mut world_ref = World::default().into_ref();
     let callback_ref = Rc::new(RefCell::new(Vec::new()));
     scheduler.push_time_share(
         Entity::default()
             .name("Entity1")
             .into_ref()
-            .as_time_share()
+            .as_time_share(Box::new(StrategyIdle::default()))
             .with_finish_time(scheduler.current_time + 2)
             .with_action(ActionHandler::Report(callback_ref.clone())),
     )?;
@@ -74,7 +97,7 @@ pub fn test_scheduler_1() -> Result<(), ()> {
         Entity::default()
             .name("Entity2")
             .into_ref()
-            .as_time_share()
+            .as_time_share(Box::new(StrategyIdle::default()))
             .with_finish_time(scheduler.current_time + 1)
             .with_action(ActionHandler::Report(callback_ref.clone())),
     )?;
@@ -82,12 +105,12 @@ pub fn test_scheduler_1() -> Result<(), ()> {
         Entity::default()
             .name("Entity3")
             .into_ref()
-            .as_time_share()
+            .as_time_share(Box::new(StrategyIdle::default()))
             .with_finish_time(scheduler.current_time + 3)
             .with_action(ActionHandler::Report(callback_ref.clone())),
     )?;
     while scheduler.data.len() > 0 {
-        scheduler.proceed();
+        scheduler.proceed(&mut world_ref);
     }
     let callback = callback_ref.borrow();
     assert!("Entity2" == callback.get(0).unwrap());

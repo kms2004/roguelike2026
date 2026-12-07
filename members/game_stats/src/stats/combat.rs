@@ -24,6 +24,7 @@ impl Dexterity {
         WeaponStats {
             weapon_type: WeaponType::Light,
             dice: DiceSet::from((1, 3 * (3 + self.get_mod()))) + (-2),
+            timeout: DiceSet::default() + 1 + (1, 1),
         }
     }
 }
@@ -36,6 +37,7 @@ impl Strength {
         WeaponStats {
             weapon_type: WeaponType::Simple,
             dice: DiceSet::from((3, (3 + self.get_mod()))) + (-2),
+            timeout: DiceSet::default() + 1 + (1, 1),
         }
     }
 }

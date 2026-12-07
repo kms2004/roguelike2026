@@ -1,4 +1,4 @@
-use crate::math::vec2::line_iter::Vec2Iter;
+use crate::{math::vec2::line_iter::Vec2Iter, world::Direction};
 
 mod impls;
 mod line_iter;

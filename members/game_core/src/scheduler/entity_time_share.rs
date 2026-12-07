@@ -2,14 +2,16 @@ use crate::prelude::*;
 
 pub struct EntityTimeShare {
     pub entity_ref: EntityRef,
+    pub strategy: Box<dyn StrategyTrait>,
     pub finish_time: u64,
     pub action: Option<ActionHandler>,
 }
 
 impl EntityTimeShare {
-    pub fn new(entity_ref: EntityRef, begin_time: u64) -> Self {
+    pub fn new(entity_ref: EntityRef, begin_time: u64, strategy: Box<dyn StrategyTrait>) -> Self {
         EntityTimeShare {
-            entity_ref,
+            entity_ref: entity_ref,
+            strategy: strategy,
             finish_time: begin_time,
             action: None,
         }
@@ -45,15 +47,16 @@ impl std::cmp::Ord for EntityTimeShare {
 }
 
 pub trait TimeShareSource {
-    fn as_time_share(self) -> EntityTimeShare;
+    fn as_time_share(self, strategy: Box<dyn StrategyTrait>) -> EntityTimeShare;
 }
 
 impl TimeShareSource for EntityRef {
-    fn as_time_share(self) -> EntityTimeShare {
+    fn as_time_share(self, strategy: Box<dyn StrategyTrait>) -> EntityTimeShare {
         EntityTimeShare {
             entity_ref: self,
             finish_time: 0,
             action: None,
+            strategy,
         }
     }
 }
