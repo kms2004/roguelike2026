@@ -4,6 +4,16 @@ race base/goblin
 char G
 colour brightgreen :default
 
+.entity base/goblin_berserker
+name Goblin Berserker
+race base/goblin
+char G
+colour brightgreen :default
+inv base/goblin_berserker_inv
+
+.inventory base/goblin_berserker_inv
++ base/rusty_sword 1
+
 .entity base/skeleton
 name Skeleton
 char S

@@ -1,8 +1,8 @@
 use crate::prelude::*;
 
 pub struct SimpleCombatSimulation {
-    entity_1: EntPKey,
-    entity_2: EntPKey,
+    pub entity_1: Option<EntPKey>,
+    pub entity_2: Option<EntPKey>,
     scheduler: Scheduler,
     pub run_count: usize,
     overtime: usize,
@@ -24,8 +24,8 @@ pub enum BattleResolution {
 
 impl SimpleCombatSimulation {
     pub fn new(
-        entity_1: EntPKey,
-        entity_2: EntPKey,
+        entity_1: Option<EntPKey>,
+        entity_2: Option<EntPKey>,
         run_count: usize,
         world_ref: WorldRef,
     ) -> Self {
@@ -39,18 +39,28 @@ impl SimpleCombatSimulation {
             print_log: false,
         }
     }
-    pub fn begin(&mut self) -> Vec<BattleResolution> {
+    pub fn begin(&mut self) -> Result<Vec<BattleResolution>, SimErr> {
+        let entity1 = if let Some(ent1) = self.entity_1 {
+            ent1
+        } else {
+            return Err(SimErr::NoEntity1);
+        };
+        let entity2 = if let Some(ent2) = self.entity_2 {
+            ent2
+        } else {
+            return Err(SimErr::NoEntity2);
+        };
         let mut results = Vec::new();
         let data_ref = self.world_ref.borrow().data.clone();
         let data = data_ref.borrow();
         let entity1_preset = data
             .entities
-            .get(&self.entity_1)
+            .get(&entity1)
             .expect("SimpleCombatSimulation: Failed to get entity1 by key")
             .clone();
         let entity2_preset = data
             .entities
-            .get(&self.entity_2)
+            .get(&entity2)
             .expect("SimpleCombatSimulation: Failed to get entity2 by key")
             .clone();
         let mut resolved_round;
@@ -129,7 +139,7 @@ impl SimpleCombatSimulation {
                 println!("{}", message);
             }
         }
-        results
+        Ok(results)
     }
     pub fn print_results(
         results: Vec<BattleResolution>,
@@ -191,8 +201,14 @@ impl SimpleCombatSimulation {
     }
 }
 
+#[derive(Debug)]
+pub enum SimErr {
+    NoEntity1,
+    NoEntity2,
+}
+
 #[test]
-pub fn test_scs_01() -> Result<(), ()> {
+pub fn test_scs_01() -> Result<(), SimErr> {
     let world_ref = World::default().into_ref();
     let data_ref = world_ref.borrow().data.clone();
     data_ref
@@ -253,8 +269,14 @@ pub fn test_scs_01() -> Result<(), ()> {
         )
         .expect("Failed data loading, check test data or state of data loading tests");
     _ = data_ref.borrow_mut().consume();
-    let mut simulation = SimpleCombatSimulation::new(0, 1, 100, world_ref);
-    let results = simulation.begin();
-    SimpleCombatSimulation::print_results(results, 0, 1, &data_ref);
+    let mut simulation = SimpleCombatSimulation::new(Some(0), Some(1), 100, world_ref);
+
+    SimpleCombatSimulation::print_results(
+        simulation.begin()?,
+        0,
+        1,
+        simulation.run_count,
+        &data_ref,
+    );
     Ok(())
 }

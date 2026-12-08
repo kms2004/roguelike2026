@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, hash_map::Iter};
 
 use crate::prelude::*;
 
@@ -163,6 +163,9 @@ impl<K: KeyTrait, V: ValueTrait> DataIndex<K, V> {
         }
         self.loading.clear();
         Ok(())
+    }
+    pub fn get_iter<'a>(&'a self) -> Iter<'a, K, IndexElement<V>> {
+        self.data.iter()
     }
 }
 

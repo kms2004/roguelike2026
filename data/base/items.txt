@@ -14,13 +14,13 @@ category consumable Schoom
 name Iron Sword
 category tool Short Sword
 weapon_type simple
-dice 1+4d2
+dice 1+5d4
 
 .item base/rusty_sword
 name Rusty Sword
 category tool Neglected Weapon
 weapon_type simple
-dice 0+2d2
+dice 0+4d4
 
 .item base/rapier
 name Rapier
