@@ -14,7 +14,7 @@ Każdy rzut opisuje struktura DiceSet, reprezentowalna jako (A| )(+BdC)*
 Powyższa formuła nie zakłada unikalności wystąpień kości o danych ścianach.
 Zakłada jednak co najwyżej jedno wystąpienie  wartości stałej, będącej pierwszym elementem.
 Wynik rzutu zawiera się w [A+sum(B),A+sum(B*C)], gdzie sum(B) oznacza sumę wszystkich ilości danych kości, a sum(B*C) sumę iloczynów ilości kości oraz jej ilości ścian.
-Wynik każdego "pod-rzutu" podlega symulacji funcją rand biblioteki standardowej C której wynik jest poddany operacji modulo.
+Wynik każdego "pod-rzutu" podlega symulacji funcją MLCG której wynik jest poddany operacji modulo.
 Wynikiem rzutu jest suma "pod-rzutów" zwiększona o ilość kości oraz wartość stałą.
 
 ### Bronie a losowość
