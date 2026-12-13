@@ -3,6 +3,7 @@ build.log
 log
 mako_log.out
 data_drop*
+data/.helix
 members/*/.helix
 data/.helix
 *.log

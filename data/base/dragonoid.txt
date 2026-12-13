@@ -1,0 +1,27 @@
+.race base/kobolt
+name Kobolt
+health 30
+mana 10
+str 10
+int 8
+dex 12
+con 12
+
+.entity base/kobolt
+name Kobolt
+char K
+race base/kobolt
+inv base/kobolt
+
+.inventory base/kobolt
++ base/iron_sword 1
+
+.entity base/kobolt_guard
+name Kobolt Guard
+char K
+race base/kobolt
+inv base/kobolt_guard
+
+
+.inventory base/kobolt_guard
++ base/iron_sword 1

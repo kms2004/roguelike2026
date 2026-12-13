@@ -12,7 +12,6 @@ pub struct GameData {
     pub environment: DataIndex<EnvKey, EnvironmentPreset>,
     pub entities: DataIndex<EntPKey, EntityPreset>,
     pub inventory: DataIndex<InvPKey, InventoryPreset>,
-    pub log_loading: bool,
 }
 
 impl std::default::Default for GameData {
@@ -31,7 +30,6 @@ impl std::default::Default for GameData {
             environment: Default::default(),
             entities: Default::default(),
             inventory,
-            log_loading: false,
         }
     }
 }
@@ -42,7 +40,8 @@ pub type GameDataRef = Rc<RefCell<GameData>>;
 pub enum LoadingError {
     IO(std::io::Error),
     /// one or more mentions were not loaded in the end
-    BrokenPromises,
+    BrokenPromises(Vec<String>),
+    BrokenPromisesCritical,
     UnknownParameter(String, usize),
     WrongArgumentCount(&'static str, usize),
     FailedParsing(&'static str, usize),
@@ -58,7 +57,7 @@ impl From<std::io::Error> for LoadingError {
 }
 
 pub fn log_loading(msg: impl Display) {
-    GAME_LOG.push_message(msg);
+    GAME_LOG.loading_log(msg);
 }
 
 impl GameData {
@@ -69,6 +68,9 @@ impl GameData {
         // load modules from given file
         let modules = std::fs::read_to_string(path)?;
         for module in modules.lines() {
+            if module.starts_with("//") {
+                continue;
+            }
             log_loading(format!("loading {}", module));
             if let Err(err) = self.load(&std::fs::read_to_string(
                 path.with_file_name(format!("{}.txt", module)),

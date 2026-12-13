@@ -1,7 +1,5 @@
 use std::collections::HashMap;
 
-use chelper::random_init;
-
 use crate::{DiceSet, DiceSetParseError};
 
 #[test]
@@ -10,11 +8,11 @@ fn test_dice_add() {
     println!("{:?}", dice);
 }
 
-const TEST_TRIES: usize = 1_000_000;
+pub(crate) const TEST_TRIES: usize = 1_000_000;
 /// error margin should be divided by the amount of values
 const ERROR_MARGIN: isize = 100;
 
-fn roll_tester(dice: DiceSet) -> HashMap<usize, isize> {
+pub(crate) fn roll_tester(dice: DiceSet) -> HashMap<usize, isize> {
     let mut results: HashMap<usize, isize> = HashMap::new();
     (0..TEST_TRIES).for_each(|_| {
         let roll = dice.roll();
@@ -29,8 +27,8 @@ fn roll_tester(dice: DiceSet) -> HashMap<usize, isize> {
 }
 
 #[test]
-fn test_dice_roll() {
-    let dice: DiceSet = (20, 1).into();
+fn test_dice_roll_1() {
+    let dice: DiceSet = (1, 20).into();
     let results = roll_tester(dice);
     let mut failure = false;
     for x in 1..21 {
@@ -51,8 +49,8 @@ fn test_dice_roll() {
 
 #[test]
 fn test_dice_roll_3() {
-    let dice: DiceSet = (100, 1).into();
-    let results = roll_tester(dice);
+    let dice: DiceSet = (1, 100).into();
+    let results = roll_tester(dice.clone());
     let mut failure = false;
     for x in 1..101 {
         for y in 1..101 {
@@ -64,6 +62,7 @@ fn test_dice_roll_3() {
             }
         }
     }
+    println!("range({}..{})", dice.min(), dice.max());
     (1..101).for_each(|x| println!("{x}:{:?}", results.get(&x).unwrap()));
     if failure {
         panic!("not a linear distribution")
@@ -72,13 +71,14 @@ fn test_dice_roll_3() {
 
 #[test]
 fn test_dice_roll_sample() {
-    let dice: DiceSet = (20, 1).into();
-    (0..100).for_each(|x| println!("{x}:{}", dice.roll()));
+    let dice: DiceSet = (1, 20).into();
+    println!("range({}..{})", dice.min(), dice.max());
+    (dice.min()..dice.max() + 1).for_each(|x| println!("{x}:{}", dice.roll()));
 }
 
 #[test]
 fn test_dice_roll_2() {
-    let dice: DiceSet = (20, 5).into();
+    let dice: DiceSet = (5, 20).into();
     let results = roll_tester(dice);
     // let mut failure = false;
     (5..101).for_each(|x| println!("{x}:{:?}", results.get(&x).unwrap_or(&0)));

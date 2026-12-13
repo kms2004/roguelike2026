@@ -6,6 +6,9 @@ use std::{cell::Cell, collections::HashMap, num::ParseIntError, sync::RwLock};
 use crate::prelude::*;
 use chelper::prelude::*;
 
+#[cfg(test)]
+pub(crate) use test::{TEST_TRIES, roll_tester};
+
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct DiceSet {
     base: StatValue,
@@ -47,17 +50,23 @@ impl DiceSet {
             + self
                 .dice
                 .iter()
-                .map(|(dice_kind, dice_count)| {
-                    dice_count
+                .map(|(dice_count, dice_kind)| {
+                    *dice_count as StatValue
                         + (0..*dice_count)
-                            .map(|_| (Self::random() % dice_kind) as StatValue)
+                            .map(|_| (Self::random() % *dice_kind as usize) as StatValue)
                             .sum::<StatValue>()
                 })
                 .sum::<StatValue>())
-        .max(0)
+        .max(1)
     }
     pub fn min(&self) -> StatValue {
-        self.base + self.dice.iter().map(|(_, v)| v).sum::<StatValue>()
+        (self.base
+            + self
+                .dice
+                .iter()
+                .map(|(k, _)| *k as StatValue)
+                .sum::<StatValue>())
+        .max(1)
     }
     pub fn max(&self) -> StatValue {
         self.base
@@ -143,10 +152,10 @@ impl TryFrom<&str> for DiceSet {
                 let mut a = x.split("d");
                 if let Some(amount_str) = a.next()
                     && let Some(value_str) = a.next()
-                    && let Ok(amount) = amount_str.parse::<StatValue>()
-                    && let Ok(value) = value_str.parse::<usize>()
+                    && let Ok(amount) = amount_str.parse::<usize>()
+                    && let Ok(value) = value_str.parse::<StatValue>()
                 {
-                    diceset += (value, amount);
+                    diceset += (amount, value);
                 }
                 Ok(())
             } else if i == 0 {

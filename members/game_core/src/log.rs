@@ -3,6 +3,7 @@ pub struct LogInternal {
     pub messages: Vec<String>,
     pub offset: usize,
     pub length: usize,
+    pub log_loading: bool,
 }
 
 unsafe impl Sync for Log {}
@@ -17,11 +18,32 @@ impl Log {
             internal: Cell::new(LogInternal::new()),
         }
     }
+
+    pub fn set_log_loading(&self, state: bool) {
+        let value = self.internal.as_ptr();
+        unsafe {
+            if let Some(mut_ref) = value.as_mut() {
+                mut_ref.log_loading = state;
+            }
+        }
+    }
+
     pub fn push_message(&self, message: impl ToString) {
         let value = self.internal.as_ptr();
         unsafe {
             if let Some(mut_ref) = value.as_mut() {
                 mut_ref.push_message(message);
+            }
+        }
+    }
+
+    pub fn loading_log(&self, message: impl ToString) {
+        let value = self.internal.as_ptr();
+        unsafe {
+            if let Some(mut_ref) = value.as_mut() {
+                if mut_ref.log_loading {
+                    mut_ref.push_message(message);
+                }
             }
         }
     }
@@ -88,6 +110,7 @@ impl LogInternal {
             messages: Vec::new(),
             offset: 0,
             length: LOG_HEIGHT,
+            log_loading: false,
         }
     }
     pub fn get_messages<'a>(&'a self) -> LogIter<'a> {

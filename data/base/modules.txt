@@ -2,8 +2,12 @@ major_classes
 major_races
 prestige_classes
 advanced_classes
-enemies
 rooms
 inventory
 items
 minor_races
+//
+player
+undead
+goblin
+dragonoid

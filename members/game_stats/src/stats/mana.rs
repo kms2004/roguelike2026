@@ -26,3 +26,20 @@ impl Inteligence {
         }
     }
 }
+
+#[test]
+pub fn test_fist_int() -> Result<(), ()> {
+    let fist = Inteligence(10).get_fist();
+    let results = roll_tester(fist.dice);
+    let min = results.keys().min().unwrap();
+    let max = results.keys().max().unwrap();
+    (*min..*max + 1).for_each(|x| {
+        println!(
+            "{x}\t{:?}\t ({}%)",
+            results.get(&x).unwrap(),
+            results.get(&x).unwrap() / (TEST_TRIES / 100) as isize
+        )
+    });
+
+    Ok(())
+}

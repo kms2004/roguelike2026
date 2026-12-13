@@ -138,16 +138,24 @@ impl<K: KeyTrait, V: ValueTrait> DataIndex<K, V> {
         );
     }
     pub fn validate(&mut self) -> Result<(), LoadingError> {
-        if self.loading.iter().any(|x| x.1.object.is_none()) {
-            return Err(LoadingError::BrokenPromises);
+        let lacking: Vec<String> = self
+            .loading
+            .iter()
+            .filter(|x| x.1.object.is_none())
+            .map(|x| x.0.to_owned())
+            .collect();
+        if lacking.len() == 0 {
+            Ok(())
+        } else {
+            Err(LoadingError::BrokenPromises(lacking))
         }
-        return Ok(());
     }
     pub fn reset_loading(&mut self) {
         self.tmp = V::default();
         self.loading.clear();
     }
     pub fn unify(&mut self) -> Result<(), LoadingError> {
+        self.validate()?;
         for (k, v) in &self.loading {
             if let Some(object) = &v.object {
                 self.data.insert(
@@ -158,7 +166,7 @@ impl<K: KeyTrait, V: ValueTrait> DataIndex<K, V> {
                     },
                 );
             } else {
-                return Err(LoadingError::BrokenPromises);
+                return Err(LoadingError::BrokenPromisesCritical);
             }
         }
         self.loading.clear();

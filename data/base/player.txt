@@ -1,0 +1,14 @@
+.entity base/player_dwarf
+name Player (Dwarf)
+race base/dwarf
+char P
+
+.entity base/player_elf
+name Player (Elf)
+race base/elf
+char P
+
+.entity base/player_human
+name Player (Human)
+race base/human
+char P
