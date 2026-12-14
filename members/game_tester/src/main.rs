@@ -71,7 +71,7 @@ fn main() -> Result<(), TesterError> {
     sim.run_count = runs_count;
     for ent1 in &entities1 {
         if show_oneline {
-            println!(
+            print!(
                 "{} ",
                 data_ref
                     .borrow()
@@ -81,6 +81,9 @@ fn main() -> Result<(), TesterError> {
                     .object
                     .name
             );
+            if entities2.len() > 1 {
+                println!("");
+            }
         }
         for ent2 in &entities2 {
             if !show_oneline {
