@@ -1,0 +1,37 @@
+// only wins and losses are considered
+// -1.0 means   0% wins 100% losses -0.6 means 20% wins
+//  0.0 means  50% wins  50% losses
+//  1.0 means 100% wins   0% losses  0.6 means 80% wins
+base/player_elf base/player_human 0 0.1
+base/player_elf base/player_dwarf 0 0.1
+base/player_human base/player_dwarf 0 0.1
+/// Bandits
+base/player_human base/bandit_dog 0.6 0.1
+base/player_human base/bandit 0.0 0.1
+base/player_human base/bandit_captain -0.6 0.1
+/// Dungeon
+base/player_human base/rat 1 0.1
+base/player_human base/rat_king 0.0 0.1
+/// Dragonoids
+base/player_human base/kobolt 0.6 0.1
+base/player_human base/kobolt_guard 0.0 0.1
+base/player_human base/lesser_dragon -1 0.1
+/// Goblins
+base/player_human base/goblin_child 1 0.1
+base/player_human base/goblin_scout 0.6 0.1
+base/player_human base/goblin_warrior 0.0 0.1
+base/player_human base/goblin_chieftan -0.6 0.1
+/// Undead
+base/player_human base/broken_skeleton 1 0.1
+base/player_human base/skeleton 0.6 0.1
+base/player_human base/zombie 0.0 0.1
+base/player_human base/ghost -0.6 0.1
+base/player_human base/corpse_golem -1 0.1
+/// Wizard
+base/player_human base/wizard_student 0.0 0.1
+base/player_human base/wizard_teacher -0.6 0.1
+base/player_human base/wizard_field_judge -1.0 0.1
+/// Vampires
+base/player_human base/vampire_thrall 0.6 0.1
+base/player_human base/vampire -0.6 0.1
+base/player_human base/vampire_lord -1.0 0.1

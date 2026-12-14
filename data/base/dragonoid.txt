@@ -30,7 +30,7 @@ inv base/kobolt_guard
 name Kobolt Spear
 category tool Dragonoid Armament
 weapon_type light
-dice 4+4d8
+dice 2+4d8
 
 .race base/lesser_dragon
 name Lesser Dragon

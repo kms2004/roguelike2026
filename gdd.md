@@ -152,3 +152,110 @@ Ilość dostępnych punktów rozwoju w ramach przejścia jednej ścieżki i doda
 Rozważam możliwość walki ze strażnikami po wykonaniu zadania (odzyskania określonego przedmiotu, który zawsze będzie w ostatniej komnacie).
 Dokładny cel podany ma mieć formę "odnajdź w ruinach przedmiot X i przynieś go nam by odzyskać wolność".
 Przedmiot X powinien być generowany z listy artefaktów i mieć przypisane imie dawnego właściciela ruin (wiele imion?)
+
+## Bestiariusz
+Poniższy spis stworów gry jest spisany głównie w języku polskim.
+Moja gra aktualnie nie ma w planach wspierania języka polskiego.
+Stąd nazwy stworzeń nie są tłumaczone, ich opisy z kolei nie są aktualnie elementem rozgrywki i są w języku polskim.
+Nazwy frakcji (będące również kategoriami) są w języku angielskim.
+W chwili pierwotnego spisywania gra nie ma zaimplementowanych klas ani umiejętności, przedmioty i rasy reprezentują docelową siłę.
+Nie ma również zaimplementowanych poziomów, ani tymsamym skalowania statystyk z tytułu rasy.
+Poniższa treść może nie odzwierciedlać aktualnych danych gry, z uwagi na powyższe braki.
+Siła wrogów jest proporcjonalna do przeciętnego podróżnia (nikt słabszy nie wejdzie do ruin, byłoby to absurdalne).
+0 - brak zagrożenia pojedynczo
+1 - lekkie zagrożenie
+2 - ekwiwalent podróżnika
+3 - spore zagrożenie
+4 - śmiertelne zagrożenie
+Powyższy indeks towarzyszy nazwie stworzenia.
+
+### Bandits
+  Grupa ludzi (może kiedyś i innych ras?), która przeszukuje ruiny w poszukiwaniu skarbu.
+Wielu z nich uznaje to miejsce za swój dom nie mając lepszego miejsca do odpoczęcia.
+#### Dog (1)
+  Grupom bandytów towarzyszą psy, nie stanowią znacznego zagrożenia dla gracza, lecz nie powinno się ich lekceważyć.
+#### Bandit (2)
+  Większość bandytów nie jest szczególnie specjalna, wyposażeni w broń i wprawieni w walce z przewagą liczebną.
+Podróżują w małych grupach w początkowych poziomach ruin.
+#### Bandit Captain (3)
+  Dowódca grupy bandytów, w ruinach często pozostaje z mniejszą obstawą.
+### Dungeon
+  Same ruiny oferują swoich naturalnych mieszkańców.
+Wiele stworzeń znalazło nowy dom, gdy dawne zaklęcia, utrzymujące komnaty czystymi, padło ofiarą czasu.
+#### Rat (0)
+  Zwykły szczór...
+#### Rat King (2)
+  Około osiem (żywych) szczórów złączonych ogonami, może i drugie tyle martwych jest ciągnięte dalej przez grupę.
+### Dragonoid
+  Smokopodobne stworzenia na usługach silniejszych panów, i sami władcy tego ludu spotykani w najgłębszych zakamarkach.
+Można znaleźć słabsze osobniki smoczej rasy strzegących przejść w dół.
+Zaś na służących składają się Kobolty; niskie, jaszczurowane, ledwo rozumne stwory.
+#### Kobolt (1)
+  Najsłabszy z członek hierarchi którego można napotkać, zwykły pracownik fizyczny.
+Niewyposażony zwykle w nic poza pazurami.
+O dziwo, można znaleźć jedynie dorosłe osobniki, małe zdają się umykać uwadze podróżników.
+#### Kobolt Guard (2)
+  Przeszkolony strażnik towarzyszący grupie robotników, strzegą ich przed bandytami i zwykle występują w parach.
+Ich zadanie niestety sprowadza się zwykle do zablokowanie drogi bandytom, by lżej wyposażeni robotnicy mogli zawiadomić panów...
+#### Lesser Dragon (4)
+  Prawdziwy, choć słaby, smok - jest ich wiele w ruinach, lecz napotkanie dwóch w jednym miejscu to ewenement.
+Dalej stanowi wielke zagrożenie dla większości stworzeń jakie mogą go napotkać.
+### Goblins
+  Rozumni mieszkańcy ruin, przeciętny Kobolt jest równie inteligentny co dziecko tego bardziej społecznego gatunku.
+Dorosły goblin jest niegorszy od człowieka w rozumowaniu, lecz nie są oni bliscy edukacji.
+Tworzą kolonie utrzymujące stałe pozycje w ruinach mimo braku silniejszych członków mogących usunąć silniejsze zagrożenia jak smoki czy wampiry.
+Inne "frakcje" zwykle nie naruszają ich terytoriów znając zagrożenie przewagi liczebnej tej grupy.
+#### Goblin Child (0)
+  Podróżnicy, którzy złożyli podarunek napotkanym goblinom mogą z czasem dostać wstęp do kolonii i napotkać młodszych członków gromady.
+Niektórzy podjęli się innego podejścia i eliminując wszystkich członków zarostków koloni, zanim mogą się one rozszerzyć...
+#### Goblin (1)
+  Przeciętny członek gobliniej gromady, swoją pracą dokłada się do przetrwania swoich.
+Niektórzy z nich mogą okazać się skorzy do handlu, rozumiejąc wartość i potencjał złotych monet.
+Czasami nazywani zwiadowcami, gdy opuszczają grupę by zbadać krótki odcinek tunelu... większość poróżników odnosi się tak do każdego napotkanego nie-wojownika.
+#### Goblin Warrior (2)
+  Strażnik kolonii, ich grupy strzegą bram oraz grup pracowników mających zbierać materiały poza nią.
+Są gotowi poświęcić się, by pracownicy wrócili do kolonii nie sprowadząjąc ze sobą zagrożenia.
+#### Goblin Chieftan (3)
+  Wódź kolonii, przewodniczy w obronie atakowanej kolonii, lecz na co dzień jest zajęty jej prowadzeniem.
+  
+### Undead
+  Nieumarli stanowią wynik zbierania się sił nieczystych oraz energii magicznej w jednym miejscu.
+Dawny pan dzisiejszych ruin zbierałby tą energię by wykorzystać w celowych (czasami dalej kroczących korytarzami) eksperymentach na zwłokach.
+Niestety istoty natchnione tą siłą dążą opuścić ruiny z niewiadomych przyczyn, na szczęście nie są w tym skuteczni.
+#### Broken Skeleton (0)
+  Szkielet który z upływem czasu lub obrażeń czołga się wzdłóz podłóg wczesnych komnat.
+Zwykle jest bliski osiągnięcia celu swoich pobratymców - lecz niezdolny wiele zrobić napotykając kolejną przeszkodę.
+#### Skeleton (1)
+  Każde ciało z czasem powstanie na nowo, te które zbierały w sobie siłę przez lata pozostają bez tkanek miękkich.
+Nie są również szczególnie silne.
+#### Zombie (2)
+  Gdy podróżnik pada w walce z nieumarłymi, energia która opuściła ciała jego wrogów prędko znajduje miejsce w nim samym.
+Będą skarbnicą większego natężenia, oraz mając więcej materii w której może się zadomowić - stanowi równe zagrożenie co za życia.
+#### Ghost (3)
+  Efekt klątw pozostałych w labiryncie, dusza doprowadzona do szaleństwa, dąży do pozbawienia innych życia by posiąść ich ciała.
+Duchy są oczywiście nieświadome, że nie jest to możliwe.
+#### Corpse Golem (4)
+  Efekt eksperymentów sprzed eonów, ogromny zombii złożony z wielu ciał.
+Kontynuuje swoją siłę wchłaniając ciała poległych wrogów.
+
+### Wizards
+  Choć same ruiny pozostają bez pana, społeczność magiczną intrygują sekrety tego miejsca.
+Mimo przez wielu podważanego statusu ruin - często i adektwatnie opisywanych jako raczej jaskinie przeplatane ruinami - wycieczki badawcze są czasami napotykane przez podróżników.
+Zaatakowanie czarodzieja może skutkować jedynie śmiercią - choć uczniowie mogą być pokonani przez przeciętnego podróżnika, nauczyciele mogą wezwać wsparcie, które stanowi śmiertelne zagrożenie.
+#### Wizard Student (2)
+  Uczeń pod opieką nauczyciela, przeszkolony w całkiem skutecznej obronie magicznej.
+#### Wizard Teacher (3)
+  Opiekun grupy uczniów, przekazuje swoim podopiecznym wiedzę na przykładach.
+#### Wizard Field Judge (4)
+  Przeszkolony w walce, przybywa na wezwanie nauczycieli by obronić swoich pobratymców.
+
+### Vampires
+  Nieumarli podlegający specyficznej klątwie, wyglądają niemal jak żywii, muszą żywić się ich krwią.
+#### Vampire Thrall (1)
+  Chodzący bank krwii i patrol dla władającego nim Wampira, nie stanowi szczególnego zagrożenia.
+#### Vampire (3)
+  Zwykły członek swojego klanu, podlegający lordowi dla którego sprowadza żywy posiłek.
+Stanowi znaczne zagrożenie dla podróżników.
+#### Vampire Lord (4)
+  Władca klanu wampirów, zwykle przegląda resztki literatury fragmentu ruin który zamieszkuje.
+Podlegające mu Wampiry zajmują się ochroną terytorium i uzyskiwaniem krwii.

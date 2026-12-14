@@ -1,28 +1,74 @@
+.entity base/broken_skeleton
+name Broken Skeleton
+char S
+race base/broken_skeleton
+
+.race base/broken_skeleton
+name Broken Skeleton
+health 10
+mana 25
+str 8
+int 10
+dex 12
+con 8
+
 .entity base/skeleton
 name Skeleton
 char S
 race base/skeleton
+
+.race base/skeleton
+name Skeleton
+health 30
+mana 25
+str 8
+int 10
+dex 12
+con 8
+
+.race base/zombie
+name Zombie
+health 45
+mana 10
+str 15
+int 8
+dex 8
+con 10
 
 .entity base/zombie
 name Zombie
 char S
 race base/zombie
 
-.race base/skeleton
-name Skeleton
-health 20
+.entity base/ghost
+name Ghost
+char G
+race base/ghost
+
+.race base/ghost
+name Ghost
+health 45
 mana 25
 str 8
 int 10
-dex 10
+dex 13
 con 8
+// should have high dogde without impact on attack
+// lower health in the future and dex some
 
-.race base/zombie
-name Zombie
-health 30
+
+.race base/corpse_golem
+name Corpse Golem
+health 100
 mana 10
-str 12
+str 18
 int 8
-dex 8
+dex 9
 con 10
+// bigger, stronger zombie
+
+.entity base/corpse_golem
+name Corpse Golem
+char C
+race base/corpse_golem
 

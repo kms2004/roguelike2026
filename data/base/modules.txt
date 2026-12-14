@@ -11,3 +11,7 @@ player
 undead
 goblin
 dragonoid
+bandits
+dungeon
+wizards
+vampires

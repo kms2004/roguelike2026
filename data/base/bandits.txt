@@ -1,0 +1,32 @@
+.entity base/bandit_dog
+name Dog
+race base/dog
+
+.race base/dog
+name Dog
+health 25
+str 10
+int 5
+dex 13
+con 10
+// bite should be buffed with a skill
+// dodge should be buffed with a skill
+// accuracy shouldn't be
+// increasing dex instead
+
+.entity base/bandit
+name Bandit
+race base/human
+
+.entity base/bandit_captain
+name Bandit Captain
+race base/human
+inv base/bandit_captain
+
+.inventory base/bandit_captain
++ base/bandit_blade 1
+
+.item base/bandit_blade
+category tool Hoodlum's Aid
+weapon_type light
+dice 0+2d8

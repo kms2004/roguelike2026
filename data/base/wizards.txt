@@ -1,0 +1,41 @@
+// should differ from humans by class
+// for now differ with equipment
+
+.entity base/wizard_student
+name Wizard Student
+char W
+inv base/wizard_student
+
+.inventory base/wizard_student
++ base/wizard_wand 1
+
+.item base/wizard_wand
+category tool Wizard's Tool
+weapon_type magic
+dice 3+2d3
+
+.entity base/wizard_teacher
+name Wizard Teacher
+char W
+inv base/wizard_teacher
+
+.inventory base/wizard_teacher
++ base/wizard_tome 1
+
+.item base/wizard_tome
+category tool Wizard's Tool
+weapon_type magic
+dice 4+3d3
+
+.entity base/wizard_field_judge
+name Wizard Field Judge
+char W
+inv base/wizard_field_judge
+
+.inventory base/wizard_field_judge
++ base/wizard_staff 1
+
+.item base/wizard_staff
+category tool Wizard's Tool
+weapon_type magic
+dice 5+4d5

@@ -8,7 +8,10 @@ name Player (Elf)
 race base/elf
 char P
 
+// currently default one
+// not enough stats to balance all stuff
 .entity base/player_human
 name Player (Human)
 race base/human
 char P
+

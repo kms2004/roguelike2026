@@ -1,0 +1,28 @@
+.race base/rat
+name Rat
+health 5
+mana 0
+str 5
+int 5
+dex 12
+con 5
+// dodge should be higher with dex dmg lower
+
+.entity base/rat
+race base/rat
+char R
+
+.race base/rat_king
+name Rat
+health 40
+mana 0
+str 5
+int 5
+dex 12
+con 5
+// dodge should be higher with dex dmg lower, again
+// just 8 rats bound by tails :)
+
+.entity base/rat_king
+race base/rat_king
+char K

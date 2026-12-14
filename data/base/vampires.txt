@@ -1,0 +1,41 @@
+.race base/vampire_thrall
+name Vampire Thrall
+health 25
+mana 10
+str 13
+int 5
+dex 12
+con 10
+
+.entity base/vampire_thrall
+name Vampire Thrall
+race base/vampire_thrall
+char T
+
+.race base/vampire
+name Vampire
+health 45
+mana 10
+str 13
+int 10
+dex 13
+con 10
+
+.entity base/vampire
+name Vampire
+race base/vampire
+char V
+
+.race base/vampire_lord
+name Vampire Lord
+health 60
+mana 10
+str 13
+int 10
+dex 14
+con 10
+
+.entity base/vampire_lord
+name Vampire Thrall
+race base/vampire_lord
+char L

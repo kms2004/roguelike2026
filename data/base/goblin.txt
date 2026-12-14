@@ -23,7 +23,7 @@ name Goblin
 health 40
 mana 5
 str 8
-int 8
+int 10
 dex 12
 con 10
 
