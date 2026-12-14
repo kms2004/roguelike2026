@@ -1,10 +1,10 @@
 .race base/kobolt
 name Kobolt
-health 30
+health 25
 mana 10
 str 10
 int 8
-dex 12
+dex 9
 con 12
 
 .entity base/kobolt
@@ -24,4 +24,24 @@ inv base/kobolt_guard
 
 
 .inventory base/kobolt_guard
-+ base/iron_sword 1
++ base/kobolt_spear 1
+
+.item base/kobolt_spear
+name Kobolt Spear
+category tool Dragonoid Armament
+weapon_type light
+dice 4+4d8
+
+.race base/lesser_dragon
+name Lesser Dragon
+health 200
+mana 50
+str 15
+int 12
+dex 12
+con 15
+
+.entity base/lesser_dragon
+race base/lesser_dragon
+name Lesser Dragon
+char D

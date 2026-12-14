@@ -199,6 +199,64 @@ impl SimpleCombatSimulation {
             100.0 * (overtime_count as f64) / (runs as f64)
         );
     }
+    pub fn print_results_oneline(
+        results: Vec<BattleResolution>,
+        entity_1: EntPKey,
+        entity_2: EntPKey,
+        runs: usize,
+        data_ref: &GameDataRef,
+    ) {
+        let win1_count = results
+            .iter()
+            .filter(|x| **x == BattleResolution::Won1)
+            .count();
+        let win2_count = results
+            .iter()
+            .filter(|x| **x == BattleResolution::Won2)
+            .count();
+        let stalemate_count = results
+            .iter()
+            .filter(|x| **x == BattleResolution::Stalemate)
+            .count();
+        let overtime_count = results
+            .iter()
+            .filter(|x| **x == BattleResolution::Overtime)
+            .count();
+        print!(
+            "{:.02}",
+            // data_ref
+            //     .borrow()
+            //     .entities
+            //     .get(&entity_1)
+            //     .expect("...")
+            //     .object
+            //     .name,
+            // win1_count,
+            100.0 * (win1_count as f64) / (runs as f64)
+        );
+        print!(
+            ":{:.02} ",
+            // data_ref
+            //     .borrow()
+            //     .entities
+            //     .get(&entity_2)
+            //     .expect("...")
+            //     .object
+            //     .name,
+            // win2_count,
+            100.0 * (win2_count as f64) / (runs as f64)
+        );
+        print!(
+            "({:.02}%/",
+            // stalemate_count,
+            100.0 * (stalemate_count as f64) / (runs as f64)
+        );
+        print!(
+            "{:.02})",
+            // overtime_count,
+            100.0 * (overtime_count as f64) / (runs as f64)
+        );
+    }
 }
 
 #[derive(Debug)]

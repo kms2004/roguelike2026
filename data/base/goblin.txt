@@ -3,7 +3,7 @@
 
 .race base/goblin_child
 name Goblin
-health 20
+health 10
 mana 5
 str 8
 int 7
@@ -22,7 +22,7 @@ colour brightgreen :default
 name Goblin
 health 40
 mana 5
-str 10
+str 8
 int 8
 dex 12
 con 10
@@ -34,11 +34,22 @@ name Goblin Scout
 race base/goblin
 char G
 colour brightgreen :default
+inv base/goblin_scout
+
+.inventory base/goblin_scout
++ base/goblin_knife 1
+
+.item base/goblin_knife
+name Goblin Knife
+category tool Goblin Handiwork
+weapon_type simple
+dice 2+2d2
+
 
 // Warrior (actually armed)
 
 .entity base/goblin_warrior
-name Goblin Berserker
+name Goblin Warrior
 race base/goblin
 char G
 colour brightgreen :default
@@ -51,7 +62,7 @@ inv base/goblin_warrior
 name Goblin Short Sword
 category tool Goblin Handiwork
 weapon_type simple
-dice 1+2d4
+dice 1+3d3
 
 // Chieftan (full GDP just to equip one)
 
@@ -67,6 +78,6 @@ inv base/goblin_chieftan
 
 .item base/goblin_blade
 name Goblin Blade
-category tool Goblin Blade
+category tool Goblin Handiwork
 weapon_type light
-dice 2+2d8
+dice 2+2d7

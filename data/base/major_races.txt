@@ -2,7 +2,7 @@
 
 .race base/elf
 name Elf
-health 35
+health 40
 mana 20
 str 10
 int 12
@@ -16,13 +16,13 @@ health 60
 mana 10
 str 12
 int 10
-dex 10
+dex 9
 con 12
 
 .race base/human
 name Human
 health 50
-mana 11
+mana 10
 str 11
 int 11
 dex 11

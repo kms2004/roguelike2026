@@ -40,11 +40,13 @@ fn main() -> Result<(), TesterError> {
     let mut runs_count = 100;
     let mut show_summary = false;
     let mut show_loading = false;
+    let mut show_oneline = false;
     parse_arguments(
         &remainder,
         &mut runs_count,
         &mut show_summary,
         &mut show_loading,
+        &mut show_oneline,
     )?;
     // world object setup
     let world_ref = World::default().into_ref();
@@ -68,34 +70,71 @@ fn main() -> Result<(), TesterError> {
     sim.print_log = show_summary;
     sim.run_count = runs_count;
     for ent1 in &entities1 {
-        for ent2 in &entities2 {
+        if show_oneline {
             println!(
-                ">>{} vs {}<<",
+                "{} ",
                 data_ref
                     .borrow()
                     .entities
                     .get(ent1)
                     .expect("...")
                     .object
-                    .name,
-                data_ref
-                    .borrow()
-                    .entities
-                    .get(ent2)
-                    .expect("...")
-                    .object
                     .name
             );
+        }
+        for ent2 in &entities2 {
+            if !show_oneline {
+                print!(
+                    ">>{} vs {}<<",
+                    data_ref
+                        .borrow()
+                        .entities
+                        .get(ent1)
+                        .expect("...")
+                        .object
+                        .name,
+                    data_ref
+                        .borrow()
+                        .entities
+                        .get(ent2)
+                        .expect("...")
+                        .object
+                        .name
+                );
+            } else {
+                print!(
+                    ">> {} ",
+                    data_ref
+                        .borrow()
+                        .entities
+                        .get(ent2)
+                        .expect("...")
+                        .object
+                        .name
+                );
+            }
             sim.entity_1 = Some(*ent1);
             sim.entity_2 = Some(*ent2);
-            SimpleCombatSimulation::print_results(
-                sim.begin()?,
-                *ent1,
-                *ent2,
-                sim.run_count,
-                &data_ref,
-            );
-            println!("");
+            if show_oneline {
+                SimpleCombatSimulation::print_results_oneline(
+                    sim.begin()?,
+                    *ent1,
+                    *ent2,
+                    sim.run_count,
+                    &data_ref,
+                );
+                println!("");
+            } else {
+                println!("");
+                SimpleCombatSimulation::print_results(
+                    sim.begin()?,
+                    *ent1,
+                    *ent2,
+                    sim.run_count,
+                    &data_ref,
+                );
+                println!("");
+            }
         }
     }
     Ok(())
@@ -136,6 +175,7 @@ pub fn parse_arguments(
     runs_count: &mut usize,
     show_summary: &mut bool,
     show_loading: &mut bool,
+    show_oneline: &mut bool,
 ) -> Result<(), TesterError> {
     for i in 0..remainder.len() {
         let flag = remainder.get(i).expect("indexing within limits");
@@ -156,6 +196,9 @@ pub fn parse_arguments(
         }
         if flag.eq("--loading") {
             *show_loading = true;
+        }
+        if flag.eq("--oneline") {
+            *show_oneline = true;
         }
     }
     Ok(())
