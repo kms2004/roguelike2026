@@ -1,0 +1,8 @@
+[package]
+name = "game_tester"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+game_stats = {path="../game_stats"}
+game_core = {path="../game_core"}

@@ -9,4 +9,4 @@ data/.helix
 *.log
 windows/*
 *.exe
-game_tester
+/game_tester
